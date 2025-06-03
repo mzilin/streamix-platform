@@ -55,33 +55,34 @@ This service is built using a modern, cloud-native Java stack, optimised for rea
 This project relies on a set of key libraries and frameworks that support its core functionality, infrastructure and testing:
 
 - **Spring Boot**
-  - **Actuator**: Exposes app health, metrics, and monitoring endpoints.
-  - **RabbitMQ (AMQP)**: Facilitates robust, asynchronous messaging between microservices, enhancing scalability and decoupling.
-  - **Data JPA**: Simplifies database integration by managing relational data access using the Java Persistence API.
-  - **Validation**: Provides declarative validation using JSR-380 annotations.
-  - **Web**: Supports building RESTful endpoints and traditional MVC-based web applications.
+    - **Actuator**: Exposes app health, metrics, and monitoring endpoints.
+    - **RabbitMQ (AMQP)**: Facilitates robust, asynchronous messaging between microservices, enhancing scalability and decoupling.
+    - **Data JPA**: Simplifies database integration by managing relational data access using the Java Persistence API.
+    - **Security-Crypto**: Provides robust encryption and decryption functionalities to secure sensitive data, ensuring data privacy and integrity.
+    - **Validation**: Provides declarative validation using JSR-380 annotations.
+    - **Web**: Supports building RESTful endpoints and traditional MVC-based web applications.
 
 - **Spring Cloud**
-  - **Config Client**: Integrates with a centralised Spring Cloud Config Server for dynamic configuration management.
-  - **Netflix Eureka Client**: Integrates with the Eureka Server for service registration and discovery.
+    - **Config Client**: Integrates with a centralised Spring Cloud Config Server for dynamic configuration management.
+    - **Netflix Eureka Client**: Integrates with the Eureka Server for service registration and discovery.
 
 - **Database**
-  - **Flyway**: Manages and tracks database migrations, ensuring that schema changes are version-controlled and consistently applied across environments.
-  - **PostgreSQL**: A robust, open-source relational database system known for its advanced features and proven architecture.
+    - **Flyway**: Manages and tracks database migrations, ensuring that schema changes are version-controlled and consistently applied across environments.
+    - **PostgreSQL**: A robust, open-source relational database system known for its advanced features and proven architecture.
 
 - **Inter-Service Communication**
-  - **gRPC**: Facilitates efficient, language-agnostic communication between microservices with strong typing, streaming support and high performance.
+    - **gRPC**: Facilitates efficient, language-agnostic communication between microservices with strong typing, streaming support and high performance.
 
 - **Developer Experience**
-  - **Lombok**: Reduces boilerplate with annotations for getters, setters, and constructors.
-  - **DevTools**: Enables hot reloading for faster development iterations.
+    - **Lombok**: Reduces boilerplate with annotations for getters, setters, and constructors.
+    - **DevTools**: Enables hot reloading for faster development iterations.
 
 - **Testing**
-  - **JUnit**: Framework for writing and running unit and integration tests in Java.
-  - **Mockito**: Allows mocking and stubbing dependencies to isolate components during testing.
+    - **JUnit**: Framework for writing and running unit and integration tests in Java.
+    - **Mockito**: Allows mocking and stubbing dependencies to isolate components during testing.
 
 - **Code Quality**
-  - **Jacoco**: Generates code coverage reports for ensuring test completeness.
+    - **Jacoco**: Generates code coverage reports for ensuring test completeness.
 
 
 ## Setting Up Your Environment
