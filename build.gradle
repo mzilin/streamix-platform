@@ -5,7 +5,7 @@ plugins {
     id 'jacoco'
 }
 
-group = 'com.mariuszilinskas.vsp'
+group = 'com.mariuszilinskas.streamix'
 version = '1.0.1'
 
 java {
@@ -30,7 +30,6 @@ ext {
 dependencies {
     // Core Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-amqp'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-web'
