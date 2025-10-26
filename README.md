@@ -1,13 +1,13 @@
 # Video Streaming Platform – Session Service
 
-![Build](https://img.shields.io/github/actions/workflow/status/mzilin/vsp-auth-session/build.yml?label=Build&logo=github&logoColor=white&style=flat)
-![Coverage](https://img.shields.io/codecov/c/github/mzilin/vsp-auth-session?label=Coverage&logo=codecov&logoColor=white&style=flat)
+![Build](https://img.shields.io/github/actions/workflow/status/mzilin/streamix-auth-session/build.yml?label=Build&logo=github&logoColor=white&style=flat)
+![Coverage](https://img.shields.io/codecov/c/github/mzilin/streamix-auth-session?label=Coverage&logo=codecov&logoColor=white&style=flat)
 ![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
 
 
-This repository contains the **Session Service** microservice for the **Video Streaming Platform**, deployed in the **Auth** cluster. It is responsible for managing access and refresh tokens, ensuring secure session management across the platform.
+This repository contains the **Session Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Auth** cluster. It is responsible for managing access and refresh tokens, ensuring secure session management across the platform.
 
-For a complete system overview and links to all microservices, please refer to the [Microservices Hub Repository](https://github.com/mzilin/vsp-microservices-hub).
+For a complete system overview and links to all microservices, please refer to the [Microservices Hub Repository](https://github.com/mzilin/streamix-microservices-hub).
 
 
 ## Table of Contents
@@ -103,12 +103,12 @@ Ensure you have the following installed on your machine:
 
 1. Clone the repository:
     ```bash
-    git clone https://github.com/mzilin/vsp-auth-session.git
+    git clone https://github.com/mzilin/streamix-auth-session.git
     ```
 
 2. Switch to the `main` branch:
     ```bash
-    cd vsp-auth-session
+    cd streamix-auth-session
     ```
 
 3. Build the project and run tests:
