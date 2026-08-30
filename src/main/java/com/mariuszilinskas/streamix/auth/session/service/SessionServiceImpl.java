@@ -10,7 +10,6 @@ import com.mariuszilinskas.streamix.auth.session.exception.UserStatusAccessExcep
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,18 +34,16 @@ public class SessionServiceImpl implements SessionService {
     private final UserService userService;
 
     @Override
-    @Transactional
     public TokenIssueResponse issueTokens(AuthDetails authDetails) {
         logger.info("Issuing tokens for User [userId: {}]", authDetails.userId());
         UUID tokenId = UUID.randomUUID();
-        refreshTokenService.createNewRefreshToken(tokenId, authDetails.userId());
+        refreshTokenService.createRefreshToken(tokenId, authDetails.userId());
         String accessToken = jwtService.generateAccessToken(authDetails);
         String refreshToken = jwtService.generateRefreshToken(tokenId, authDetails);
         return new TokenIssueResponse(accessToken, refreshToken);
     }
 
     @Override
-    @Transactional
     public void refreshTokens(HttpServletRequest request, HttpServletResponse response) {
         logger.info("Refreshing auth tokens");
         String refreshToken = jwtService.extractRefreshToken(request);
@@ -62,10 +59,10 @@ public class SessionServiceImpl implements SessionService {
         AuthDetails authDetails = fetchAuthDetails(() -> userService.getUserAuthDetailsWithId(userId));
         checkUserSuspended(authDetails.status());
 
-        UUID tokenId = jwtService.extractRefreshTokenId(refreshToken);
-        generateAndSetAuthTokens(response, authDetails);
-
-        refreshTokenService.deleteRefreshToken(tokenId);
+        UUID oldTokenId = jwtService.extractRefreshTokenId(refreshToken);
+        UUID newTokenId = UUID.randomUUID();
+        refreshTokenService.rotateRefreshToken(oldTokenId, newTokenId, authDetails.userId());
+        jwtService.setAuthCookies(response, authDetails, newTokenId);
     }
 
     private AuthDetails fetchAuthDetails(Supplier<AuthDetails> supplier) {
@@ -76,12 +73,6 @@ public class SessionServiceImpl implements SessionService {
         }
     }
 
-    private void generateAndSetAuthTokens(HttpServletResponse response, AuthDetails authDetails) {
-        UUID tokenId = UUID.randomUUID();
-        refreshTokenService.createNewRefreshToken(tokenId, authDetails.userId());
-        jwtService.setAuthCookies(response, authDetails, tokenId);
-    }
-
     @Override
     public void logoutUser(HttpServletRequest request, HttpServletResponse response, UUID userId) {
         logger.info("Logging out User [userId: {}]", userId);
@@ -89,7 +80,7 @@ public class SessionServiceImpl implements SessionService {
             String refreshToken = jwtService.extractRefreshToken(request);
             if (refreshToken != null && !refreshToken.isEmpty()) {
                 UUID tokenId = jwtService.extractRefreshTokenId(refreshToken);
-                refreshTokenService.deleteRefreshToken(tokenId);
+                refreshTokenService.deleteRefreshToken(tokenId, userId);
             }
         } finally {
             jwtService.clearAuthCookies(response);

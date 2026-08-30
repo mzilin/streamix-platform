@@ -13,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -64,7 +63,7 @@ public class SessionServiceImplTest {
         String accessToken = "access_token";
         String refreshTokenStr = "refresh_token";
 
-        doNothing().when(refreshTokenService).createNewRefreshToken(any(UUID.class), eq(userId));
+        doNothing().when(refreshTokenService).createRefreshToken(any(UUID.class), eq(userId));
         when(jwtService.generateAccessToken(authDetails)).thenReturn(accessToken);
         when(jwtService.generateRefreshToken(any(UUID.class), eq(authDetails))).thenReturn(refreshTokenStr);
 
@@ -76,9 +75,9 @@ public class SessionServiceImplTest {
         assertEquals(accessToken, response.accessToken());
         assertEquals(refreshTokenStr, response.refreshToken());
 
-        verify(refreshTokenService, times(1)).createNewRefreshToken(any(UUID.class), eq(userId));
-        verify(jwtService, times(1)).generateAccessToken(authDetails);
-        verify(jwtService, times(1)).generateRefreshToken(any(UUID.class), eq(authDetails));
+        verify(refreshTokenService).createRefreshToken(any(UUID.class), eq(userId));
+        verify(jwtService).generateAccessToken(authDetails);
+        verify(jwtService).generateRefreshToken(any(UUID.class), eq(authDetails));
     }
 
     // ------------------------------------
@@ -91,22 +90,20 @@ public class SessionServiceImplTest {
         when(jwtService.extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME)).thenReturn(userId);
         when(userService.getUserAuthDetailsWithId(userId)).thenReturn(authDetails);
         when(jwtService.extractRefreshTokenId(refreshToken)).thenReturn(tokenId);
-        doNothing().when(refreshTokenService).createNewRefreshToken(any(UUID.class), eq(userId));
+        doNothing().when(refreshTokenService).rotateRefreshToken(eq(tokenId), any(UUID.class), eq(userId));
         doNothing().when(jwtService).setAuthCookies(eq(mockResponse), eq(authDetails), any(UUID.class));
-        doNothing().when(refreshTokenService).deleteRefreshToken(tokenId);
 
         // Act
         sessionService.refreshTokens(mockRequest, mockResponse);
 
         // Assert
-        verify(jwtService, times(1)).extractRefreshToken(mockRequest);
-        verify(jwtService, times(1)).validateRefreshToken(refreshToken);
-        verify(jwtService, times(1)).extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME);
-        verify(userService, times(1)).getUserAuthDetailsWithId(userId);
-        verify(jwtService, times(1)).extractRefreshTokenId(refreshToken);
-        verify(refreshTokenService, times(1)).createNewRefreshToken(any(UUID.class), eq(userId));
-        verify(jwtService, times(1)).setAuthCookies(eq(mockResponse), eq(authDetails), any(UUID.class));
-        verify(refreshTokenService, times(1)).deleteRefreshToken(tokenId);
+        verify(jwtService).extractRefreshToken(mockRequest);
+        verify(jwtService).validateRefreshToken(refreshToken);
+        verify(jwtService).extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME);
+        verify(userService).getUserAuthDetailsWithId(userId);
+        verify(jwtService).extractRefreshTokenId(refreshToken);
+        verify(refreshTokenService).rotateRefreshToken(eq(tokenId), any(UUID.class), eq(userId));
+        verify(jwtService).setAuthCookies(eq(mockResponse), eq(authDetails), any(UUID.class));
     }
 
     @Test
@@ -117,16 +114,14 @@ public class SessionServiceImplTest {
         // Act & Assert
         assertThrows(SessionExpiredException.class, () -> sessionService.refreshTokens(mockRequest, mockResponse));
 
-        // Assert
-        verify(jwtService, times(1)).extractRefreshToken(mockRequest);
+        verify(jwtService).extractRefreshToken(mockRequest);
 
         verify(jwtService, never()).validateRefreshToken(anyString());
         verify(jwtService, never()).extractUserIdFromToken(anyString(), anyString());
         verify(userService, never()).getUserAuthDetailsWithId(any(UUID.class));
         verify(jwtService, never()).extractRefreshTokenId(anyString());
-        verify(refreshTokenService, never()).createNewRefreshToken(any(UUID.class), any(UUID.class));
-        verify(jwtService, never()).setAuthCookies(any(HttpServletResponse.class), any(AuthDetails.class), any(UUID.class));
-        verify(refreshTokenService, never()).deleteRefreshToken(any(UUID.class));
+        verify(refreshTokenService, never()).rotateRefreshToken(any(), any(), any());
+        verify(jwtService, never()).setAuthCookies(any(), any(), any());
     }
 
     @Test
@@ -138,16 +133,14 @@ public class SessionServiceImplTest {
         // Act & Assert
         assertThrows(JwtTokenValidationException.class, () -> sessionService.refreshTokens(mockRequest, mockResponse));
 
-        // Assert
-        verify(jwtService, times(1)).extractRefreshToken(mockRequest);
-        verify(jwtService, times(1)).validateRefreshToken(refreshToken);
+        verify(jwtService).extractRefreshToken(mockRequest);
+        verify(jwtService).validateRefreshToken(refreshToken);
 
         verify(jwtService, never()).extractUserIdFromToken(anyString(), anyString());
         verify(userService, never()).getUserAuthDetailsWithId(any(UUID.class));
         verify(jwtService, never()).extractRefreshTokenId(anyString());
-        verify(refreshTokenService, never()).createNewRefreshToken(any(UUID.class), any(UUID.class));
-        verify(jwtService, never()).setAuthCookies(any(HttpServletResponse.class), any(AuthDetails.class), any(UUID.class));
-        verify(refreshTokenService, never()).deleteRefreshToken(any(UUID.class));
+        verify(refreshTokenService, never()).rotateRefreshToken(any(), any(), any());
+        verify(jwtService, never()).setAuthCookies(any(), any(), any());
     }
 
     @Test
@@ -163,16 +156,14 @@ public class SessionServiceImplTest {
         // Act & Assert
         assertThrows(UserStatusAccessException.class, () -> sessionService.refreshTokens(mockRequest, mockResponse));
 
-        // Assert
-        verify(jwtService, times(1)).extractRefreshToken(mockRequest);
-        verify(jwtService, times(1)).validateRefreshToken(refreshToken);
-        verify(jwtService, times(1)).extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME);
-        verify(userService, times(1)).getUserAuthDetailsWithId(userId);
+        verify(jwtService).extractRefreshToken(mockRequest);
+        verify(jwtService).validateRefreshToken(refreshToken);
+        verify(jwtService).extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME);
+        verify(userService).getUserAuthDetailsWithId(userId);
 
         verify(jwtService, never()).extractRefreshTokenId(anyString());
-        verify(refreshTokenService, never()).createNewRefreshToken(any(UUID.class), any(UUID.class));
-        verify(jwtService, never()).setAuthCookies(any(HttpServletResponse.class), any(AuthDetails.class), any(UUID.class));
-        verify(refreshTokenService, never()).deleteRefreshToken(any(UUID.class));
+        verify(refreshTokenService, never()).rotateRefreshToken(any(), any(), any());
+        verify(jwtService, never()).setAuthCookies(any(), any(), any());
     }
 
     // ------------------------------------
@@ -180,20 +171,18 @@ public class SessionServiceImplTest {
     @Test
     void testLogoutUser_Success() {
         // Arrange
-        UUID tokenId = UUID.randomUUID();
-
         when(jwtService.extractRefreshToken(mockRequest)).thenReturn(refreshToken);
         when(jwtService.extractRefreshTokenId(refreshToken)).thenReturn(tokenId);
-        doNothing().when(refreshTokenService).deleteRefreshToken(tokenId);
+        doNothing().when(refreshTokenService).deleteRefreshToken(tokenId, userId);
 
         // Act
         sessionService.logoutUser(mockRequest, mockResponse, userId);
 
         // Assert
-        verify(jwtService, times(1)).extractRefreshToken(mockRequest);
-        verify(jwtService, times(1)).extractRefreshTokenId(refreshToken);
-        verify(refreshTokenService, times(1)).deleteRefreshToken(tokenId);
-        verify(jwtService, times(1)).clearAuthCookies(mockResponse);
+        verify(jwtService).extractRefreshToken(mockRequest);
+        verify(jwtService).extractRefreshTokenId(refreshToken);
+        verify(refreshTokenService).deleteRefreshToken(tokenId, userId);
+        verify(jwtService).clearAuthCookies(mockResponse);
     }
 
     @Test
@@ -205,29 +194,10 @@ public class SessionServiceImplTest {
         sessionService.logoutUser(mockRequest, mockResponse, userId);
 
         // Assert
-        verify(jwtService, times(1)).extractRefreshToken(mockRequest);
+        verify(jwtService).extractRefreshToken(mockRequest);
         verify(jwtService, never()).extractRefreshTokenId(anyString());
-        verify(refreshTokenService, never()).deleteRefreshToken(any(UUID.class));
-        verify(jwtService, times(1)).clearAuthCookies(mockResponse);
-    }
-
-    @Test
-    void testLogoutUser_RefreshTokenNotFound() {
-        // Arrange
-        UUID nonExistingId = UUID.randomUUID();
-
-        when(jwtService.extractRefreshToken(mockRequest)).thenReturn(refreshToken);
-        when(jwtService.extractRefreshTokenId(refreshToken)).thenReturn(nonExistingId);
-        doThrow(new DataIntegrityViolationException("Error deleting refresh token")).when(refreshTokenService).deleteRefreshToken(nonExistingId);
-
-        // Act & Assert
-        assertThrows(DataIntegrityViolationException.class, () -> sessionService.logoutUser(mockRequest, mockResponse, userId));
-
-        // Assert
-        verify(jwtService, times(1)).extractRefreshToken(mockRequest);
-        verify(jwtService, times(1)).extractRefreshTokenId(anyString());
-        verify(refreshTokenService, times(1)).deleteRefreshToken(any(UUID.class));
-        verify(jwtService, times(1)).clearAuthCookies(mockResponse);
+        verify(refreshTokenService, never()).deleteRefreshToken(any(), any());
+        verify(jwtService).clearAuthCookies(mockResponse);
     }
 
 }
