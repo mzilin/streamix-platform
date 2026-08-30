@@ -3,16 +3,16 @@ package com.mariuszilinskas.streamix.auth.session;
 import com.mariuszilinskas.streamix.auth.session.client.AccountFeignClient;
 import com.mariuszilinskas.streamix.auth.session.config.FeignConfig;
 import com.mariuszilinskas.streamix.auth.session.controller.SessionController;
-import com.mariuszilinskas.streamix.auth.session.repository.RefreshTokenRepository;
 import com.mariuszilinskas.streamix.auth.session.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Test class for the Spring application context and bean configuration in the AuthService application.
+ * Test class for the Spring application context and bean configuration in the SessionService application.
  */
 @SpringBootTest
 class SessionServiceApplicationTests {
@@ -31,10 +31,10 @@ class SessionServiceApplicationTests {
     @Autowired
     private UserServiceImpl userService;
 
-    // ---------------------- Repositories --------------------------
+    // ---------------------- Redis ---------------------------------
 
     @Autowired
-    private RefreshTokenRepository refreshTokenRepository;
+    private StringRedisTemplate redisTemplate;
 
     // ----------------------- Controllers --------------------------
 
@@ -77,11 +77,11 @@ class SessionServiceApplicationTests {
         assertNotNull(userService, "User Service should have been auto-wired by Spring Context");
     }
 
-    // ---------------------- Repositories --------------------------
+    // ---------------------- Redis ---------------------------------
 
     @Test
-    void refreshTokenRepositoryBeanLoads() {
-        assertNotNull(refreshTokenRepository, "Refresh Token Repository should have been auto-wired by Spring Context");
+    void redisTemplateBeanLoads() {
+        assertNotNull(redisTemplate, "Redis Template should have been auto-wired by Spring Context");
     }
 
     // ----------------------- Controllers --------------------------
