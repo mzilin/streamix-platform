@@ -1,19 +1,19 @@
 package com.mariuszilinskas.streamix.auth.session.service;
 
-import com.mariuszilinskas.streamix.auth.session.model.RefreshToken;
-
 import java.util.UUID;
 
 public interface RefreshTokenService {
 
-    void createNewRefreshToken(UUID tokenId, UUID userId);
+    void createRefreshToken(UUID tokenId, UUID userId);
 
-    RefreshToken getRefreshToken(UUID tokenId);
+    boolean existsRefreshToken(UUID tokenId, UUID userId);
 
-    void deleteRefreshToken(UUID tokenId);
+    boolean isBlacklisted(UUID tokenId);
+
+    void rotateRefreshToken(UUID oldTokenId, UUID newTokenId, UUID userId);
+
+    void deleteRefreshToken(UUID tokenId, UUID userId);
 
     void deleteUserRefreshTokens(UUID userId);
-
-    void deleteExpiredRefreshTokens();
 
 }

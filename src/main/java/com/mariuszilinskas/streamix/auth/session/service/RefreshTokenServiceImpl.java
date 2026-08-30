@@ -1,20 +1,23 @@
 package com.mariuszilinskas.streamix.auth.session.service;
 
-import com.mariuszilinskas.streamix.auth.session.exception.ResourceNotFoundException;
-import com.mariuszilinskas.streamix.auth.session.model.RefreshToken;
-import com.mariuszilinskas.streamix.auth.session.repository.RefreshTokenRepository;
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.RedisOperations;
+import org.springframework.data.redis.core.ScanOptions;
+import org.springframework.data.redis.core.SessionCallback;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
- * Service implementation for managing User Refresh Tokens.
+ * Service implementation for managing refresh tokens in Redis.
  *
  * @author Marius Zilinskas
  */
@@ -23,46 +26,90 @@ import java.util.UUID;
 public class RefreshTokenServiceImpl implements RefreshTokenService {
 
     private static final Logger logger = LoggerFactory.getLogger(RefreshTokenServiceImpl.class);
-    private final RefreshTokenRepository refreshTokenRepository;
+    private static final String ACTIVE_KEY_PREFIX = "refresh:";
+    private static final String BLACKLIST_KEY_PREFIX = "blacklist:";
+    private static final Duration REFRESH_TOKEN_TTL = Duration.ofMillis(SessionUtils.REFRESH_TOKEN_EXPIRATION_MILLIS);
+    private static final int SCAN_BATCH_SIZE = 100;
 
-    @Override
-    @Transactional
-    public void createNewRefreshToken(UUID tokenId, UUID userId) {
-        RefreshToken refreshToken = findOrCreateRefreshToken(tokenId, userId);
-        refreshToken.setExpiryDate(Instant.now().plusMillis(SessionUtils.REFRESH_TOKEN_EXPIRATION_MILLIS));
-        refreshTokenRepository.save(refreshToken);
+    private final StringRedisTemplate redisTemplate;
+
+    private String activeKey(UUID userId, UUID tokenId) {
+        return ACTIVE_KEY_PREFIX + userId + ":" + tokenId;
     }
 
-    private RefreshToken findOrCreateRefreshToken(UUID tokenId, UUID userId) {
-        return refreshTokenRepository.findByIdAndUserId(tokenId, userId)
-                .orElse(new RefreshToken(tokenId, userId));
+    private String blacklistKey(UUID tokenId) {
+        return BLACKLIST_KEY_PREFIX + tokenId;
     }
 
-    @Override
-    public RefreshToken getRefreshToken(UUID tokenId) {
-        return refreshTokenRepository.findById(tokenId)
-                .orElseThrow(() -> new ResourceNotFoundException(RefreshToken.class, "id", tokenId));
-    }
-
-    @Override
-    @Transactional
-    public void deleteRefreshToken(UUID tokenId) {
-        refreshTokenRepository.deleteById(tokenId);
-        logger.info("Refresh token [id: '{}'] have been deleted", tokenId);
+    private String userKeyPattern(UUID userId) {
+        return ACTIVE_KEY_PREFIX + userId + ":*";
     }
 
     @Override
-    @Transactional
+    public void createRefreshToken(UUID tokenId, UUID userId) {
+        redisTemplate.opsForValue().set(activeKey(userId, tokenId), "1", REFRESH_TOKEN_TTL);
+        logger.info("Refresh token stored for User [userId: '{}']", userId);
+    }
+
+    @Override
+    public boolean existsRefreshToken(UUID tokenId, UUID userId) {
+        return Boolean.TRUE.equals(redisTemplate.hasKey(activeKey(userId, tokenId)));
+    }
+
+    @Override
+    public boolean isBlacklisted(UUID tokenId) {
+        return Boolean.TRUE.equals(redisTemplate.hasKey(blacklistKey(tokenId)));
+    }
+
+    @Override
+    public void rotateRefreshToken(UUID oldTokenId, UUID newTokenId, UUID userId) {
+        String oldKey = activeKey(userId, oldTokenId);
+        String newKey = activeKey(userId, newTokenId);
+        String blacklistOldKey = blacklistKey(oldTokenId);
+
+        List<Object> result = redisTemplate.execute(new SessionCallback<List<Object>>() {
+            @Override
+            @SuppressWarnings({"unchecked", "NullableProblems"})
+            public List<Object> execute(RedisOperations operations) {
+                operations.multi();
+                operations.delete(oldKey);
+                operations.opsForValue().set(blacklistOldKey, "1", REFRESH_TOKEN_TTL);
+                operations.opsForValue().set(newKey, "1", REFRESH_TOKEN_TTL);
+                return operations.exec();
+            }
+        });
+
+        if (result == null || result.isEmpty()) {
+            logger.error("Token rotation transaction failed for user [userId: '{}']", userId);
+            throw new IllegalStateException("Token rotation transaction failed");
+        }
+
+        logger.info("Refresh token rotated for User [userId: '{}']", userId);
+    }
+
+    @Override
+    public void deleteRefreshToken(UUID tokenId, UUID userId) {
+        redisTemplate.delete(activeKey(userId, tokenId));
+        logger.info("Refresh token [tokenId: '{}'] deleted for User [userId: '{}']", tokenId, userId);
+    }
+
+    @Override
     public void deleteUserRefreshTokens(UUID userId) {
-        logger.info("Deleting Refresh Tokens for User [userId: '{}']", userId);
-        refreshTokenRepository.deleteByUserId(userId);
-    }
-
-    @Override
-    @Transactional
-    public void deleteExpiredRefreshTokens() {
-        logger.info("Deleting Expired Refresh Tokens");
-        refreshTokenRepository.deleteAllByExpiryDateBefore(Instant.now());
+        logger.info("Deleting all refresh tokens for User [userId: '{}']", userId);
+        ScanOptions options = ScanOptions.scanOptions().match(userKeyPattern(userId)).count(SCAN_BATCH_SIZE).build();
+        List<String> batch = new ArrayList<>(SCAN_BATCH_SIZE);
+        try (Cursor<String> cursor = redisTemplate.scan(options)) {
+            while (cursor.hasNext()) {
+                batch.add(cursor.next());
+                if (batch.size() == SCAN_BATCH_SIZE) {
+                    redisTemplate.delete(batch);
+                    batch.clear();
+                }
+            }
+        }
+        if (!batch.isEmpty()) {
+            redisTemplate.delete(batch);
+        }
     }
 
 }
