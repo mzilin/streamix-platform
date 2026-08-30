@@ -28,12 +28,6 @@ spring:
     database-platform: ${DB_DIALECT}
     hibernate:
       ddl-auto: update
-  rabbitmq:
-    host: ${RMQ_HOST}
-    port: ${RMQ_PORT}
-    username: ${RMQ_USERNAME}
-    password: ${RMQ_PASSWORD}
-
 # Eureka configuration
 eureka:
   client:
@@ -44,20 +38,6 @@ eureka:
   instance:
     preferIpAddress: true
 
-# RabbitMQ settings
-rabbitmq:
-  exchange: ${RMQ_EXCHANGE}
-  queues:
-    create-credentials: ${RMQ_CREATE_CREDENTIALS_Q}
-    reset-passcode: ${RMQ_RESET_PASSCODE_Q}
-    delete-user-data: ${RMQ_DELETE_USER_DATA_Q}
-  routing-keys:
-    platform-emails: ${RMQ_PLATFORM_EMAILS_RK}
-    verify-account: ${RMQ_VERIFY_ACCOUNT_RK}
-    create-credentials: ${RMQ_CREATE_CREDENTIALS_RK}
-    reset-passcode: ${RMQ_RESET_PASSCODE_RK}
-    delete-user-data: ${RMQ_DELETE_USER_DATA_RK}
-
 # Management properties
 management:
   info:
@@ -66,7 +46,23 @@ management:
   endpoints:
     web:
       exposure:
-        include: info, health, refresh
+        include: info, health, refresh, prometheus
+  endpoint:
+    health:
+      show-details: always
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      service.namespace: streamix
+      deployment.environment: ${spring.profiles.active}
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_TRACES_ENDPOINT}
+  otlp:
+    metrics:
+      export:
+        url: ${OTEL_METRICS_ENDPOINT}
 
 app:
   accessTokenSecret: ${ACCESS_TOKEN_SECRET}
