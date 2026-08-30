@@ -38,7 +38,6 @@ ext {
 dependencies {
     // Core Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -51,9 +50,8 @@ dependencies {
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
     implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
 
-    // Database
-    implementation 'org.flywaydb:flyway-core:9.22.3'
-    runtimeOnly 'org.postgresql:postgresql'
+    // Redis
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 
     // Security
     implementation 'org.springframework.security:spring-security-crypto:6.4.4'
