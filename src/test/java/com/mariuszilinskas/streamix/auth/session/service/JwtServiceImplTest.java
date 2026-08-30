@@ -4,7 +4,6 @@ import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.session.enums.UserRole;
 import com.mariuszilinskas.streamix.auth.session.enums.UserStatus;
 import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenValidationException;
-import com.mariuszilinskas.streamix.auth.session.model.RefreshToken;
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import com.mariuszilinskas.streamix.auth.session.util.TestUtils;
 import jakarta.servlet.http.Cookie;
@@ -19,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import java.lang.reflect.Field;
-import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -52,7 +50,6 @@ public class JwtServiceImplTest {
     private static final String invalidToken = TestUtils.invalidToken;
 
     private AuthDetails authDetails;
-    private final RefreshToken refreshToken = new RefreshToken();
 
     // ------------------------------------
 
@@ -63,10 +60,6 @@ public class JwtServiceImplTest {
         setPrivateField(jwtService, "environment", SessionUtils.PRODUCTION_ENV);
 
         authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.ACTIVE);
-
-        refreshToken.setId(tokenId);
-        refreshToken.setUserId(userId);
-        refreshToken.setExpiryDate(Instant.now().plusSeconds(10));
 
         mockRequest = mock(HttpServletRequest.class);
         mockResponse = new MockHttpServletResponse();
@@ -248,12 +241,14 @@ public class JwtServiceImplTest {
     @Test
     void testValidateRefreshToken_ValidToken() {
         // Arrange
-        when(refreshTokenService.getRefreshToken(tokenId)).thenReturn(refreshToken);
+        when(refreshTokenService.isBlacklisted(tokenId)).thenReturn(false);
+        when(refreshTokenService.existsRefreshToken(tokenId, userId)).thenReturn(true);
 
         // Act & Assert
         assertDoesNotThrow(() -> jwtService.validateRefreshToken(validRefreshToken));
 
-        verify(refreshTokenService, times(1)).getRefreshToken(tokenId);
+        verify(refreshTokenService).isBlacklisted(tokenId);
+        verify(refreshTokenService).existsRefreshToken(tokenId, userId);
     }
 
     @Test
@@ -269,31 +264,31 @@ public class JwtServiceImplTest {
     }
 
     @Test
-    void testValidateRefreshToken_TokenNotInDatabase() {
+    void testValidateRefreshToken_TokenBlacklisted() {
         // Arrange
-        when(refreshTokenService.getRefreshToken(tokenId)).thenReturn(null);
+        when(refreshTokenService.isBlacklisted(tokenId)).thenReturn(true);
         doNothing().when(refreshTokenService).deleteUserRefreshTokens(userId);
 
         // Act & Assert
         assertThrows(JwtTokenValidationException.class, () -> jwtService.validateRefreshToken(validRefreshToken));
 
-        verify(refreshTokenService, times(1)).getRefreshToken(tokenId);
-        verify(refreshTokenService, times(1)).deleteUserRefreshTokens(userId);
+        verify(refreshTokenService).isBlacklisted(tokenId);
+        verify(refreshTokenService).deleteUserRefreshTokens(userId);
+        verify(refreshTokenService, never()).existsRefreshToken(any(), any());
     }
 
     @Test
-    void testValidateRefreshToken_ExpiredTokenInDatabase() {
+    void testValidateRefreshToken_TokenNotFound() {
         // Arrange
-        refreshToken.setExpiryDate(Instant.now().minusMillis(3600));
-        when(refreshTokenService.getRefreshToken(tokenId)).thenReturn(refreshToken);
-        doNothing().when(refreshTokenService).deleteRefreshToken(tokenId);
+        when(refreshTokenService.isBlacklisted(tokenId)).thenReturn(false);
+        when(refreshTokenService.existsRefreshToken(tokenId, userId)).thenReturn(false);
 
         // Act & Assert
         assertThrows(JwtTokenValidationException.class, () -> jwtService.validateRefreshToken(validRefreshToken));
 
-        verify(refreshTokenService, times(1)).getRefreshToken(tokenId);
-        verify(refreshTokenService, times(1)).deleteRefreshToken(tokenId);
-        verify(refreshTokenService, never()).deleteUserRefreshTokens(userId);
+        verify(refreshTokenService).isBlacklisted(tokenId);
+        verify(refreshTokenService).existsRefreshToken(tokenId, userId);
+        verify(refreshTokenService, never()).deleteUserRefreshTokens(any());
     }
 
     // ------------------------------------

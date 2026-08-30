@@ -3,7 +3,6 @@ package com.mariuszilinskas.streamix.auth.session.service;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenGenerationException;
 import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenValidationException;
-import com.mariuszilinskas.streamix.auth.session.model.RefreshToken;
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
@@ -22,7 +21,6 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.time.Instant;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -177,14 +175,14 @@ public class JwtServiceImpl implements JwtService {
 
     private void checkValidRefreshTokenExists(String token) {
         UUID tokenId = extractRefreshTokenId(token);
-        RefreshToken refreshToken = refreshTokenService.getRefreshToken(tokenId);
+        UUID userId = extractUserIdFromToken(token, SessionUtils.REFRESH_TOKEN_NAME);
 
-        if (refreshToken == null) {
-            UUID userId = extractUserIdFromToken(token, SessionUtils.REFRESH_TOKEN_NAME);
+        if (refreshTokenService.isBlacklisted(tokenId)) {
             refreshTokenService.deleteUserRefreshTokens(userId);
             throw new JwtTokenValidationException();
-        } else if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
-            refreshTokenService.deleteRefreshToken(tokenId);
+        }
+
+        if (!refreshTokenService.existsRefreshToken(tokenId, userId)) {
             throw new JwtTokenValidationException();
         }
     }
