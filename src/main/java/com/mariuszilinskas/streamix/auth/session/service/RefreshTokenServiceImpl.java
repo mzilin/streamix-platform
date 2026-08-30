@@ -67,7 +67,18 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         String newKey = activeKey(userId, newTokenId);
         String blacklistOldKey = blacklistKey(oldTokenId);
 
-        List<Object> result = redisTemplate.execute(new SessionCallback<List<Object>>() {
+        List<Object> result = redisTemplate.execute(rotationTransaction(oldKey, blacklistOldKey, newKey));
+
+        if (result == null || result.isEmpty()) {
+            logger.error("Token rotation transaction failed for user [userId: '{}']", userId);
+            throw new IllegalStateException("Token rotation transaction failed");
+        }
+
+        logger.info("Refresh token rotated for User [userId: '{}']", userId);
+    }
+
+    private SessionCallback<List<Object>> rotationTransaction(String oldKey, String blacklistOldKey, String newKey) {
+        return new SessionCallback<>() {
             @Override
             @SuppressWarnings({"unchecked", "NullableProblems"})
             public List<Object> execute(RedisOperations operations) {
@@ -77,14 +88,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
                 operations.opsForValue().set(newKey, "1", REFRESH_TOKEN_TTL);
                 return operations.exec();
             }
-        });
-
-        if (result == null || result.isEmpty()) {
-            logger.error("Token rotation transaction failed for user [userId: '{}']", userId);
-            throw new IllegalStateException("Token rotation transaction failed");
-        }
-
-        logger.info("Refresh token rotated for User [userId: '{}']", userId);
+        };
     }
 
     @Override
@@ -96,7 +100,11 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Override
     public void deleteUserRefreshTokens(UUID userId) {
         logger.info("Deleting all refresh tokens for User [userId: '{}']", userId);
-        ScanOptions options = ScanOptions.scanOptions().match(userKeyPattern(userId)).count(SCAN_BATCH_SIZE).build();
+        scanAndDelete(userKeyPattern(userId));
+    }
+
+    private void scanAndDelete(String pattern) {
+        ScanOptions options = ScanOptions.scanOptions().match(pattern).count(SCAN_BATCH_SIZE).build();
         List<String> batch = new ArrayList<>(SCAN_BATCH_SIZE);
         try (Cursor<String> cursor = redisTemplate.scan(options)) {
             while (cursor.hasNext()) {
