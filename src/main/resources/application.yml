@@ -1,46 +1,40 @@
-# Server properties
-server:
-  port: 8101
-
 # Application metadata
 info:
   app:
-    environment: DEV
+    environment: ${spring.profiles.active}
     name: ${spring.application.name}
-    description: Session Service - Local Instance
+    description: Streamix Session Service
 
-# Spring properties
+# Spring application and infrastructure configuration
 spring:
   application:
     name: auth-session
-  profiles:
-    active: dev
   config:
     import:
       - optional:configserver:discovery://config-server
-      - optional:file:../env/dev.properties
   data:
     redis:
-      host: ${REDIS_HOST}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
+      host: localhost
+      port: 6379
+      password: streamix
 
-# Service discovery properties
+# Service discovery configuration
 eureka:
   client:
-    fetchRegistry: true
-    registerWithEureka: true
-    serviceUrl:
-      defaultZone: ${EUREKA_CLIENT_DEFAULT_ZONE}
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      default-zone: http://localhost:8761/eureka
   instance:
-    preferIpAddress: true
+    prefer-ip-address: true
 
-# Security properties
+# Security configuration
 jwt:
   access-token-secret: ${ACCESS_TOKEN_SECRET}
   refresh-token-secret: ${REFRESH_TOKEN_SECRET}
+  environment: ${spring.profiles.active}
 
-# Management and observability properties
+# Actuator and observability configuration
 management:
   info:
     env:
@@ -48,10 +42,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: info, health, refresh, prometheus
+        include: info, health, prometheus
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   opentelemetry:
     resource-attributes:
       service.name: ${spring.application.name}
@@ -60,15 +54,15 @@ management:
     tracing:
       export:
         otlp:
-          endpoint: ${OTEL_TRACES_ENDPOINT}
+          endpoint: http://localhost:4318/v1/traces
   otlp:
     metrics:
       export:
-        url: ${OTEL_METRICS_ENDPOINT}
+        url: http://localhost:4318/v1/metrics
 
-# Logging properties
+# Application logging configuration
 logging:
   level:
     root: INFO
-    org.springframework.web: DEBUG
-    com.mariuszilinskas.streamix: DEBUG
+    org.springframework.web: INFO
+    com.mariuszilinskas.streamix: INFO

@@ -1,13 +1,14 @@
-# Service discovery configuration for CI
+# Service discovery configuration
 eureka:
   client:
     fetchRegistry: false
     registerWithEureka: false
 
-# Observability configuration for CI
+# Observability configuration
 management:
   tracing:
-    enabled: false
+    export:
+      enabled: false
   otlp:
     metrics:
       export:
