@@ -1,17 +1,14 @@
-# Eureka configuration for CI
+# Service discovery configuration for CI
 eureka:
   client:
     fetchRegistry: false
     registerWithEureka: false
 
-# Management configuration for CI
+# Observability configuration for CI
 management:
-  opentelemetry:
-    tracing:
-      export:
-        otlp:
-          endpoint: http://localhost:4318/v1/traces
+  tracing:
+    enabled: false
   otlp:
     metrics:
       export:
-        url: http://localhost:4318/v1/metrics
+        enabled: false

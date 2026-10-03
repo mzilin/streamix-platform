@@ -2,14 +2,14 @@
 server:
   port: 8101
 
-# Information for the info endpoint
+# Application metadata
 info:
   app:
     environment: DEV
     name: ${spring.application.name}
     description: Session Service - Local Instance
 
-# Spring application properties
+# Spring properties
 spring:
   application:
     name: auth-session
@@ -24,7 +24,8 @@ spring:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
-# Eureka configuration
+
+# Service discovery properties
 eureka:
   client:
     fetchRegistry: true
@@ -34,7 +35,12 @@ eureka:
   instance:
     preferIpAddress: true
 
-# Management properties
+# Security properties
+jwt:
+  access-token-secret: ${ACCESS_TOKEN_SECRET}
+  refresh-token-secret: ${REFRESH_TOKEN_SECRET}
+
+# Management and observability properties
 management:
   info:
     env:
@@ -59,10 +65,6 @@ management:
     metrics:
       export:
         url: ${OTEL_METRICS_ENDPOINT}
-
-app:
-  accessTokenSecret: ${ACCESS_TOKEN_SECRET}
-  refreshTokenSecret: ${REFRESH_TOKEN_SECRET}
 
 # Logging properties
 logging:
