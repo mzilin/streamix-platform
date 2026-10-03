@@ -1,5 +1,6 @@
 package com.mariuszilinskas.streamix.auth.session.service;
 
+import com.mariuszilinskas.streamix.auth.session.config.JwtProperties;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.session.enums.UserRole;
 import com.mariuszilinskas.streamix.auth.session.enums.UserStatus;
@@ -12,12 +13,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -37,7 +36,6 @@ public class JwtServiceImplTest {
     @Mock
     private HttpServletResponse mockResponse;
 
-    @InjectMocks
     private JwtServiceImpl jwtService;
 
     private static final String secretKey = TestUtils.secretKey;
@@ -54,22 +52,13 @@ public class JwtServiceImplTest {
     // ------------------------------------
 
     @BeforeEach
-    void setup() throws NoSuchFieldException, IllegalAccessException {
-        setPrivateField(jwtService, "accessTokenSecret", secretKey);
-        setPrivateField(jwtService, "refreshTokenSecret", secretKey);
-        setPrivateField(jwtService, "environment", SessionUtils.PRODUCTION_ENV);
+    void setup() {
+        jwtService = new JwtServiceImpl(new JwtProperties(secretKey, secretKey, SessionUtils.PRODUCTION_ENV), refreshTokenService);
 
         authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.ACTIVE);
 
         mockRequest = mock(HttpServletRequest.class);
         mockResponse = new MockHttpServletResponse();
-    }
-
-    private void setPrivateField(Object targetObject, String fieldName, Object value)
-            throws NoSuchFieldException, IllegalAccessException {
-        Field field = targetObject.getClass().getDeclaredField(fieldName);
-        field.setAccessible(true);
-        field.set(targetObject, value);
     }
 
     // ------------------------------------

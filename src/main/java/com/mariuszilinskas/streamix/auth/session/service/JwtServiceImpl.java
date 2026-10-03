@@ -1,5 +1,6 @@
 package com.mariuszilinskas.streamix.auth.session.service;
 
+import com.mariuszilinskas.streamix.auth.session.config.JwtProperties;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenGenerationException;
 import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenValidationException;
@@ -16,7 +17,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
@@ -36,15 +36,7 @@ public class JwtServiceImpl implements JwtService {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtServiceImpl.class);
 
-    @Value("${app.environment:production}")
-    private String environment;
-
-    @Value("${app.accessTokenSecret}")
-    private String accessTokenSecret;
-
-    @Value("${app.refreshTokenSecret}")
-    private String refreshTokenSecret;
-
+    private final JwtProperties jwtProperties;
     private final RefreshTokenService refreshTokenService;
 
     @Override
@@ -108,7 +100,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private ResponseCookie buildCookie(String name, String value, int maxAge) {
-        boolean isSecure = SessionUtils.PRODUCTION_ENV.equals(environment);
+        boolean isSecure = SessionUtils.PRODUCTION_ENV.equals(jwtProperties.environment());
         return ResponseCookie.from(name, value)
                 .path("/")
                 .maxAge(maxAge)
@@ -126,7 +118,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private Cookie createExpiringCookie(String name) {
-        boolean isSecure = SessionUtils.PRODUCTION_ENV.equals(environment);
+        boolean isSecure = SessionUtils.PRODUCTION_ENV.equals(jwtProperties.environment());
         Cookie cookie = new Cookie(name, null);
         cookie.setPath("/");
         cookie.setHttpOnly(true);
@@ -226,11 +218,11 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private SecretKey getAccessTokenSecret() {
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(accessTokenSecret));
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtProperties.accessTokenSecret()));
     }
 
     private SecretKey getRefreshTokenSecret() {
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(refreshTokenSecret));
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtProperties.refreshTokenSecret()));
     }
 
 }

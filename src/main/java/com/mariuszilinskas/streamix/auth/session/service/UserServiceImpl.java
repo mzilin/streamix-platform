@@ -2,7 +2,7 @@ package com.mariuszilinskas.streamix.auth.session.service;
 
 import com.mariuszilinskas.streamix.auth.session.client.AccountFeignClient;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
-import com.mariuszilinskas.streamix.auth.session.exception.CredentialsValidationException;
+import com.mariuszilinskas.streamix.auth.session.exception.FeignClientException;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -39,7 +39,7 @@ public class UserServiceImpl implements UserService {
         try {
             return supplier.get();
         } catch (FeignException ex) {
-            throw new CredentialsValidationException();
+            throw new FeignClientException(identifier, ex);
         }
     }
 
