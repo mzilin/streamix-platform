@@ -1,1 +1,1 @@
-CREATE SCHEMA IF NOT EXISTS streamix_identity;
+CREATE SCHEMA streamix_identity;
