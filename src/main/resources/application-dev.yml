@@ -1,7 +1,3 @@
-# Local server configuration
-server:
-  port: 8100
-
 # Local development configuration
 spring:
   config:
@@ -12,10 +8,3 @@ spring:
 cryptography:
   provider: local
   encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-
-# Local logging configuration
-logging:
-  level:
-    org.springframework.web: DEBUG
-    org.springframework.security: DEBUG
-    com.mariuszilinskas.streamix: DEBUG
