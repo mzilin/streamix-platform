@@ -9,10 +9,12 @@ public record KafkaProperties(
 ) {
 
     public record Topics(
-            String userRegistered
+            String identityVerified,
+            String userDeleted
     ) {}
 
     public record Groups(
-            String identityRegistration
+            String userDeletion
     ) {}
+
 }
