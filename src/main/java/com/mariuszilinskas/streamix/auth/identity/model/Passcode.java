@@ -1,10 +1,9 @@
 package com.mariuszilinskas.streamix.auth.identity.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,28 +15,36 @@ import java.util.UUID;
  */
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
-@Table(name = "passcodes")
-public class Passcode {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "passcodes", schema = "streamix_identity")
+public class Passcode extends AbstractCredential {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(updatable = false, nullable = false)
     private UUID id;
 
-    @JoinColumn(name = "user_id", nullable = false)
+    @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @JsonIgnore
-    @Column(nullable = false)
-    private String passcode;
+    @Column(name = "passcode_hash", nullable = false)
+    private String passcodeHash;
 
     @Column(name = "expiry_date", nullable = false)
     private Instant expiryDate;
 
     public Passcode(UUID userId) {
         this.userId = userId;
+    }
+
+    public void updatePasscode(String passcodeHash, Instant expiryDate) {
+        this.passcodeHash = passcodeHash;
+        this.expiryDate = expiryDate;
+        resetFailedAttempts();
+    }
+
+    public boolean isExpired() {
+        return !expiryDate.isAfter(Instant.now());
     }
 
 }

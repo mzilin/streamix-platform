@@ -1,12 +1,10 @@
 package com.mariuszilinskas.streamix.auth.identity.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.ZonedDateTime;
 import java.util.UUID;
 
 /**
@@ -16,31 +14,28 @@ import java.util.UUID;
  */
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
-@Table(name = "passwords")
-public class Password {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "passwords", schema = "streamix_identity")
+public class Password extends AbstractCredential {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(updatable = false, nullable = false)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @JsonIgnore
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    @Column(name = "incorrect_entries")
-    private int incorrectEntries = 0;
-
-    @Column(name = "last_updated", nullable = false)
-    private ZonedDateTime lastUpdated = ZonedDateTime.now();
-
     public Password(UUID userId) {
         this.userId = userId;
+    }
+
+    public void updatePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+        resetFailedAttempts();
     }
 
 }
