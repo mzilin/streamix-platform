@@ -13,8 +13,7 @@ CREATE TABLE passcodes (
     CONSTRAINT pk_passcodes PRIMARY KEY (id),
     CONSTRAINT uq_passcodes_user_id UNIQUE (user_id),
     CONSTRAINT ck_passcodes_incorrect CHECK (incorrect_entries >= 0),
-    CONSTRAINT ck_passcodes_version CHECK (version >= 0),
-    CONSTRAINT ck_passcodes_pepper_version CHECK (pepper_version > 0)
+    CONSTRAINT ck_passcodes_version CHECK (version >= 0)
 );
 
 CREATE TABLE passwords (
@@ -56,12 +55,13 @@ CREATE TABLE registration_operations (
 );
 
 CREATE TABLE reset_tokens (
-    id          UUID        NOT NULL DEFAULT gen_random_uuid(),
-    user_id     UUID        NOT NULL,
-    token       TEXT        NOT NULL,
-    expiry_date TIMESTAMPTZ NOT NULL,
+    id          UUID         NOT NULL DEFAULT gen_random_uuid(),
+    user_id     UUID         NOT NULL,
+    token_hash  VARCHAR(64)  NOT NULL,
+    expiry_date TIMESTAMPTZ  NOT NULL,
 
-    CONSTRAINT pk_reset_tokens PRIMARY KEY (id)
+    CONSTRAINT pk_reset_tokens              PRIMARY KEY (id),
+    CONSTRAINT uq_reset_tokens_token_hash   UNIQUE (token_hash)
 );
 
 CREATE TABLE verification_tokens (

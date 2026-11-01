@@ -1,10 +1,9 @@
 package com.mariuszilinskas.streamix.auth.identity.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,9 +15,8 @@ import java.util.UUID;
  */
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
-@Table(name = "reset_tokens")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "reset_tokens", schema = "streamix_identity")
 public class ResetToken {
 
     @Id
@@ -29,15 +27,20 @@ public class ResetToken {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
-    @JsonIgnore
-    @Column(nullable = false)
-    private String token;
+    @Column(name = "token_hash", nullable = false, unique = true)
+    private String tokenHash;
 
     @Column(name = "expiry_date", nullable = false)
     private Instant expiryDate;
 
-    public ResetToken(UUID userId) {
+    public ResetToken(UUID userId, String tokenHash, Instant expiryDate) {
         this.userId = userId;
+        this.tokenHash = tokenHash;
+        this.expiryDate = expiryDate;
+    }
+
+    public boolean isExpired() {
+        return !expiryDate.isAfter(Instant.now());
     }
 
 }
