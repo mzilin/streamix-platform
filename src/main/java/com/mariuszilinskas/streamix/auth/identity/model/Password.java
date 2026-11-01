@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -16,7 +17,7 @@ import java.util.UUID;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "passwords", schema = "streamix_identity")
-public class Password extends AbstractCredential {
+public class Password extends LockableCredential {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -29,13 +30,14 @@ public class Password extends AbstractCredential {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    public Password(UUID userId) {
+    public Password(UUID userId, Instant createdAt) {
+        super(createdAt);
         this.userId = userId;
     }
 
-    public void updatePasswordHash(String passwordHash) {
+    public void updatePasswordHash(String passwordHash, Instant now) {
         this.passwordHash = passwordHash;
-        resetFailedAttempts();
+        resetFailedAttempts(now);
     }
 
 }

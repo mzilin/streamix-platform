@@ -17,7 +17,7 @@ import java.util.UUID;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "passcodes", schema = "streamix_identity")
-public class Passcode extends AbstractCredential {
+public class Passcode extends LockableCredential {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -33,18 +33,19 @@ public class Passcode extends AbstractCredential {
     @Column(name = "expiry_date", nullable = false)
     private Instant expiryDate;
 
-    public Passcode(UUID userId) {
+    public Passcode(UUID userId, Instant createdAt) {
+        super(createdAt);
         this.userId = userId;
     }
 
-    public void updatePasscode(String passcodeHash, Instant expiryDate) {
+    public void updatePasscodeHash(String passcodeHash, Instant expiryDate, Instant now) {
         this.passcodeHash = passcodeHash;
         this.expiryDate = expiryDate;
-        resetFailedAttempts();
+        resetFailedAttempts(now);
     }
 
-    public boolean isExpired() {
-        return !expiryDate.isAfter(Instant.now());
+    public boolean isExpired(Instant now) {
+        return !expiryDate.isAfter(now);
     }
 
 }
