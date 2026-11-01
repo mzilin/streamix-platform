@@ -2,8 +2,8 @@ package com.mariuszilinskas.streamix.auth.session.service;
 
 import com.mariuszilinskas.streamix.auth.session.config.JwtProperties;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
-import com.mariuszilinskas.streamix.auth.session.enums.UserRole;
-import com.mariuszilinskas.streamix.auth.session.enums.UserStatus;
+import com.mariuszilinskas.streamix.auth.session.model.UserRole;
+import com.mariuszilinskas.streamix.auth.session.model.UserStatus;
 import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenValidationException;
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import com.mariuszilinskas.streamix.auth.session.util.TestUtils;

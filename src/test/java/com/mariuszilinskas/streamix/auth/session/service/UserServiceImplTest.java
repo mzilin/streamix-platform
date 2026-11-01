@@ -2,8 +2,8 @@ package com.mariuszilinskas.streamix.auth.session.service;
 
 import com.mariuszilinskas.streamix.auth.session.client.AccountFeignClient;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
-import com.mariuszilinskas.streamix.auth.session.enums.UserRole;
-import com.mariuszilinskas.streamix.auth.session.enums.UserStatus;
+import com.mariuszilinskas.streamix.auth.session.model.UserRole;
+import com.mariuszilinskas.streamix.auth.session.model.UserStatus;
 import com.mariuszilinskas.streamix.auth.session.exception.FeignClientException;
 import com.mariuszilinskas.streamix.auth.session.util.TestUtils;
 import feign.FeignException;
