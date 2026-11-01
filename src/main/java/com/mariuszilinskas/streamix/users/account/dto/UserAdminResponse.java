@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.users.account.dto;
 
-import com.mariuszilinskas.streamix.users.account.enums.UserAuthority;
-import com.mariuszilinskas.streamix.users.account.enums.UserRole;
+import com.mariuszilinskas.streamix.users.account.model.UserAuthority;
+import com.mariuszilinskas.streamix.users.account.model.UserRole;
 
 import java.time.ZonedDateTime;
 import java.util.List;

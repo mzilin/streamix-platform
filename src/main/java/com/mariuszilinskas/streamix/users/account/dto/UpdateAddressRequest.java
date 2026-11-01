@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.users.account.dto;
 
-import com.mariuszilinskas.streamix.users.account.enums.AddressType;
+import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
