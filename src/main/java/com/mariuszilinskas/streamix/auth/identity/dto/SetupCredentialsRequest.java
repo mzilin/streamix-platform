@@ -18,7 +18,7 @@ public record SetupCredentialsRequest(
         @NotBlank(message = "email " + CANNOT_BE_BLANK)
         String email,
 
-        @NotBlank(message = "passwordHash " + CANNOT_BE_BLANK)
-        String passwordHash
+        @NotBlank(message = "password " + CANNOT_BE_BLANK)
+        String password
 
 ) {}
