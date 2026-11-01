@@ -11,15 +11,6 @@ CREATE INDEX idx_passcodes_locked_until ON passcodes (locked_until)
 CREATE INDEX idx_passwords_locked_until ON passwords (locked_until)
     WHERE locked_until IS NOT NULL;
 
--- identity_outbox_events: outbox relay polls by status + next_attempt_at
-CREATE INDEX idx_identity_outbox_events_status ON identity_outbox_events (status);
-
-CREATE INDEX idx_identity_outbox_events_pending_next_attempt
-    ON identity_outbox_events (next_attempt_at)
-    WHERE status = 'PENDING';
-
-CREATE INDEX idx_identity_outbox_events_aggregate_id ON identity_outbox_events (aggregate_id);
-
 -- registration_operations: lookup by email; TTL-based cleanup by expires_at
 CREATE INDEX idx_registration_operations_email ON registration_operations (email);
 

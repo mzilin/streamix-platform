@@ -1,27 +1,5 @@
 SET search_path TO streamix_identity;
 
-CREATE TABLE outbox_events (
-    id              UUID         NOT NULL DEFAULT gen_random_uuid(),
-    event_id        UUID         NOT NULL,
-    event_type      VARCHAR(100) NOT NULL,
-    aggregate_id    UUID         NOT NULL,
-    destination     VARCHAR(20)  NOT NULL,
-    destination_ref VARCHAR(255) NOT NULL,
-    payload         JSONB        NOT NULL,
-    status          VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
-    attempt_count   INTEGER      NOT NULL DEFAULT 0,
-    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    last_attempt_at TIMESTAMPTZ,
-    next_attempt_at TIMESTAMPTZ,
-    last_error      TEXT,
-    published_at    TIMESTAMPTZ,
-
-    CONSTRAINT pk_outbox_events            PRIMARY KEY (id),
-    CONSTRAINT ck_outbox_events_destination CHECK (destination IN ('KAFKA', 'RABBITMQ')),
-    CONSTRAINT ck_outbox_events_status      CHECK (status IN ('PENDING', 'PUBLISHED', 'FAILED')),
-    CONSTRAINT ck_outbox_events_attempt     CHECK (attempt_count >= 0)
-);
-
 CREATE TABLE passcodes (
     id                UUID         NOT NULL DEFAULT gen_random_uuid(),
     user_id           UUID         NOT NULL,
