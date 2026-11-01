@@ -1,8 +1,7 @@
 package com.mariuszilinskas.streamix.auth.identity.controller;
 
 import com.mariuszilinskas.streamix.auth.identity.dto.SetupCredentialsRequest;
-import com.mariuszilinskas.streamix.auth.identity.service.PasscodeService;
-import com.mariuszilinskas.streamix.auth.identity.service.PasswordService;
+import com.mariuszilinskas.streamix.auth.identity.service.CredentialService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,15 +14,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/credentials")
 @RequiredArgsConstructor
-public class CredentialsController {
+public class CredentialController {
 
-    private final PasswordService passwordService;
-    private final PasscodeService passcodeService;
+    private final CredentialService credentialService;
 
     @PostMapping("/setup")
     public ResponseEntity<Void> setupCredentials(@Valid @RequestBody SetupCredentialsRequest request) {
-        passwordService.setupPassword(request);
-        passcodeService.createPasscode(request.userId(), request.firstName(), request.email());
+        credentialService.setupCredentials(request);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
