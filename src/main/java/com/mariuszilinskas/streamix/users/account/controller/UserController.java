@@ -1,11 +1,15 @@
 package com.mariuszilinskas.streamix.users.account.controller;
 
-import com.mariuszilinskas.streamix.users.account.dto.*;
+import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
+import com.mariuszilinskas.streamix.users.account.dto.DeleteUserRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateUserRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UserResponse;
 import com.mariuszilinskas.streamix.users.account.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,18 +27,10 @@ public class UserController {
 
     private final UserService userService;
 
-    @PostMapping("/register")
-    public ResponseEntity<UserResponse> createUser(
-            @Valid @RequestBody CreateUserRequest request
-    ) {
-        UserResponse response = userService.createUser(request);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
-    }
-
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponse> getUser(@PathVariable UUID userId) {
         UserResponse response = userService.getUser(userId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{userId}")
@@ -43,7 +39,7 @@ public class UserController {
             @Valid @RequestBody UpdateUserRequest request
     ) {
         UserResponse response = userService.updateUser(userId, request);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{userId}/email")
@@ -52,29 +48,29 @@ public class UserController {
             @Valid @RequestBody UpdateEmailRequest request
     ) {
         UpdateEmailResponse response = userService.updateUserEmail(userId, request);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{userId}/verify")
     public ResponseEntity<Void> verifyUser(@PathVariable UUID userId){
         userService.verifyUser(userId);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/auth-details/by-email")
     public ResponseEntity<AuthDetailsResponse> getUserAuthDetailsByEmail(
             @Valid @Email @RequestParam String email
     ){
-        AuthDetailsResponse authDetails = userService.getUserAuthDetailsByEmail(email);
-        return new ResponseEntity<>(authDetails, HttpStatus.OK);
+        AuthDetailsResponse response = userService.getUserAuthDetailsByEmail(email);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/auth-details/by-userid")
     public ResponseEntity<AuthDetailsResponse> getUserAuthDetailsByUserId(
             @Valid @RequestParam UUID userId
     ){
-        AuthDetailsResponse authDetails = userService.getUserAuthDetailsByUserId(userId);
-        return new ResponseEntity<>(authDetails, HttpStatus.OK);
+        AuthDetailsResponse response = userService.getUserAuthDetailsByUserId(userId);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{userId}")
@@ -83,7 +79,7 @@ public class UserController {
             @Valid @RequestBody DeleteUserRequest request
     ) {
         userService.deleteUser(userId, request);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
 }

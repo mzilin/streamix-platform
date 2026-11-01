@@ -30,13 +30,13 @@ public class AddressController {
             @Valid @RequestBody UpdateAddressRequest request
     ) {
         Address response = addressService.createAddress(userId, request);
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{userId}")
     public ResponseEntity<List<Address>> getAllAddresses(@PathVariable UUID userId) {
         List<Address> response = addressService.getAllAddresses(userId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{userId}/{addressId}")
@@ -45,7 +45,7 @@ public class AddressController {
             @PathVariable UUID addressId
     ) {
         Address response = addressService.getAddress(userId, addressId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{userId}/{addressId}")
@@ -55,7 +55,7 @@ public class AddressController {
             @Valid @RequestBody UpdateAddressRequest request
     ) {
         Address response = addressService.updateAddress(userId, addressId, request);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{userId}/{addressId}")
@@ -64,13 +64,13 @@ public class AddressController {
             @PathVariable UUID addressId
     ) {
         addressService.deleteAddress(userId, addressId);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{userId}")
     public ResponseEntity<Void> deleteUserAddresses(@PathVariable UUID userId) {
         addressService.deleteUserAddresses(userId);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
 }

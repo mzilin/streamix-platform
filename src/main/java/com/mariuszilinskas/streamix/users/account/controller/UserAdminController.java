@@ -6,7 +6,6 @@ import com.mariuszilinskas.streamix.users.account.model.UserRole;
 import com.mariuszilinskas.streamix.users.account.model.UserStatus;
 import com.mariuszilinskas.streamix.users.account.service.UserAdminService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +28,7 @@ public class UserAdminController {
     @GetMapping("/users")
     public ResponseEntity<List<UserAdminResponse>> getUsers(){
         List<UserAdminResponse> response = userAdminService.getUsers();
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{userId}/role/{userRole}")
@@ -38,7 +37,7 @@ public class UserAdminController {
             @PathVariable UserRole userRole
     ){
         userAdminService.grantUserRole(userId, userRole);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{userId}/role/{userRole}")
@@ -47,7 +46,7 @@ public class UserAdminController {
             @PathVariable UserRole userRole
     ){
         userAdminService.removeUserRole(userId, userRole);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{userId}/authority/{authority}")
@@ -56,7 +55,7 @@ public class UserAdminController {
             @PathVariable UserAuthority authority
     ){
         userAdminService.grantUserAuthority(userId, authority);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{userId}/authority/{authority}")
@@ -65,7 +64,7 @@ public class UserAdminController {
             @PathVariable UserAuthority authority
     ){
         userAdminService.removeUserAuthority(userId, authority);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{userId}/status/{status}")
@@ -74,7 +73,7 @@ public class UserAdminController {
             @PathVariable UserStatus status
     ){
         userAdminService.updateUserStatus(userId, status);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
 }
