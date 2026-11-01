@@ -1,7 +1,11 @@
+# Server configuration
+server:
+  port: 8101
+
 # Application metadata
 info:
   app:
-    environment: ${spring.profiles.active}
+    environment: ${spring.profiles.active:default}
     name: ${spring.application.name}
     description: Streamix Session Service
 
@@ -23,8 +27,8 @@ eureka:
   client:
     fetch-registry: true
     register-with-eureka: true
-    service-url:
-      default-zone: http://localhost:8761/eureka
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka
   instance:
     prefer-ip-address: true
 
@@ -32,7 +36,7 @@ eureka:
 jwt:
   access-token-secret: ${ACCESS_TOKEN_SECRET}
   refresh-token-secret: ${REFRESH_TOKEN_SECRET}
-  environment: ${spring.profiles.active}
+  environment: ${spring.profiles.active:default}
 
 # Actuator and observability configuration
 management:
@@ -46,23 +50,33 @@ management:
   endpoint:
     health:
       show-details: when-authorized
-  opentelemetry:
-    resource-attributes:
-      service.name: ${spring.application.name}
-      service.namespace: streamix
-      deployment.environment: ${spring.profiles.active}
-    tracing:
-      export:
-        otlp:
-          endpoint: http://localhost:4318/v1/traces
   otlp:
     metrics:
       export:
         url: http://localhost:4318/v1/metrics
+  opentelemetry:
+    resource-attributes:
+      service.namespace: streamix
+      deployment.environment: ${spring.profiles.active:default}
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+  tracing:
+    sampling:
+      probability: 1.0
 
 # Application logging configuration
 logging:
   level:
     root: INFO
-    org.springframework.web: INFO
     com.mariuszilinskas.streamix: INFO
+    com.netflix: WARN
+    org.apache.kafka: WARN
+    org.springframework.amqp: WARN
+    com.rabbitmq: WARN
+    org.springframework.web.servlet: WARN
