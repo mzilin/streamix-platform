@@ -1,10 +1,10 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -18,6 +18,7 @@ import java.util.UUID;
 public class DataDeletionServiceImpl implements DataDeletionService {
 
     private static final Logger logger = LoggerFactory.getLogger(DataDeletionServiceImpl.class);
+
     private final PasscodeService passcodeService;
     private final PasswordService passwordService;
     private final ResetTokenService resetTokenService;

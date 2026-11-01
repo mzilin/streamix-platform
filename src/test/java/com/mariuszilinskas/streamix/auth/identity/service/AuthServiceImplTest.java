@@ -2,9 +2,10 @@ package com.mariuszilinskas.streamix.auth.identity.service;
 
 import com.mariuszilinskas.streamix.auth.identity.client.SessionFeignClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.*;
-import com.mariuszilinskas.streamix.auth.identity.enums.UserRole;
-import com.mariuszilinskas.streamix.auth.identity.enums.UserStatus;
+import com.mariuszilinskas.streamix.auth.identity.model.UserRole;
+import com.mariuszilinskas.streamix.auth.identity.model.UserStatus;
 import com.mariuszilinskas.streamix.auth.identity.exception.*;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

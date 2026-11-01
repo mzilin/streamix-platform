@@ -2,9 +2,8 @@ package com.mariuszilinskas.streamix.auth.identity.service;
 
 import com.mariuszilinskas.streamix.auth.identity.client.UserFeignClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.AuthDetails;
-import com.mariuszilinskas.streamix.auth.identity.enums.UserRole;
-import com.mariuszilinskas.streamix.auth.identity.enums.UserStatus;
-import com.mariuszilinskas.streamix.auth.identity.exception.FeignClientException;
+import com.mariuszilinskas.streamix.auth.identity.model.UserRole;
+import com.mariuszilinskas.streamix.auth.identity.model.UserStatus;
 import com.mariuszilinskas.streamix.auth.identity.util.TestUtils;
 import feign.FeignException;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)

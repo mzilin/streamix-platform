@@ -3,13 +3,14 @@ package com.mariuszilinskas.streamix.auth.identity.service;
 import com.mariuszilinskas.streamix.auth.identity.client.SessionFeignClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.*;
 import com.mariuszilinskas.streamix.auth.identity.exception.CredentialsValidationException;
-import com.mariuszilinskas.streamix.auth.identity.exception.ResourceNotFoundException;
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Service implementation for managing User authentication.
@@ -21,12 +22,14 @@ import org.springframework.stereotype.Service;
 public class AuthServiceImpl implements AuthService {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
+
     private final JwtService jwtService;
     private final PasswordService passwordService;
     private final SessionFeignClient sessionFeignClient;
     private final UserService userService;
 
     @Override
+    @Transactional
     public void authenticateUser(LoginRequest request, HttpServletResponse response) {
         logger.info("Authenticating User [email: {}]", request.email());
 
