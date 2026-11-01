@@ -4,7 +4,6 @@ CREATE TABLE passcodes (
     id                UUID         NOT NULL DEFAULT gen_random_uuid(),
     user_id           UUID         NOT NULL,
     passcode_hash     VARCHAR(64)  NOT NULL,
-    pepper_version    SMALLINT     NOT NULL DEFAULT 1,
     expiry_date       TIMESTAMPTZ  NOT NULL,
     incorrect_entries INTEGER      NOT NULL DEFAULT 0,
     locked_until      TIMESTAMPTZ,
