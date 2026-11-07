@@ -5,7 +5,6 @@ import com.mariuszilinskas.streamix.auth.identity.dto.response.RegisterResponse;
 import com.mariuszilinskas.streamix.auth.identity.service.RegistrationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,7 +18,7 @@ public class RegistrationController {
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
         RegisterResponse response = registrationService.register(request);
-        return new ResponseEntity<>(response, HttpStatus.ACCEPTED);
+        return ResponseEntity.accepted().body(response);
     }
 
 }
