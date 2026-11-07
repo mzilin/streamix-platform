@@ -2,14 +2,15 @@ package com.mariuszilinskas.streamix.users.account.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import java.time.Clock;
 
 @Configuration
-public class PasswordEncoderConfig {
+public class TimeConfig {
 
     @Bean
-    public BCryptPasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public Clock clock() {
+        return Clock.systemUTC();
     }
 
 }
