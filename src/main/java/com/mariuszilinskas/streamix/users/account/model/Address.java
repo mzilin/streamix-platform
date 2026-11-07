@@ -1,10 +1,11 @@
 package com.mariuszilinskas.streamix.users.account.model;
 
-import com.mariuszilinskas.streamix.users.account.enums.AddressType;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -15,16 +16,15 @@ import java.util.UUID;
  */
 @Entity
 @Getter
-@Setter
-@Table(name = "addresses")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "addresses", schema = "streamix_account")
 public class Address {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(updatable = false, nullable = false)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id", updatable = false, nullable = false)
     private UUID userId;
 
     @Enumerated(EnumType.STRING)
@@ -48,5 +48,62 @@ public class Address {
 
     @Column(nullable = false)
     private String postcode;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    public Address(
+            UUID addressId,
+            UUID userId,
+            AddressType addressType,
+            String street1,
+            String street2,
+            String city,
+            String county,
+            String country,
+            String postcode,
+            Instant now
+    ) {
+        this.id = addressId;
+        this.userId = userId;
+        this.addressType = addressType;
+
+        this.street1 = street1;
+        this.street2 = street2;
+        this.city = city;
+        this.county = county;
+        this.country = country;
+        this.postcode = postcode;
+
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    public void updateAddress(
+            AddressType addressType,
+            String street1,
+            String street2,
+            String city,
+            String county,
+            String country,
+            String postcode,
+            Instant now
+    ) {
+        this.addressType = addressType;
+        this.street1 = street1;
+        this.street2 = street2;
+        this.city = city;
+        this.county = county;
+        this.country = country;
+        this.postcode = postcode;
+        this.updatedAt = now;
+    }
 
 }
