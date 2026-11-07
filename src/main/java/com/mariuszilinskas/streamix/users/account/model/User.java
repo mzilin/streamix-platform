@@ -1,17 +1,16 @@
 package com.mariuszilinskas.streamix.users.account.model;
 
-import com.mariuszilinskas.streamix.users.account.converter.UserAuthorityConverter;
 import com.mariuszilinskas.streamix.users.account.converter.UserRoleConverter;
-import com.mariuszilinskas.streamix.users.account.enums.UserAuthority;
-import com.mariuszilinskas.streamix.users.account.enums.UserRole;
-import com.mariuszilinskas.streamix.users.account.enums.UserStatus;
+import com.mariuszilinskas.streamix.users.account.exception.InvalidUserStateException;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
 
-import java.time.ZonedDateTime;
-import java.util.List;
+import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * This entity describes a User within the platform. It stores personal and account-related information.
@@ -19,16 +18,19 @@ import java.util.UUID;
  *
  * @author Marius Zilinskas
  */
+
 @Entity
 @Getter
-@Setter
-@Table(name = "users")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "users", schema = "streamix_account")
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(updatable = false, nullable = false)
     private UUID id;
+
+    @Column(name = "registration_id", updatable = false, nullable = false)
+    private UUID registrationId;
 
     @Column(name = "first_name", nullable = false)
     private String firstName;
@@ -36,7 +38,7 @@ public class User {
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String email;
 
     @Column(nullable = false)
@@ -50,15 +52,120 @@ public class User {
     private UserStatus status;
 
     @Convert(converter = UserRoleConverter.class)
-    private List<UserRole> roles;
+    @Column(name = "roles", nullable = false)
+    private Set<UserRole> roles;
 
-    @Convert(converter = UserAuthorityConverter.class)
-    private List<UserAuthority> authorities = List.of();
+    @Version
+    @Column(nullable = false)
+    private Long version;
 
-    @Column(name = "created_at", nullable = false)
-    private ZonedDateTime createdAt = ZonedDateTime.now();
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
 
-    @Column(name = "last_active", nullable = false)
-    private ZonedDateTime lastActive = ZonedDateTime.now();
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    public User(
+            UUID userId,
+            UUID registrationId,
+            String firstName,
+            String lastName,
+            String email,
+            String country,
+            Instant now
+    ) {
+        this.id = userId;
+        this.registrationId = registrationId;
+
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.country = country;
+
+        this.isEmailVerified = false;
+        this.status = UserStatus.PENDING;
+        this.roles = Set.of(UserRole.USER);
+
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @Transient
+    public Set<UserAuthority> getAuthorities() {
+        if (roles == null || roles.isEmpty()) {
+            return Set.of();
+        }
+
+        return roles.stream()
+                .flatMap(role -> role.getAuthorities().stream())
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    public void updatePersonalDetails(
+            String firstName,
+            String lastName,
+            String country,
+            Instant now
+    ) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.country = country;
+        this.updatedAt = now;
+    }
+
+    public void changeEmail(String email, Instant now) {
+        if (this.email.equals(email)) {
+            return;
+        }
+
+        this.email = email;
+        this.isEmailVerified = false;
+
+        if (this.status == UserStatus.ACTIVE) {
+            this.status = UserStatus.PENDING;
+        }
+
+        this.updatedAt = now;
+    }
+
+    public void verifyEmail(Instant now) {
+        if (this.isEmailVerified) {
+            return;
+        }
+
+        this.isEmailVerified = true;
+
+        if (this.status == UserStatus.PENDING) {
+            this.status = UserStatus.ACTIVE;
+        }
+
+        this.updatedAt = now;
+    }
+
+    public void suspendUser(Instant now) {
+        if (this.status == UserStatus.SUSPENDED) {
+            return;
+        }
+
+        this.status = UserStatus.SUSPENDED;
+        this.updatedAt = now;
+    }
+
+    public void activateUser(Instant now) {
+        if (this.status == UserStatus.ACTIVE) {
+            return;
+        }
+
+        if (!this.isEmailVerified) {
+            throw new InvalidUserStateException("Cannot activate an unverified user");
+        }
+
+        if (this.status != UserStatus.SUSPENDED && this.status != UserStatus.INACTIVE) {
+            throw new InvalidUserStateException("User cannot be activated from status: " + this.status);
+        }
+
+        this.status = UserStatus.ACTIVE;
+        this.updatedAt = now;
+    }
 
 }
