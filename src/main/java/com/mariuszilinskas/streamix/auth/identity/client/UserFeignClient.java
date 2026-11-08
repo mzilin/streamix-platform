@@ -7,16 +7,25 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-@FeignClient("users-account")
+@FeignClient(name = "users-account", contextId = "userClient")
 public interface UserFeignClient {
 
     @GetMapping(value = "/user/auth-details/by-email", consumes = "application/json")
-    AuthDetails getUserAuthDetailsByEmail(@RequestParam String email);
+    AuthDetails getUserAuthDetailsByEmail(
+            @RequestHeader("X-API-Key") String apiKey,
+            @RequestParam String email
+    );
 
     @GetMapping(value = "/user/auth-details/by-userid", consumes = "application/json")
-    AuthDetails getUserAuthDetailsByUserId(@RequestParam UUID userId);
+    AuthDetails getUserAuthDetailsByUserId(
+            @RequestHeader("X-API-Key") String apiKey,
+            @RequestParam UUID userId
+    );
 
     @GetMapping(value = "/user/{userId}", consumes = "application/json")
-    UserResponse getUser(@PathVariable("userId") UUID userId);
+    UserResponse getUser(
+            @RequestHeader("X-API-Key") String apiKey,
+            @PathVariable("userId") UUID userId
+    );
 
 }
