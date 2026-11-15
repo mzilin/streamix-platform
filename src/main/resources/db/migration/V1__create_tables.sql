@@ -4,14 +4,13 @@ CREATE TABLE registrations (
     id              UUID         NOT NULL DEFAULT gen_random_uuid(),
     registration_id UUID         NOT NULL,
     user_id         UUID,
-    first_name      VARCHAR(100) NOT NULL,
-    last_name       VARCHAR(100) NOT NULL,
-    email           VARCHAR(255) NOT NULL,
-    country         VARCHAR(100) NOT NULL,
-    password_hash   VARCHAR(255) NOT NULL,
-    state           VARCHAR(50)  NOT NULL DEFAULT 'INITIATED',
-    attempt_count   INTEGER      NOT NULL DEFAULT 1,
-    last_error      TEXT,
+    first_name      TEXT,
+    last_name       TEXT,
+    email           TEXT,
+    email_hash      VARCHAR(64)  NOT NULL,
+    country         VARCHAR(100),
+    password_hash   VARCHAR(255),
+    state           VARCHAR(50)  NOT NULL,
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     expires_at      TIMESTAMPTZ  NOT NULL,
@@ -20,27 +19,11 @@ CREATE TABLE registrations (
     CONSTRAINT uq_registrations_reg_id         UNIQUE (registration_id),
     CONSTRAINT ck_registrations_state          CHECK (state IN (
         'INITIATED',
+        'ACCOUNT_CREATED',
         'VERIFICATION_PENDING',
         'DUPLICATE_IGNORED',
         'FAILED_REQUIRES_RECONCILIATION'
-     )),
-    CONSTRAINT ck_registrations_attempt_count  CHECK (attempt_count >= 1)
-);
-
-CREATE TABLE passcodes (
-    id                UUID         NOT NULL DEFAULT gen_random_uuid(),
-    user_id           UUID         NOT NULL,
-    passcode_hash     VARCHAR(64)  NOT NULL,
-    expiry_date       TIMESTAMPTZ  NOT NULL,
-    incorrect_entries INTEGER      NOT NULL DEFAULT 0,
-    locked_until      TIMESTAMPTZ,
-    updated_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    version           BIGINT       NOT NULL DEFAULT 0,
-
-    CONSTRAINT pk_passcodes PRIMARY KEY (id),
-    CONSTRAINT uq_passcodes_user_id UNIQUE (user_id),
-    CONSTRAINT ck_passcodes_incorrect_entries CHECK (incorrect_entries >= 0),
-    CONSTRAINT ck_passcodes_version CHECK (version >= 0)
+     ))
 );
 
 CREATE TABLE passwords (
