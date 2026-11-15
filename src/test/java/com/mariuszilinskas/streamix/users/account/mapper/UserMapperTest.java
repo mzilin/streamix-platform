@@ -1,138 +1,133 @@
+
 package com.mariuszilinskas.streamix.users.account.mapper;
 
-import com.mariuszilinskas.streamix.users.account.dto.*;
-import com.mariuszilinskas.streamix.users.account.enums.UserRole;
-import com.mariuszilinskas.streamix.users.account.enums.UserStatus;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
+import com.mariuszilinskas.streamix.users.account.dto.UserResponse;
 import com.mariuszilinskas.streamix.users.account.model.User;
+import com.mariuszilinskas.streamix.users.account.model.UserAuthority;
+import com.mariuszilinskas.streamix.users.account.model.UserRole;
+import com.mariuszilinskas.streamix.users.account.model.UserStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 public class UserMapperTest {
 
+    @Mock
+    private FieldEncryptionService encryptionService;
+
+    @Mock
+    private User user;
+
+    @InjectMocks
+    private UserMapper userMapper;
+
     private final UUID userId = UUID.randomUUID();
-    private final User user = new User();
+
+    private final Set<UserRole> roles = Set.of(UserRole.USER);
+    private final Set<UserAuthority> authorities = Set.of();
 
     @BeforeEach
     void setUp() {
-        user.setId(userId);
-        user.setFirstName("John");
-        user.setLastName("Doe");
-        user.setEmail("john@example.com");
-        user.setCountry("United Kingdom");
-        user.setStatus(UserStatus.ACTIVE);
-        user.setRoles(List.of(UserRole.USER));
-        user.setAuthorities(List.of());
+        when(user.getId()).thenReturn(userId);
+        when(user.getEncryptedFirstName()).thenReturn("enc:John");
+        when(user.getEncryptedLastName()).thenReturn("enc:Doe");
+        when(user.getEncryptedEmail()).thenReturn("enc:john@example.com");
+        when(user.getCountry()).thenReturn("United Kingdom");
+        when(user.getStatus()).thenReturn(UserStatus.ACTIVE);
+        when(user.getRoles()).thenReturn(roles);
+        when(user.getAuthorities()).thenReturn(authorities);
     }
 
     @Test
-    void testMapFromCreateRequest_Success() {
+    void testToUserResponse_Success() {
         // Arrange
-        var request = new CreateUserRequest(
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getCountry(),
-                "Password123!"
-        );
+        stubDecryption();
 
         // Act
-        User createdUser = UserMapper.mapFromCreateRequest(request);
+        UserResponse response = userMapper.toUserResponse(user);
 
         // Assert
-        assertEquals(user.getFirstName(), createdUser.getFirstName());
-        assertEquals(user.getLastName(), createdUser.getLastName());
-        assertEquals(user.getEmail(), createdUser.getEmail());
-        assertEquals(user.getCountry(), createdUser.getCountry());
-        assertEquals(List.of(UserRole.USER), createdUser.getRoles());
-        assertEquals(UserStatus.PENDING, createdUser.getStatus());
-    }
-
-    @Test
-    void testApplyUpdates_Success() {
-        // Arrange
-        String newFirstName = "Paul";
-        String newLastName = "Stevens";
-        String newCountry = "England";
-
-        var request = new UpdateUserRequest(newFirstName, newLastName, newCountry);
-
-        // Act
-        UserMapper.applyUpdates(user, request);
-
-        // Assert
-        assertEquals(user.getFirstName(), newFirstName);
-        assertEquals(user.getLastName(), newLastName);
-        assertEquals(user.getCountry(), newCountry);
-    }
-
-    @Test
-    void testMapToUserResponse_Success() {
-        // Act
-        UserResponse response = UserMapper.mapToUserResponse(user);
-
-        // Assert
+        assertNotNull(response);
         assertEquals(userId, response.id());
-        assertEquals(user.getFirstName(), response.firstName());
-        assertEquals(user.getLastName(), response.lastName());
-        assertEquals(user.getEmail(), response.email());
-        assertEquals(user.getCountry(), response.country());
-        assertEquals(user.getStatus().name(), response.status());
+        assertEquals("John", response.firstName());
+        assertEquals("Doe", response.lastName());
+        assertEquals("john@example.com", response.email());
+        assertEquals("United Kingdom", response.country());
+        assertEquals(UserStatus.ACTIVE.name(), response.status());
+
+        verify(encryptionService, times(3)).decrypt(anyString());
     }
 
     @Test
-    void testMapToUpdateEmailResponse_Success() {
+    void testToUpdateEmailResponse_Success() {
         // Arrange
-        user.setEmailVerified(true);
+        when(user.isEmailVerified()).thenReturn(true);
+        stubDecryption();
 
         // Act
-        UpdateEmailResponse response = UserMapper.mapToUpdateEmailResponse(user);
+        UpdateEmailResponse response = userMapper.toUpdateEmailResponse(user);
 
         // Assert
+        assertNotNull(response);
         assertEquals(userId, response.userId());
-        assertEquals(user.getEmail(), response.email());
+        assertEquals("john@example.com", response.email());
         assertTrue(response.isEmailVerified());
+
+        verify(encryptionService, times(1)).decrypt("enc:john@example.com");
     }
 
     @Test
-    void testMapToAuthDetailsResponse_Success() {
+    void testToAuthDetailsResponse_Success() {
         // Act
-        AuthDetailsResponse response = UserMapper.mapToAuthDetailsResponse(user);
+        AuthDetailsResponse response = userMapper.toAuthDetailsResponse(user);
 
         // Assert
+        assertNotNull(response);
         assertEquals(userId, response.userId());
-        assertEquals(user.getRoles(), response.roles());
-        assertEquals(user.getAuthorities(), response.authorities());
-        assertEquals(user.getStatus(), response.status());
+        assertEquals(roles, response.roles());
+        assertEquals(authorities, response.authorities());
+        assertEquals(UserStatus.ACTIVE, response.status());
+
+        verifyNoInteractions(encryptionService);
     }
 
     @Test
-    void testMapToCredentialsRequest_Success() {
+    void testToUserResponse_NullEncryptedFields_Success() {
         // Arrange
-        String password = "Secret!123";
+        when(user.getEncryptedFirstName()).thenReturn(null);
+        when(user.getEncryptedLastName()).thenReturn(null);
+        when(user.getEncryptedEmail()).thenReturn(null);
 
         // Act
-        CredentialsRequest request = UserMapper.mapToCredentialsRequest(user, password);
+        UserResponse response = userMapper.toUserResponse(user);
 
         // Assert
-        assertEquals(userId, request.userId());
-        assertEquals(user.getFirstName(), request.firstName());
-        assertEquals(user.getEmail(), request.email());
-        assertEquals(password, request.password());
+        assertNotNull(response);
+        assertNull(response.firstName());
+        assertNull(response.lastName());
+        assertNull(response.email());
+
+        verifyNoInteractions(encryptionService);
     }
 
-    @Test
-    void testMapToDefaultProfileMessage_Success() {
-        // Act
-        CreateDefaultProfileMessage profileRequest = UserMapper.mapToDefaultProfileMessage(user);
-
-        // Assert
-        assertEquals(userId, profileRequest.userId());
-        assertEquals(user.getFirstName(), profileRequest.firstName());
+    private void stubDecryption() {
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> {
+                    String encrypted = invocation.getArgument(0);
+                    return encrypted.substring("enc:".length());
+                });
     }
-
 }
