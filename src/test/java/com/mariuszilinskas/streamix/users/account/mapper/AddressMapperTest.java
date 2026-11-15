@@ -1,18 +1,31 @@
 
 package com.mariuszilinskas.streamix.users.account.mapper;
 
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.users.account.model.Address;
 import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 public class AddressMapperTest {
+
+    @Mock
+    private FieldEncryptionService encryptionService;
+
+    @InjectMocks
+    private AddressMapper addressMapper;
 
     private final UUID addressId = UUID.randomUUID();
     private final UUID userId = UUID.randomUUID();
@@ -40,14 +53,11 @@ public class AddressMapperTest {
 
     @Test
     void testToResponse_Success() {
+        // Arrange
+        stubDecryption();
+
         // Act
-        AddressResponse response = AddressMapper.toResponse(
-                address,
-                "Street 1",
-                "Street 2",
-                "City",
-                "AB12 3CD"
-        );
+        AddressResponse response = addressMapper.toResponse(address);
 
         // Assert
         assertNotNull(response);
@@ -62,6 +72,8 @@ public class AddressMapperTest {
         assertEquals("AB12 3CD", response.postcode());
         assertEquals(createdAt, response.createdAt());
         assertEquals(createdAt, response.updatedAt());
+
+        verify(encryptionService, times(4)).decrypt(anyString());
     }
 
     @Test
@@ -80,20 +92,23 @@ public class AddressMapperTest {
                 createdAt
         );
 
+        stubDecryption();
+
         // Act
-        AddressResponse response = AddressMapper.toResponse(
-                address,
-                "Street 1",
-                null,
-                "City",
-                "AB12 3CD"
-        );
+        AddressResponse response = addressMapper.toResponse(address);
 
         // Assert
         assertNotNull(response);
-        assertNull(response.street2());
-        assertNull(response.county());
         assertEquals(AddressType.SHIPPING, response.addressType());
+        assertEquals("Street 1", response.street1());
+        assertNull(response.street2());
+        assertEquals("City", response.city());
+        assertNull(response.county());
+        assertEquals("Country", response.country());
+        assertEquals("AB12 3CD", response.postcode());
+
+        verify(encryptionService, times(3)).decrypt(anyString());
+        verify(encryptionService, never()).decrypt(null);
     }
 
     @Test
@@ -110,20 +125,29 @@ public class AddressMapperTest {
                 updatedAt
         );
 
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> {
+                    String encrypted = invocation.getArgument(0);
+                    return encrypted.substring("enc:".length());
+                });
+
         // Act
-        AddressResponse response = AddressMapper.toResponse(
-                address,
-                "New Street 1",
-                null,
-                "New City",
-                "AB12 3CD"
-        );
+        AddressResponse response = addressMapper.toResponse(address);
 
         // Assert
         assertNotNull(response);
         assertEquals(createdAt, response.createdAt());
         assertEquals(updatedAt, response.updatedAt());
         assertNotEquals(response.createdAt(), response.updatedAt());
+        assertEquals("New Street 1", response.street1());
+        assertEquals("New City", response.city());
     }
 
+    private void stubDecryption() {
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> {
+                    String encrypted = invocation.getArgument(0);
+                    return encrypted.substring("enc:".length());
+                });
+    }
 }
