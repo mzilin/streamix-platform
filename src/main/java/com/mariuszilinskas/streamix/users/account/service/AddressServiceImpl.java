@@ -28,6 +28,7 @@ public class AddressServiceImpl implements AddressService {
 
     private final AddressRepository addressRepository;
     private final FieldEncryptionService encryptionService;
+    private final AddressMapper addressMapper;
     private final Clock clock;
 
     @Override
@@ -44,7 +45,7 @@ public class AddressServiceImpl implements AddressService {
                 userId,
                 request.addressType(),
                 encrypt(request.street1()),
-                encryptNullable(request.street2()),
+                encrypt(request.street2()),
                 encrypt(request.city()),
                 request.county(),
                 request.country(),
@@ -54,7 +55,7 @@ public class AddressServiceImpl implements AddressService {
 
         addressRepository.save(address);
 
-        return toResponse(address);
+        return addressMapper.toResponse(address);
     }
 
     @Override
@@ -64,7 +65,7 @@ public class AddressServiceImpl implements AddressService {
 
         return addressRepository.findAllByUserId(userId)
                 .stream()
-                .map(this::toResponse)
+                .map(addressMapper::toResponse)
                 .toList();
     }
 
@@ -72,7 +73,7 @@ public class AddressServiceImpl implements AddressService {
     @Transactional(readOnly = true)
     public AddressResponse getAddress(UUID userId, UUID addressId) {
         logger.info("Getting address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
-        return toResponse(findAddress(addressId, userId));
+        return addressMapper.toResponse(findAddress(addressId, userId));
     }
 
     @Override
@@ -87,7 +88,7 @@ public class AddressServiceImpl implements AddressService {
         address.update(
                 request.addressType(),
                 encrypt(request.street1()),
-                encryptNullable(request.street2()),
+                encrypt(request.street2()),
                 encrypt(request.city()),
                 request.county(),
                 request.country(),
@@ -95,7 +96,7 @@ public class AddressServiceImpl implements AddressService {
                 clock.instant()
         );
 
-        return toResponse(address);
+        return addressMapper.toResponse(address);
     }
 
     @Override
@@ -133,26 +134,8 @@ public class AddressServiceImpl implements AddressService {
                 .orElseThrow(() -> new ResourceNotFoundException(Address.class, "id", addressId));
     }
 
-    private AddressResponse toResponse(Address address) {
-        return AddressMapper.toResponse(
-                address,
-                encryptionService.decrypt(address.getEncryptedStreet1()),
-                decryptNullable(address.getEncryptedStreet2()),
-                encryptionService.decrypt(address.getEncryptedCity()),
-                encryptionService.decrypt(address.getEncryptedPostcode())
-        );
-    }
-
     private String encrypt(String value) {
-        return encryptionService.encrypt(value);
-    }
-
-    private String encryptNullable(String value) {
-        return value == null ? null : encrypt(value);
-    }
-
-    private String decryptNullable(String value) {
-        return value == null ? null : encryptionService.decrypt(value);
+        return value == null ? null : encryptionService.encrypt(value);
     }
 
 }
