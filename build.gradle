@@ -23,7 +23,7 @@ repositories {
     mavenLocal()
     mavenCentral()
     maven {
-        url = uri('https://maven.pkg.github.com/mzilin/streamix-platform-libs')
+        url = uri('https://maven.pkg.github.com/mzilin/streamix-libraries')
         credentials {
             username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
             password = project.findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
@@ -50,8 +50,8 @@ dependencies {
     implementation 'io.github.openfeign:feign-jackson'
 
     // Data & Persistence
-    implementation 'org.flywaydb:flyway-core:9.22.3'
-    runtimeOnly 'com.h2database:h2'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
 
     // Messaging & Events
@@ -61,7 +61,9 @@ dependencies {
     // Streamix Platform
     implementation 'com.mariuszilinskas.streamix:streamix-cryptography:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-data-masking:1.0.1'
+    implementation 'com.mariuszilinskas.streamix:streamix-event-contracts-kafka:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-observability:1.0.1'
+    implementation 'com.mariuszilinskas.streamix:streamix-security:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-web-commons:1.0.1'
 
     // Tooling
@@ -97,6 +99,7 @@ compileTestJava {
 test {
 	useJUnitPlatform()
 	systemProperty "spring.profiles.active", System.getenv("SPRING_PROFILES_ACTIVE") ?: ""
+	systemProperty "spring.flyway.enabled", System.getenv("TEST_FLYWAY_ENABLED") ?: "false"
     testLogging {
         events "passed", "skipped", "failed"
     }
