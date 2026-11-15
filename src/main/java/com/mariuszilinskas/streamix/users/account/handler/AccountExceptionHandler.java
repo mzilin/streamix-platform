@@ -17,11 +17,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class AccountExceptionHandler extends CommonExceptionHandler {
 
-    @ExceptionHandler(AddressTypeExistsException.class)
-    public ResponseEntity<ErrorResponse> handleAddressTypeExistsException(AddressTypeExistsException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    }
-
     @ExceptionHandler(UserRegistrationException.class)
     public ResponseEntity<ErrorResponse> handleUserRegistrationException(UserRegistrationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);

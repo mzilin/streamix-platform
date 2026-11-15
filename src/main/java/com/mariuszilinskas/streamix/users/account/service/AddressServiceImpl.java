@@ -3,11 +3,11 @@ package com.mariuszilinskas.streamix.users.account.service;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
 import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
-import com.mariuszilinskas.streamix.users.account.exception.AddressTypeExistsException;
 import com.mariuszilinskas.streamix.users.account.mapper.AddressMapper;
 import com.mariuszilinskas.streamix.users.account.model.Address;
 import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import com.mariuszilinskas.streamix.users.account.repository.AddressRepository;
+import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -114,7 +114,7 @@ public class AddressServiceImpl implements AddressService {
 
     private void checkAddressTypeExists(UUID userId, AddressType addressType) {
         if (addressRepository.existsByUserIdAndAddressType(userId, addressType)) {
-            throw new AddressTypeExistsException(addressType);
+            throw new EntityExistsException(Address.class, "addressType", addressType);
         }
     }
 
@@ -124,7 +124,7 @@ public class AddressServiceImpl implements AddressService {
                 addressType,
                 excludedAddressId
         )) {
-            throw new AddressTypeExistsException(addressType);
+            throw new EntityExistsException(Address.class, "addressType", addressType);
         }
     }
 

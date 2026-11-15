@@ -4,10 +4,10 @@ package com.mariuszilinskas.streamix.users.account.service;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
 import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
-import com.mariuszilinskas.streamix.users.account.exception.AddressTypeExistsException;
 import com.mariuszilinskas.streamix.users.account.model.Address;
 import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import com.mariuszilinskas.streamix.users.account.repository.AddressRepository;
+import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -152,7 +152,7 @@ public class AddressServiceImplTest {
         when(addressRepository.existsByUserIdAndAddressType(userId, createRequest.addressType())).thenReturn(true);
 
         // Act & Assert
-        assertThrows(AddressTypeExistsException.class, () -> addressService.createAddress(userId, createRequest));
+        assertThrows(EntityExistsException.class, () -> addressService.createAddress(userId, createRequest));
 
         // Assert
         verify(addressRepository, times(1)).existsByUserIdAndAddressType(userId, createRequest.addressType());
@@ -329,7 +329,7 @@ public class AddressServiceImplTest {
 
         // Act & Assert
         assertThrows(
-                AddressTypeExistsException.class,
+                EntityExistsException.class,
                 () -> addressService.updateAddress(userId, addressId, updateRequest)
         );
 
