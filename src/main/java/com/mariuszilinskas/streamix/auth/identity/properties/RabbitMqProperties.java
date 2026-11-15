@@ -3,7 +3,7 @@ package com.mariuszilinskas.streamix.auth.identity.properties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "rabbitmq")
-public record RabbitMQProperties(
+public record RabbitMqProperties(
         String exchange,
         RoutingKeys routingKeys
 ) {
