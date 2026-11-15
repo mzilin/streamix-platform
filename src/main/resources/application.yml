@@ -43,21 +43,21 @@ spring:
     bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
       properties:
-        "[spring.json.add.type.headers]": false
+        "[schema.registry.url]": http://localhost:8081
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        "[schema.registry.url]": http://localhost:8081
+        "[specific.avro.reader]": true
   rabbitmq:
     host: localhost
     port: 5672
     username: streamix
     password: streamix
-  cloud:
-    openfeign:
-      client:
-        config:
-          default:
-            connectTimeout: 5000
-            readTimeout: 10000
 
 # Service discovery configuration
 eureka:
@@ -92,7 +92,8 @@ security:
     users-profile: ${USERS_PROFILE_API_KEY}
     auth-session: ${AUTH_SESSION_API_KEY}
 
-cryptography: {}
+cryptography:
+  hmac-key: ${HMAC_KEY}
 
 # Outbox relay configuration
 outbox:
