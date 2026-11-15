@@ -1,20 +1,20 @@
 package com.mariuszilinskas.streamix.users.account.service;
 
 import com.mariuszilinskas.streamix.users.account.dto.*;
-import com.mariuszilinskas.streamix.users.account.model.Address;
+import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface AddressService {
 
-    Address createAddress(UUID userId, UpdateAddressRequest request);
+    AddressResponse createAddress(UUID userId, UpdateAddressRequest request);
 
-    List<Address> getAllAddresses(UUID userId);
+    List<AddressResponse> getAllAddresses(UUID userId);
 
-    Address getAddress(UUID userId, UUID addressId);
+    AddressResponse getAddress(UUID userId, UUID addressId);
 
-    Address updateAddress(UUID userId, UUID addressId, UpdateAddressRequest request);
+    AddressResponse updateAddress(UUID userId, UUID addressId, UpdateAddressRequest request);
 
     void deleteAddress(UUID userId, UUID addressId);
 
