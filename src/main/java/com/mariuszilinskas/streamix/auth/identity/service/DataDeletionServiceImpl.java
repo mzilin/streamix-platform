@@ -19,7 +19,6 @@ public class DataDeletionServiceImpl implements DataDeletionService {
 
     private static final Logger logger = LoggerFactory.getLogger(DataDeletionServiceImpl.class);
 
-    private final PasscodeService passcodeService;
     private final PasswordService passwordService;
     private final ResetTokenService resetTokenService;
 
@@ -28,7 +27,6 @@ public class DataDeletionServiceImpl implements DataDeletionService {
     public void deleteUserAuthData(UUID userId) {
         logger.info("Deleting all Auth Data for User [userId: '{}']", userId);
 
-        passcodeService.deleteUserPasscodes(userId);
         passwordService.deleteUserPasswords(userId);
         resetTokenService.deleteUserResetTokens(userId);
     }

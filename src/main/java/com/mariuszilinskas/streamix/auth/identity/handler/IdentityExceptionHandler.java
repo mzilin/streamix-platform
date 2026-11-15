@@ -87,9 +87,9 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
         return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @ExceptionHandler(AccountUnavailableException.class)
-    public ResponseEntity<ErrorResponse> handleAccountUnavailableException(AccountUnavailableException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE);
+    @ExceptionHandler(AccountServiceUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleAccountServiceUnavailableException(AccountServiceUnavailableException ex) {
+        return buildErrorResponse(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE, ex);
     }
 
     @ExceptionHandler(VerificationTokenInvalidException.class)

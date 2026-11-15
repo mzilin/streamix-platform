@@ -14,9 +14,6 @@ import static org.mockito.Mockito.*;
 public class DataDeletionServiceImplTest {
 
     @Mock
-    private PasscodeService passcodeService;
-
-    @Mock
     private PasswordService passwordService;
 
     @Mock
@@ -32,7 +29,6 @@ public class DataDeletionServiceImplTest {
     @Test
     void testDeleteAllUserAuthData_Success() {
         // Arrange
-        doNothing().when(passcodeService).deleteUserPasscodes(userId);
         doNothing().when(passwordService).deleteUserPasswords(userId);
         doNothing().when(resetTokenService).deleteUserResetTokens(userId);
 
@@ -40,7 +36,6 @@ public class DataDeletionServiceImplTest {
         userAuthDataService.deleteUserAuthData(userId);
 
         // Assert
-        verify(passcodeService, times(1)).deleteUserPasscodes(userId);
         verify(passwordService, times(1)).deleteUserPasswords(userId);
         verify(resetTokenService, times(1)).deleteUserResetTokens(userId);
     }
