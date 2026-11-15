@@ -1,34 +1,36 @@
 
 package com.mariuszilinskas.streamix.users.account.mapper;
 
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.users.account.model.Address;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
-public final class AddressMapper {
+@Component
+@RequiredArgsConstructor
+public class AddressMapper {
 
-    private AddressMapper() {
-    }
+    private final FieldEncryptionService encryptionService;
 
-    public static AddressResponse toResponse(
-            Address address,
-            String street1,
-            String street2,
-            String city,
-            String postcode
-    ) {
+    public AddressResponse toResponse(Address address) {
         return new AddressResponse(
                 address.getId(),
                 address.getUserId(),
                 address.getAddressType(),
-                street1,
-                street2,
-                city,
+                decrypt(address.getEncryptedStreet1()),
+                decrypt(address.getEncryptedStreet2()),
+                decrypt(address.getEncryptedCity()),
                 address.getCounty(),
                 address.getCountry(),
-                postcode,
+                decrypt(address.getEncryptedPostcode()),
                 address.getCreatedAt(),
                 address.getUpdatedAt()
         );
+    }
+
+    private String decrypt(String value) {
+        return value == null ? null : encryptionService.decrypt(value);
     }
 
 }
