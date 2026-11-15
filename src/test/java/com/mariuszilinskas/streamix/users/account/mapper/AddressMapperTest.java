@@ -1,67 +1,129 @@
+
 package com.mariuszilinskas.streamix.users.account.mapper;
 
-import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
-import com.mariuszilinskas.streamix.users.account.enums.AddressType;
+import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.users.account.model.Address;
+import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class AddressMapperTest {
 
+    private final UUID addressId = UUID.randomUUID();
     private final UUID userId = UUID.randomUUID();
-    private UpdateAddressRequest request;
+
+    private final Instant createdAt = Instant.parse("2024-01-01T00:00:00Z");
+    private final Instant updatedAt = Instant.parse("2024-06-01T00:00:00Z");
+
+    private Address address;
 
     @BeforeEach
-    void setup() {
-        request = new UpdateAddressRequest(
+    void setUp() {
+        address = new Address(
+                addressId,
+                userId,
                 AddressType.BILLING,
-                "Street 1",
-                "Street 2",
-                "City",
+                "enc:Street 1",
+                "enc:Street 2",
+                "enc:City",
                 "County",
                 "Country",
-                "AB12 3CD"
+                "enc:AB12 3CD",
+                createdAt
         );
     }
 
     @Test
-    void testMapFromUpdateAddressRequest_Success() {
+    void testToResponse_Success() {
         // Act
-        Address address = AddressMapper.mapFromUpdateAddressRequest(userId, request);
+        AddressResponse response = AddressMapper.toResponse(
+                address,
+                "Street 1",
+                "Street 2",
+                "City",
+                "AB12 3CD"
+        );
 
         // Assert
-        assertEquals(userId, address.getUserId());
-        assertEquals(request.addressType(), address.getAddressType());
-        assertEquals(request.street1(), address.getStreet1());
-        assertEquals(request.street2(), address.getStreet2());
-        assertEquals(request.city(), address.getCity());
-        assertEquals(request.county(), address.getCounty());
-        assertEquals(request.country(), address.getCountry());
-        assertEquals(request.postcode(), address.getPostcode());
+        assertNotNull(response);
+        assertEquals(addressId, response.id());
+        assertEquals(userId, response.userId());
+        assertEquals(AddressType.BILLING, response.addressType());
+        assertEquals("Street 1", response.street1());
+        assertEquals("Street 2", response.street2());
+        assertEquals("City", response.city());
+        assertEquals("County", response.county());
+        assertEquals("Country", response.country());
+        assertEquals("AB12 3CD", response.postcode());
+        assertEquals(createdAt, response.createdAt());
+        assertEquals(createdAt, response.updatedAt());
     }
 
     @Test
-    void testMapFromUpdateAddressRequestWithExistingAddress_Success() {
+    void testToResponse_NullOptionalFields_Success() {
         // Arrange
-        Address existing = new Address();
-        existing.setUserId(userId);
+        address = new Address(
+                addressId,
+                userId,
+                AddressType.SHIPPING,
+                "enc:Street 1",
+                null,
+                "enc:City",
+                null,
+                "Country",
+                "enc:AB12 3CD",
+                createdAt
+        );
 
         // Act
-        Address updated = AddressMapper.mapFromUpdateAddressRequest(existing, request);
+        AddressResponse response = AddressMapper.toResponse(
+                address,
+                "Street 1",
+                null,
+                "City",
+                "AB12 3CD"
+        );
 
         // Assert
-        assertEquals(userId, updated.getUserId());
-        assertEquals(request.addressType(), updated.getAddressType());
-        assertEquals(request.street1(), updated.getStreet1());
-        assertEquals(request.street2(), updated.getStreet2());
-        assertEquals(request.city(), updated.getCity());
-        assertEquals(request.county(), updated.getCounty());
-        assertEquals(request.country(), updated.getCountry());
-        assertEquals(request.postcode(), updated.getPostcode());
+        assertNotNull(response);
+        assertNull(response.street2());
+        assertNull(response.county());
+        assertEquals(AddressType.SHIPPING, response.addressType());
+    }
+
+    @Test
+    void testToResponse_UpdatedTimestamps_Success() {
+        // Arrange
+        address.update(
+                AddressType.BILLING,
+                "enc:New Street 1",
+                null,
+                "enc:New City",
+                null,
+                "Country",
+                "enc:AB12 3CD",
+                updatedAt
+        );
+
+        // Act
+        AddressResponse response = AddressMapper.toResponse(
+                address,
+                "New Street 1",
+                null,
+                "New City",
+                "AB12 3CD"
+        );
+
+        // Assert
+        assertNotNull(response);
+        assertEquals(createdAt, response.createdAt());
+        assertEquals(updatedAt, response.updatedAt());
+        assertNotEquals(response.createdAt(), response.updatedAt());
     }
 
 }

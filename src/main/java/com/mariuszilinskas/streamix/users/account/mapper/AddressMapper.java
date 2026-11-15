@@ -1,27 +1,34 @@
+
 package com.mariuszilinskas.streamix.users.account.mapper;
 
-import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
+import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.users.account.model.Address;
 
-import java.util.UUID;
+public final class AddressMapper {
 
-public class AddressMapper {
-
-    public static Address mapFromUpdateAddressRequest(UUID userId, UpdateAddressRequest request) {
-        Address address = new Address();
-        address.setUserId(userId);
-        return mapFromUpdateAddressRequest(address, request);
+    private AddressMapper() {
     }
 
-    public static Address mapFromUpdateAddressRequest(Address address, UpdateAddressRequest request) {
-        address.setAddressType(request.addressType());
-        address.setStreet1(request.street1());
-        address.setStreet2(request.street2());
-        address.setCity(request.city());
-        address.setCounty(request.county());
-        address.setCountry(request.country());
-        address.setPostcode(request.postcode());
-        return address;
+    public static AddressResponse toResponse(
+            Address address,
+            String street1,
+            String street2,
+            String city,
+            String postcode
+    ) {
+        return new AddressResponse(
+                address.getId(),
+                address.getUserId(),
+                address.getAddressType(),
+                street1,
+                street2,
+                city,
+                address.getCounty(),
+                address.getCountry(),
+                postcode,
+                address.getCreatedAt(),
+                address.getUpdatedAt()
+        );
     }
 
 }
