@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.users.account.controller;
 
 import com.mariuszilinskas.streamix.users.account.dto.*;
-import com.mariuszilinskas.streamix.users.account.model.Address;
+import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.users.account.service.AddressService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,36 +25,36 @@ public class AddressController {
     private final AddressService addressService;
 
     @PostMapping("/{userId}")
-    public ResponseEntity<Address> createAddress(
+    public ResponseEntity<AddressResponse> createAddress(
             @PathVariable UUID userId,
             @Valid @RequestBody UpdateAddressRequest request
     ) {
-        Address response = addressService.createAddress(userId, request);
+        AddressResponse response = addressService.createAddress(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<List<Address>> getAllAddresses(@PathVariable UUID userId) {
-        List<Address> response = addressService.getAllAddresses(userId);
+    public ResponseEntity<List<AddressResponse>> getAllAddresses(@PathVariable UUID userId) {
+        List<AddressResponse> response = addressService.getAllAddresses(userId);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{userId}/{addressId}")
-    public ResponseEntity<Address> getAddress(
+    public ResponseEntity<AddressResponse> getAddress(
             @PathVariable UUID userId,
             @PathVariable UUID addressId
     ) {
-        Address response = addressService.getAddress(userId, addressId);
+        AddressResponse response = addressService.getAddress(userId, addressId);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{userId}/{addressId}")
-    public ResponseEntity<Address> updateAddress(
+    public ResponseEntity<AddressResponse> updateAddress(
             @PathVariable UUID userId,
             @PathVariable UUID addressId,
             @Valid @RequestBody UpdateAddressRequest request
     ) {
-        Address response = addressService.updateAddress(userId, addressId, request);
+        AddressResponse response = addressService.updateAddress(userId, addressId, request);
         return ResponseEntity.ok(response);
     }
 

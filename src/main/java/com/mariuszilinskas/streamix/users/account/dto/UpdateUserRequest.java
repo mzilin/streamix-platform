@@ -19,5 +19,6 @@ public record UpdateUserRequest(
         public UpdateUserRequest {
                 if (firstName != null) firstName = firstName.trim();
                 if (lastName != null) lastName = lastName.trim();
+                if (country != null) country = country.trim();
         }
 }
