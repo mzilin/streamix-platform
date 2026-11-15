@@ -1,26 +1,27 @@
 SET search_path TO streamix_identity;
 
 CREATE TABLE registrations (
-    id              UUID         NOT NULL DEFAULT gen_random_uuid(),
-    registration_id UUID         NOT NULL,
-    user_id         UUID,
-    first_name      TEXT,
-    last_name       TEXT,
-    email           TEXT,
-    email_hash      VARCHAR(64)  NOT NULL,
-    country         VARCHAR(100),
-    password_hash   VARCHAR(255),
-    state           VARCHAR(50)  NOT NULL,
-    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    expires_at      TIMESTAMPTZ  NOT NULL,
+    id                   UUID         NOT NULL DEFAULT gen_random_uuid(),
+    registration_id      UUID         NOT NULL,
+    user_id              UUID,
+    encrypted_first_name TEXT,
+    encrypted_last_name  TEXT,
+    encrypted_email      TEXT,
+    email_hash           VARCHAR(64)  NOT NULL,
+    country              VARCHAR(100),
+    password_hash        VARCHAR(255),
+    state                VARCHAR(50)  NOT NULL,
+    created_at           TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at           TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    expires_at           TIMESTAMPTZ  NOT NULL,
 
-    CONSTRAINT pk_registrations                PRIMARY KEY (id),
-    CONSTRAINT uq_registrations_reg_id         UNIQUE (registration_id),
-    CONSTRAINT ck_registrations_state          CHECK (state IN (
+    CONSTRAINT pk_registrations        PRIMARY KEY (id),
+    CONSTRAINT uq_registrations_reg_id UNIQUE (registration_id),
+    CONSTRAINT ck_registrations_state  CHECK (state IN (
         'INITIATED',
         'ACCOUNT_CREATED',
         'VERIFICATION_PENDING',
+        'VERIFIED',
         'DUPLICATE_IGNORED',
         'FAILED_REQUIRES_RECONCILIATION'
      ))
@@ -47,8 +48,8 @@ CREATE TABLE reset_tokens (
     token_hash  VARCHAR(64)  NOT NULL,
     expiry_date TIMESTAMPTZ  NOT NULL,
 
-    CONSTRAINT pk_reset_tokens              PRIMARY KEY (id),
-    CONSTRAINT uq_reset_tokens_token_hash   UNIQUE (token_hash)
+    CONSTRAINT pk_reset_tokens            PRIMARY KEY (id),
+    CONSTRAINT uq_reset_tokens_token_hash UNIQUE (token_hash)
 );
 
 CREATE TABLE verification_tokens (
