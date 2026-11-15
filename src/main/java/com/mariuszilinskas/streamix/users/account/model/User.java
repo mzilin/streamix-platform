@@ -32,14 +32,17 @@ public class User {
     @Column(name = "registration_id", updatable = false, nullable = false)
     private UUID registrationId;
 
-    @Column(name = "first_name", nullable = false)
-    private String firstName;
+    @Column(name = "first_name", nullable = false, columnDefinition = "TEXT")
+    private String encryptedFirstName;
 
-    @Column(name = "last_name", nullable = false)
-    private String lastName;
+    @Column(name = "last_name", nullable = false, columnDefinition = "TEXT")
+    private String encryptedLastName;
 
-    @Column(nullable = false)
-    private String email;
+    @Column(name = "email", nullable = false, columnDefinition = "TEXT")
+    private String encryptedEmail;
+
+    @Column(name = "email_hash", nullable = false, unique = true)
+    private String emailHash;
 
     @Column(nullable = false)
     private String country;
@@ -71,15 +74,17 @@ public class User {
             String firstName,
             String lastName,
             String email,
+            String emailHash,
             String country,
             Instant now
     ) {
         this.id = userId;
         this.registrationId = registrationId;
 
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
+        this.encryptedFirstName = firstName;
+        this.encryptedLastName = lastName;
+        this.encryptedEmail = email;
+        this.emailHash = emailHash;
         this.country = country;
 
         this.isEmailVerified = false;
@@ -107,18 +112,19 @@ public class User {
             String country,
             Instant now
     ) {
-        this.firstName = firstName;
-        this.lastName = lastName;
+        this.encryptedFirstName = firstName;
+        this.encryptedLastName = lastName;
         this.country = country;
         this.updatedAt = now;
     }
 
-    public void changeEmail(String email, Instant now) {
-        if (this.email.equals(email)) {
+    public void changeEmail(String encryptedEmail, String emailHash, Instant now) {
+        if (this.emailHash.equals(emailHash)) {
             return;
         }
 
-        this.email = email;
+        this.encryptedEmail = encryptedEmail;
+        this.emailHash = emailHash;
         this.isEmailVerified = false;
 
         if (this.status == UserStatus.ACTIVE) {

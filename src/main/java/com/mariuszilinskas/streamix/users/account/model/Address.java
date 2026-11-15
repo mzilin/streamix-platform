@@ -31,23 +31,23 @@ public class Address {
     @Column(name = "address_type", nullable = false)
     private AddressType addressType;
 
-    @Column(name = "street_1", nullable = false)
-    private String street1;
+    @Column(name = "street_1", nullable = false, columnDefinition = "TEXT")
+    private String encryptedStreet1;
 
-    @Column(name = "street_2")
-    private String street2;
+    @Column(name = "street_2", columnDefinition = "TEXT")
+    private String encryptedStreet2;
 
-    @Column(nullable = false)
-    private String city;
+    @Column(name = "city", nullable = false, columnDefinition = "TEXT")
+    private String encryptedCity;
 
-    @Column
+    @Column(name = "county")
     private String county;
 
     @Column(nullable = false)
     private String country;
 
-    @Column(nullable = false)
-    private String postcode;
+    @Column(name = "postcode", nullable = false, columnDefinition = "TEXT")
+    private String encryptedPostcode;
 
     @Version
     @Column(nullable = false)
@@ -63,24 +63,24 @@ public class Address {
             UUID addressId,
             UUID userId,
             AddressType addressType,
-            String street1,
-            String street2,
-            String city,
+            String encryptedStreet1,
+            String encryptedStreet2,
+            String encryptedCity,
             String county,
             String country,
-            String postcode,
+            String encryptedPostcode,
             Instant now
     ) {
         this.id = addressId;
         this.userId = userId;
         this.addressType = addressType;
 
-        this.street1 = street1;
-        this.street2 = street2;
-        this.city = city;
+        this.encryptedStreet1 = encryptedStreet1;
+        this.encryptedStreet2 = encryptedStreet2;
+        this.encryptedCity = encryptedCity;
         this.county = county;
         this.country = country;
-        this.postcode = postcode;
+        this.encryptedPostcode = encryptedPostcode;
 
         this.createdAt = now;
         this.updatedAt = now;
@@ -88,21 +88,21 @@ public class Address {
 
     public void updateAddress(
             AddressType addressType,
-            String street1,
-            String street2,
-            String city,
+            String encryptedStreet1,
+            String encryptedStreet2,
+            String encryptedCity,
             String county,
             String country,
-            String postcode,
+            String encryptedPostcode,
             Instant now
     ) {
         this.addressType = addressType;
-        this.street1 = street1;
-        this.street2 = street2;
-        this.city = city;
+        this.encryptedStreet1 = encryptedStreet1;
+        this.encryptedStreet2 = encryptedStreet2;
+        this.encryptedCity = encryptedCity;
         this.county = county;
         this.country = country;
-        this.postcode = postcode;
+        this.encryptedPostcode = encryptedPostcode;
         this.updatedAt = now;
     }
 
