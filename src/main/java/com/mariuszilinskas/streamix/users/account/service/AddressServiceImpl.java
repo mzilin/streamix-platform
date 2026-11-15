@@ -1,18 +1,22 @@
 package com.mariuszilinskas.streamix.users.account.service;
 
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
-import com.mariuszilinskas.streamix.users.account.enums.AddressType;
+import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.users.account.exception.AddressTypeExistsException;
-import com.mariuszilinskas.streamix.users.account.exception.ResourceNotFoundException;
 import com.mariuszilinskas.streamix.users.account.mapper.AddressMapper;
 import com.mariuszilinskas.streamix.users.account.model.Address;
+import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import com.mariuszilinskas.streamix.users.account.repository.AddressRepository;
-import jakarta.transaction.Transactional;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,75 +25,134 @@ import java.util.UUID;
 public class AddressServiceImpl implements AddressService {
 
     private static final Logger logger = LoggerFactory.getLogger(AddressServiceImpl.class);
+
     private final AddressRepository addressRepository;
+    private final FieldEncryptionService encryptionService;
+    private final Clock clock;
 
     @Override
     @Transactional
-    public Address createAddress(UUID userId, UpdateAddressRequest request) {
-        logger.info("Creating new Address for User [userId: '{}']", userId);
-        checkTheAddressTypeExists(userId, request.addressType());
-        return createAndSaveAddress(userId, request);
-    }
+    public AddressResponse createAddress(UUID userId, UpdateAddressRequest request) {
+        logger.info("Creating address for user [userId: '{}']", userId);
 
-    private void checkTheAddressTypeExists(UUID userId, AddressType addressType) {
-        if (addressRepository.existsByUserIdAndAddressType(userId, addressType))
-            throw new AddressTypeExistsException(addressType);
-    }
+        checkAddressTypeExists(userId, request.addressType());
 
-    private Address createAndSaveAddress(UUID userId, UpdateAddressRequest request) {
-        Address address = AddressMapper.mapFromUpdateAddressRequest(userId, request);
-        return addressRepository.save(address);
+        Instant now = clock.instant();
+
+        Address address = new Address(
+                UUID.randomUUID(),
+                userId,
+                request.addressType(),
+                encrypt(request.street1()),
+                encryptNullable(request.street2()),
+                encrypt(request.city()),
+                request.county(),
+                request.country(),
+                encrypt(request.postcode()),
+                now
+        );
+
+        addressRepository.save(address);
+
+        return toResponse(address);
     }
 
     @Override
-    public List<Address> getAllAddresses(UUID userId) {
-        logger.info("Getting all Addresses for User [userId: '{}']", userId);
-        return addressRepository.findAllByUserId(userId);
+    @Transactional(readOnly = true)
+    public List<AddressResponse> getAllAddresses(UUID userId) {
+        logger.info("Getting addresses for user [userId: '{}']", userId);
+
+        return addressRepository.findAllByUserId(userId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Override
-    public Address getAddress(UUID userId, UUID addressId) {
-        logger.info("Getting Address [id: '{}'] for User [userId: '{}']", addressId, userId);
-        return findAddressByIdAndUserId(addressId, userId);
+    @Transactional(readOnly = true)
+    public AddressResponse getAddress(UUID userId, UUID addressId) {
+        logger.info("Getting address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
+        return toResponse(findAddress(addressId, userId));
     }
 
     @Override
     @Transactional
-    public Address updateAddress(UUID userId, UUID addressId, UpdateAddressRequest request) {
-        logger.info("Updating Address [id: '{addressId}] for User [userId: '{}']", userId);
-        Address address = findAddressByIdAndUserId(addressId, userId);
-        checkTheAddressTypeExists(userId, request.addressType(), addressId);
-        return updateAndSaveAddress(address, request);
-    }
+    public AddressResponse updateAddress(UUID userId, UUID addressId, UpdateAddressRequest request) {
+        logger.info("Updating address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
 
-    private void checkTheAddressTypeExists(UUID userId, AddressType addressType, UUID addressId) {
-        if (addressRepository.existsByUserIdAndAddressTypeAndIdNot(userId, addressType, addressId))
-            throw new AddressTypeExistsException(addressType);
-    }
+        Address address = findAddress(addressId, userId);
 
-    private Address updateAndSaveAddress(Address address, UpdateAddressRequest request) {
-        AddressMapper.mapFromUpdateAddressRequest(address, request);
-        return addressRepository.save(address);
+        checkAddressTypeExists(userId, request.addressType(), addressId);
+
+        address.update(
+                request.addressType(),
+                encrypt(request.street1()),
+                encryptNullable(request.street2()),
+                encrypt(request.city()),
+                request.county(),
+                request.country(),
+                encrypt(request.postcode()),
+                clock.instant()
+        );
+
+        return toResponse(address);
     }
 
     @Override
     @Transactional
     public void deleteAddress(UUID userId, UUID addressId) {
-        logger.info("Deleting Address [id: '{addressId}] for User [userId: '{}']", userId);
-        Address address = findAddressByIdAndUserId(addressId, userId);
-        addressRepository.delete(address);
-    }
-
-    private Address findAddressByIdAndUserId(UUID addressId, UUID userId) {
-        return addressRepository.findByIdAndUserId(addressId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException(Address.class, "id", addressId));
+        logger.info("Deleting address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
+        addressRepository.delete(findAddress(addressId, userId));
     }
 
     @Override
     @Transactional
     public void deleteUserAddresses(UUID userId) {
-        logger.info("Deleting all Addresses for User [userId: '{}']", userId);
+        logger.info("Deleting all addresses for user [userId: '{}']", userId);
         addressRepository.deleteAllByUserId(userId);
+    }
+
+    private void checkAddressTypeExists(UUID userId, AddressType addressType) {
+        if (addressRepository.existsByUserIdAndAddressType(userId, addressType)) {
+            throw new AddressTypeExistsException(addressType);
+        }
+    }
+
+    private void checkAddressTypeExists(UUID userId, AddressType addressType, UUID excludedAddressId) {
+        if (addressRepository.existsByUserIdAndAddressTypeAndIdNot(
+                userId,
+                addressType,
+                excludedAddressId
+        )) {
+            throw new AddressTypeExistsException(addressType);
+        }
+    }
+
+    private Address findAddress(UUID addressId, UUID userId) {
+        return addressRepository.findByIdAndUserId(addressId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException(Address.class, "id", addressId));
+    }
+
+    private AddressResponse toResponse(Address address) {
+        return AddressMapper.toResponse(
+                address,
+                encryptionService.decrypt(address.getEncryptedStreet1()),
+                decryptNullable(address.getEncryptedStreet2()),
+                encryptionService.decrypt(address.getEncryptedCity()),
+                encryptionService.decrypt(address.getEncryptedPostcode())
+        );
+    }
+
+    private String encrypt(String value) {
+        return encryptionService.encrypt(value);
+    }
+
+    private String encryptNullable(String value) {
+        return value == null ? null : encrypt(value);
+    }
+
+    private String decryptNullable(String value) {
+        return value == null ? null : encryptionService.decrypt(value);
     }
 
 }
