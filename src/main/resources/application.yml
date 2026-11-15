@@ -95,13 +95,6 @@ security:
 cryptography:
   hmac-key: ${HMAC_KEY}
 
-# Outbox relay configuration
-outbox:
-  relay:
-    batch-size: 50
-    max-attempts: 10
-    fixed-delay-ms: 5000
-
 # Actuator and observability configuration
 management:
   info:
