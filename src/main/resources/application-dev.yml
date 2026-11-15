@@ -3,6 +3,14 @@ spring:
   config:
     import:
       - optional:file:../env/dev.properties
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
 
 # Local security configuration
 cryptography:

@@ -10,6 +10,7 @@ public record KafkaProperties(
 
     public record Topics(
             String identityVerified,
+            String userDeletionRequested,
             String userDeleted
     ) {}
 
