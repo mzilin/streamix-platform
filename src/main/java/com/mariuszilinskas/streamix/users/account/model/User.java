@@ -1,3 +1,4 @@
+
 package com.mariuszilinskas.streamix.users.account.model;
 
 import com.mariuszilinskas.streamix.users.account.converter.UserRoleConverter;
@@ -12,13 +13,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/**
- * This entity describes a User within the platform. It stores personal and account-related information.
- * It also handles relationships with other entities, such as user profiles and addresses.
- *
- * @author Marius Zilinskas
- */
-
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -32,13 +26,13 @@ public class User {
     @Column(name = "registration_id", updatable = false, nullable = false)
     private UUID registrationId;
 
-    @Column(name = "first_name", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "encrypted_first_name", nullable = false)
     private String encryptedFirstName;
 
-    @Column(name = "last_name", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "encrypted_last_name", nullable = false)
     private String encryptedLastName;
 
-    @Column(name = "email", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "encrypted_email", nullable = false)
     private String encryptedEmail;
 
     @Column(name = "email_hash", nullable = false, unique = true)
@@ -71,19 +65,18 @@ public class User {
     public User(
             UUID userId,
             UUID registrationId,
-            String firstName,
-            String lastName,
-            String email,
+            String encryptedFirstName,
+            String encryptedLastName,
+            String encryptedEmail,
             String emailHash,
             String country,
             Instant now
     ) {
         this.id = userId;
         this.registrationId = registrationId;
-
-        this.encryptedFirstName = firstName;
-        this.encryptedLastName = lastName;
-        this.encryptedEmail = email;
+        this.encryptedFirstName = encryptedFirstName;
+        this.encryptedLastName = encryptedLastName;
+        this.encryptedEmail = encryptedEmail;
         this.emailHash = emailHash;
         this.country = country;
 
@@ -107,13 +100,13 @@ public class User {
     }
 
     public void updatePersonalDetails(
-            String firstName,
-            String lastName,
+            String encryptedFirstName,
+            String encryptedLastName,
             String country,
             Instant now
     ) {
-        this.encryptedFirstName = firstName;
-        this.encryptedLastName = lastName;
+        this.encryptedFirstName = encryptedFirstName;
+        this.encryptedLastName = encryptedLastName;
         this.country = country;
         this.updatedAt = now;
     }
