@@ -1,10 +1,14 @@
+
 package com.mariuszilinskas.streamix.users.account.service;
 
-import com.mariuszilinskas.streamix.users.account.dto.*;
-import com.mariuszilinskas.streamix.users.account.enums.AddressType;
-import com.mariuszilinskas.streamix.users.account.exception.*;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
+import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
+import com.mariuszilinskas.streamix.users.account.exception.AddressTypeExistsException;
 import com.mariuszilinskas.streamix.users.account.model.Address;
+import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import com.mariuszilinskas.streamix.users.account.repository.AddressRepository;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,56 +32,71 @@ public class AddressServiceImplTest {
     @Mock
     private AddressRepository addressRepository;
 
+    @Mock
+    private FieldEncryptionService encryptionService;
+
+    @Mock
+    private Clock clock;
+
     @InjectMocks
     private AddressServiceImpl addressService;
 
     private UpdateAddressRequest createRequest;
     private UpdateAddressRequest updateRequest;
+
     private final UUID userId = UUID.randomUUID();
     private final UUID addressId = UUID.randomUUID();
-    private final Address address = new Address();
-    private final Address address2 = new Address();
+
+    private final Instant createdAt = Instant.parse("2024-01-01T00:00:00Z");
+    private final Instant updatedAt = Instant.parse("2024-06-01T00:00:00Z");
+
+    private Address address;
+    private Address address2;
 
     @BeforeEach
     void setUp() {
-        address.setId(addressId);
-        address.setUserId(userId);
-        address.setAddressType(AddressType.BILLING);
-        address.setStreet1("1 Street");
-        address.setStreet2(null);
-        address.setCity("London");
-        address.setCounty("Camden");
-        address.setCountry("United Kingdom");
-        address.setPostcode("NW1 5HR");
+        address = createAddress(
+                addressId,
+                userId,
+                AddressType.BILLING,
+                "enc:1 Street",
+                null,
+                "enc:London",
+                "Camden",
+                "United Kingdom",
+                "enc:NW1 5HR"
+        );
 
-        address2.setId(UUID.randomUUID());
-        address2.setUserId(userId);
-        address2.setAddressType(AddressType.SHIPPING);
-        address2.setStreet1("5 Street");
-        address2.setStreet2(null);
-        address2.setCity("London");
-        address2.setCounty("Edmonton");
-        address2.setCountry("United Kingdom");
-        address2.setPostcode("N9 6GH");
+        address2 = createAddress(
+                UUID.randomUUID(),
+                userId,
+                AddressType.SHIPPING,
+                "enc:5 Street",
+                null,
+                "enc:London",
+                "Edmonton",
+                "United Kingdom",
+                "enc:N9 6GH"
+        );
 
         createRequest = new UpdateAddressRequest(
-                address.getAddressType(),
-                address.getStreet1(),
-                address.getStreet2(),
-                address.getCity(),
-                address.getCounty(),
-                address.getPostcode(),
-                address.getCountry()
+                AddressType.BILLING,
+                "1 Street",
+                null,
+                "London",
+                "Camden",
+                "NW1 5HR",
+                "United Kingdom"
         );
 
         updateRequest = new UpdateAddressRequest(
-                address.getAddressType(),
+                AddressType.SHIPPING,
                 "5 Street",
-                address.getStreet2(),
+                "Apartment 2",
                 "Manchester",
-                "",
+                "Greater Manchester",
                 "M1 5GH",
-                address.getCountry()
+                "United Kingdom"
         );
     }
 
@@ -84,161 +105,245 @@ public class AddressServiceImplTest {
         // Arrange
         ArgumentCaptor<Address> captor = ArgumentCaptor.forClass(Address.class);
 
+        stubEncryption();
+
+        when(clock.instant()).thenReturn(createdAt);
         when(addressRepository.existsByUserIdAndAddressType(userId, createRequest.addressType())).thenReturn(false);
-        when(addressRepository.save(captor.capture())).thenReturn(address);
 
         // Act
-        Address response = addressService.createAddress(userId, createRequest);
+        AddressResponse response = addressService.createAddress(userId, createRequest);
 
         // Assert
         assertNotNull(response);
-        assertEquals(address.getId(), response.getId());
-        assertEquals(address.getUserId(), response.getUserId());
+        assertEquals(userId, response.userId());
+        assertEquals(AddressType.BILLING, response.addressType());
+        assertEquals("1 Street", response.street1());
+        assertNull(response.street2());
+        assertEquals("London", response.city());
+        assertEquals("Camden", response.county());
+        assertEquals("United Kingdom", response.country());
+        assertEquals("NW1 5HR", response.postcode());
+        assertEquals(createdAt, response.createdAt());
+        assertEquals(createdAt, response.updatedAt());
 
         verify(addressRepository, times(1)).existsByUserIdAndAddressType(userId, createRequest.addressType());
         verify(addressRepository, times(1)).save(captor.capture());
 
+        verify(encryptionService, times(1)).encrypt("1 Street");
+        verify(encryptionService, times(1)).encrypt("London");
+        verify(encryptionService, times(1)).encrypt("NW1 5HR");
+        verify(encryptionService, never()).encrypt(null);
+
         Address savedAddress = captor.getValue();
-        assertEquals(createRequest.addressType(), savedAddress.getAddressType());
-        assertEquals(createRequest.street1(), savedAddress.getStreet1());
-        assertEquals(createRequest.street2(), savedAddress.getStreet2());
-        assertEquals(createRequest.city(), savedAddress.getCity());
-        assertEquals(createRequest.county(), savedAddress.getCounty());
-        assertEquals(createRequest.country(), savedAddress.getCountry());
-        assertEquals(createRequest.postcode(), savedAddress.getPostcode());
+
+        assertNotNull(savedAddress.getId());
+        assertEquals(userId, savedAddress.getUserId());
+        assertEquals("enc:1 Street", savedAddress.getEncryptedStreet1());
+        assertNull(savedAddress.getEncryptedStreet2());
+        assertEquals("enc:London", savedAddress.getEncryptedCity());
+        assertEquals("Camden", savedAddress.getCounty());
+        assertEquals("United Kingdom", savedAddress.getCountry());
+        assertEquals("enc:NW1 5HR", savedAddress.getEncryptedPostcode());
     }
 
     @Test
-    void testCreateAddress_SameAddressTypeAlreadyExists() {
+    void testCreateAddress_AddressTypeAlreadyExists() {
         // Arrange
         when(addressRepository.existsByUserIdAndAddressType(userId, createRequest.addressType())).thenReturn(true);
 
-        //Act & Assert
+        // Act & Assert
         assertThrows(AddressTypeExistsException.class, () -> addressService.createAddress(userId, createRequest));
 
         // Assert
         verify(addressRepository, times(1)).existsByUserIdAndAddressType(userId, createRequest.addressType());
         verify(addressRepository, never()).save(any(Address.class));
+        verifyNoInteractions(encryptionService);
+        verifyNoInteractions(clock);
     }
 
     @Test
     void testGetAllAddresses_Success() {
         // Arrange
+        stubDecryption();
+
         when(addressRepository.findAllByUserId(userId)).thenReturn(List.of(address, address2));
 
         // Act
-        List<Address> response = addressService.getAllAddresses(userId);
+        List<AddressResponse> response = addressService.getAllAddresses(userId);
 
         // Assert
         assertNotNull(response);
         assertEquals(2, response.size());
-        assertEquals(address.getId(), response.get(0).getId());
-        assertEquals(address.getUserId(), response.get(0).getUserId());
-        assertEquals(address2.getId(), response.get(1).getId());
-        assertEquals(address2.getUserId(), response.get(1).getUserId());
+
+        assertEquals(address.getId(), response.get(0).id());
+        assertEquals(AddressType.BILLING, response.get(0).addressType());
+        assertEquals("1 Street", response.get(0).street1());
+        assertEquals("London", response.get(0).city());
+
+        assertEquals(address2.getId(), response.get(1).id());
+        assertEquals(AddressType.SHIPPING, response.get(1).addressType());
+        assertEquals("5 Street", response.get(1).street1());
+        assertEquals("London", response.get(1).city());
 
         verify(addressRepository, times(1)).findAllByUserId(userId);
+
+        verify(encryptionService, times(2)).decrypt("enc:1 Street");
+        verify(encryptionService, times(1)).decrypt("enc:5 Street");
+        verify(encryptionService, times(2)).decrypt("enc:London");
     }
 
     @Test
-    void testGetAllAddresses_NonExistingUser() {
+    void testGetAllAddresses_NoAddresses() {
         // Arrange
-        UUID nonExistingUserId = UUID.randomUUID();
-        when(addressRepository.findAllByUserId(nonExistingUserId)).thenReturn(List.of());
+        when(addressRepository.findAllByUserId(userId)).thenReturn(List.of());
 
         // Act
-        List<Address> response = addressService.getAllAddresses(nonExistingUserId);
+        List<AddressResponse> response = addressService.getAllAddresses(userId);
 
         // Assert
         assertNotNull(response);
-        assertEquals(0, response.size());
+        assertTrue(response.isEmpty());
 
-        verify(addressRepository, times(1)).findAllByUserId(nonExistingUserId);
+        verify(addressRepository, times(1)).findAllByUserId(userId);
+        verifyNoInteractions(encryptionService);
     }
 
     @Test
     void testGetAddress_Success() {
         // Arrange
+        stubDecryption();
+
         when(addressRepository.findByIdAndUserId(addressId, userId)).thenReturn(Optional.of(address));
 
         // Act
-        Address response = addressService.getAddress(userId, addressId);
+        AddressResponse response = addressService.getAddress(userId, addressId);
 
         // Assert
         assertNotNull(response);
-        assertEquals(address.getId(), response.getId());
-        assertEquals(address.getAddressType(), response.getAddressType());
-        assertEquals(address.getStreet1(), response.getStreet1());
-        assertEquals(address.getStreet2(), response.getStreet2());
-        assertEquals(address.getCity(), response.getCity());
-        assertEquals(address.getCounty(), response.getCounty());
-        assertEquals(address.getCountry(), response.getCountry());
-        assertEquals(address.getPostcode(), response.getPostcode());
+        assertEquals(addressId, response.id());
+        assertEquals(userId, response.userId());
+        assertEquals(AddressType.BILLING, response.addressType());
+        assertEquals("1 Street", response.street1());
+        assertNull(response.street2());
+        assertEquals("London", response.city());
+        assertEquals("Camden", response.county());
+        assertEquals("United Kingdom", response.country());
+        assertEquals("NW1 5HR", response.postcode());
 
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
+
+        verify(encryptionService, times(1)).decrypt("enc:1 Street");
+        verify(encryptionService, times(1)).decrypt("enc:London");
+        verify(encryptionService, times(1)).decrypt("enc:NW1 5HR");
     }
 
     @Test
-    void testGetAddress_NonExistentUser() {
+    void testGetAddress_NonExistentAddress() {
         // Arrange
-        UUID nonExistentId = UUID.randomUUID();
-        when(addressRepository.findByIdAndUserId(addressId, nonExistentId)).thenReturn(Optional.empty());
+        when(addressRepository.findByIdAndUserId(addressId, userId)).thenReturn(Optional.empty());
 
-        // Assert & Act
-        assertThrows(ResourceNotFoundException.class, () -> addressService.getAddress(nonExistentId, addressId));
+        // Act & Assert
+        assertThrows(ResourceNotFoundException.class, () -> addressService.getAddress(userId, addressId));
 
-        verify(addressRepository, times(1)).findByIdAndUserId(addressId, nonExistentId);
+        // Assert
+        verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
+        verifyNoInteractions(encryptionService);
     }
 
     @Test
-    void testUpdateUser_Success() {
+    void testUpdateAddress_Success() {
         // Arrange
-        ArgumentCaptor<Address> captor = ArgumentCaptor.forClass(Address.class);
+        stubEncryption();
+        stubDecryption();
 
+        when(clock.instant()).thenReturn(updatedAt);
         when(addressRepository.findByIdAndUserId(addressId, userId)).thenReturn(Optional.of(address));
         when(addressRepository.existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId))
                 .thenReturn(false);
-        when(addressRepository.save(captor.capture())).thenReturn(address);
 
         // Act
-        Address response = addressService.updateAddress(userId, addressId, updateRequest);
+        AddressResponse response = addressService.updateAddress(userId, addressId, updateRequest);
 
         // Assert
         assertNotNull(response);
-        assertEquals(addressId, response.getId());
-        assertEquals(updateRequest.street1(), response.getStreet1());
-        assertEquals(updateRequest.city(), response.getCity());
-        assertEquals(updateRequest.county(), response.getCounty());
-        assertEquals(updateRequest.postcode(), response.getPostcode());
+        assertEquals(addressId, response.id());
+        assertEquals(userId, response.userId());
+        assertEquals(AddressType.SHIPPING, response.addressType());
+        assertEquals("5 Street", response.street1());
+        assertEquals("Apartment 2", response.street2());
+        assertEquals("Manchester", response.city());
+        assertEquals("Greater Manchester", response.county());
+        assertEquals("United Kingdom", response.country());
+        assertEquals("M1 5GH", response.postcode());
+        assertEquals(createdAt, response.createdAt());
+        assertEquals(updatedAt, response.updatedAt());
 
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
         verify(addressRepository, times(1))
                 .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId);
-        verify(addressRepository, times(1)).save(captor.capture());
 
-        Address savedAddress = captor.getValue();
-        assertEquals(updateRequest.street1(), savedAddress.getStreet1());
-        assertEquals(updateRequest.city(), savedAddress.getCity());
-        assertEquals(updateRequest.county(), savedAddress.getCounty());
-        assertEquals(updateRequest.postcode(), savedAddress.getPostcode());
+        verify(addressRepository, never()).save(any(Address.class));
+
+        verify(encryptionService, times(1)).encrypt("5 Street");
+        verify(encryptionService, times(1)).encrypt("Apartment 2");
+        verify(encryptionService, times(1)).encrypt("Manchester");
+        verify(encryptionService, times(1)).encrypt("M1 5GH");
+
+        assertEquals("enc:5 Street", address.getEncryptedStreet1());
+        assertEquals("enc:Apartment 2", address.getEncryptedStreet2());
+        assertEquals("enc:Manchester", address.getEncryptedCity());
+        assertEquals("Greater Manchester", address.getCounty());
+        assertEquals("United Kingdom", address.getCountry());
+        assertEquals("enc:M1 5GH", address.getEncryptedPostcode());
     }
 
     @Test
-    void testUpdateUser_NonExistentUser() {
+    void testUpdateAddress_NonExistentAddress() {
         // Arrange
-        UUID nonExistentId = UUID.randomUUID();
-        when(addressRepository.findByIdAndUserId(addressId, nonExistentId)).thenReturn(Optional.empty());
+        when(addressRepository.findByIdAndUserId(addressId, userId))
+                .thenReturn(Optional.empty());
 
-        // Assert & Act
-        assertThrows(ResourceNotFoundException.class, () -> {
-            addressService.updateAddress(nonExistentId, addressId, updateRequest);
-        });
+        // Act & Assert
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> addressService.updateAddress(userId, addressId, updateRequest));
 
         // Assert
-        verify(addressRepository, times(1)).findByIdAndUserId(addressId, nonExistentId);
+        verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
         verify(addressRepository, never())
                 .existsByUserIdAndAddressTypeAndIdNot(any(UUID.class), any(AddressType.class), any(UUID.class));
         verify(addressRepository, never()).save(any(Address.class));
+        verifyNoInteractions(encryptionService);
+        verifyNoInteractions(clock);
+    }
+
+    @Test
+    void testUpdateAddress_AddressTypeAlreadyExists() {
+        // Arrange
+        when(addressRepository.findByIdAndUserId(addressId, userId))
+                .thenReturn(Optional.of(address));
+
+        when(addressRepository
+                .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId))
+                .thenReturn(true);
+
+        // Act & Assert
+        assertThrows(
+                AddressTypeExistsException.class,
+                () -> addressService.updateAddress(userId, addressId, updateRequest)
+        );
+
+        // Assert
+        verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
+        verify(addressRepository, times(1))
+                .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId);
+
+        verify(addressRepository, never()).save(any(Address.class));
+        verifyNoInteractions(encryptionService);
+        verifyNoInteractions(clock);
+
+        assertEquals("enc:1 Street", address.getEncryptedStreet1());
+        assertEquals("enc:London", address.getEncryptedCity());
     }
 
     @Test
@@ -252,9 +357,6 @@ public class AddressServiceImplTest {
         // Assert
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
         verify(addressRepository, times(1)).delete(address);
-
-        when(addressRepository.findById(addressId)).thenReturn(Optional.empty());
-        assertFalse(addressRepository.findById(addressId).isPresent());
     }
 
     @Test
@@ -262,10 +364,8 @@ public class AddressServiceImplTest {
         // Arrange
         when(addressRepository.findByIdAndUserId(addressId, userId)).thenReturn(Optional.empty());
 
-        // Assert & Act
-        assertThrows(ResourceNotFoundException.class, () -> {
-            addressService.deleteAddress(userId, addressId);
-        });
+        // Act & Assert
+        assertThrows(ResourceNotFoundException.class, () -> addressService.deleteAddress(userId, addressId));
 
         // Assert
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
@@ -282,6 +382,44 @@ public class AddressServiceImplTest {
 
         // Assert
         verify(addressRepository, times(1)).deleteAllByUserId(userId);
+    }
+
+    private Address createAddress(
+            UUID id,
+            UUID userId,
+            AddressType addressType,
+            String encryptedStreet1,
+            String encryptedStreet2,
+            String encryptedCity,
+            String county,
+            String country,
+            String encryptedPostcode
+    ) {
+        return new Address(
+                id,
+                userId,
+                addressType,
+                encryptedStreet1,
+                encryptedStreet2,
+                encryptedCity,
+                county,
+                country,
+                encryptedPostcode,
+                createdAt
+        );
+    }
+
+    private void stubEncryption() {
+        when(encryptionService.encrypt(anyString()))
+                .thenAnswer(invocation -> "enc:" + invocation.getArgument(0, String.class));
+    }
+
+    private void stubDecryption() {
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> {
+                    String encrypted = invocation.getArgument(0, String.class);
+                    return encrypted.substring("enc:".length());
+                });
     }
 
 }
