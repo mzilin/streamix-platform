@@ -10,9 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * This class provides REST APIs for handling CRUD operations related to authentication.
- *
- * @author Marius Zilinskas
+ * Handles user authentication and login.
  */
 @NullMarked
 @RestController
@@ -22,9 +20,6 @@ public class AuthController {
 
     private final AuthService authService;
 
-    /**
-     * POST /auth/login : Authenticates a user.
-     */
     @PostMapping("/login")
     public ResponseEntity<Void> authenticateUser(
             @Valid @RequestBody LoginRequest request,

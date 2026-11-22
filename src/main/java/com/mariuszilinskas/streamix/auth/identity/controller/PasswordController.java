@@ -9,20 +9,15 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * Handles password recovery, reset, and update operations.
+ */
 @RestController
 @RequestMapping("/password")
 @RequiredArgsConstructor
 public class PasswordController {
 
     private final PasswordService passwordService;
-
-    @PutMapping("/verification")
-    public ResponseEntity<Void> verifyPassword(
-            @Valid @RequestBody PasswordVerificationRequest request
-    ){
-        passwordService.verifyPassword(request);
-        return ResponseEntity.noContent().build();
-    }
 
     @PutMapping("/recovery-requests")
     public ResponseEntity<Void> requestPasswordRecovery(
