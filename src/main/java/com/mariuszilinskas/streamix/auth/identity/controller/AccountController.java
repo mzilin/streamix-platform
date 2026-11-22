@@ -7,31 +7,42 @@ import com.mariuszilinskas.streamix.auth.identity.dto.response.RegistrationRespo
 import com.mariuszilinskas.streamix.auth.identity.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
+/**
+ * Handles account registration, email verification, and account deletion requests.
+ */
 @RestController
-@RequestMapping("/identity/account")
+@RequestMapping("/account")
 @RequiredArgsConstructor
 public class AccountController {
 
     private final AccountService accountService;
 
-    @PostMapping("/register")
-    public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegistrationRequest request) {
+    @PostMapping
+    public ResponseEntity<RegistrationResponse> register(
+            @Valid @RequestBody RegistrationRequest request
+    ) {
         RegistrationResponse response = accountService.register(request);
-        return ResponseEntity.accepted().body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PatchMapping("/verify")
+    @PostMapping("/verification")
     public ResponseEntity<Void> verifyEmail(@Valid @RequestBody VerificationRequest request) {
         accountService.verifyEmail(request.token());
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/delete")
-    public ResponseEntity<Void> requestDeletion(@Valid @RequestBody AccountDeletionRequest request) {
-        accountService.requestDeletion(request);
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> requestDeletion(
+            @PathVariable UUID userId,
+            @Valid @RequestBody AccountDeletionRequest request
+    ) {
+        accountService.requestDeletion(userId, request);
         return ResponseEntity.accepted().build();
     }
 
