@@ -6,12 +6,9 @@ import jakarta.validation.constraints.Size;
 
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
-public record UpdatePasswordRequest (
+public record PasswordResetRequest(
 
-        @NotBlank(message = "currentPassword " + CANNOT_BE_BLANK)
-        String currentPassword,
-
-        @NotBlank(message = "newPassword " + CANNOT_BE_BLANK)
+        @NotBlank(message = "password " + CANNOT_BE_BLANK)
         @Size(min = 8, max = 64, message = PASSWORD_INCORRECT_LENGTH)
         @Pattern.List({
                 @Pattern(regexp = ".*[a-z].*", message = PASSWORD_MISSING_LOWERCASE),
@@ -19,6 +16,9 @@ public record UpdatePasswordRequest (
                 @Pattern(regexp = ".*\\d.*", message = PASSWORD_MISSING_DIGIT),
                 @Pattern(regexp = ".*[!@#$%^&*(),.?\":{}|<>].*", message = PASSWORD_MISSING_SPECIAL)
         })
-        String newPassword
+        String password,
+
+        @NotBlank(message = "resetToken " + CANNOT_BE_BLANK)
+        String resetToken
 
 ) {}

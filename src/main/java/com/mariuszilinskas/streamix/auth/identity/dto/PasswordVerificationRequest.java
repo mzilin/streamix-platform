@@ -7,7 +7,7 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 import java.util.UUID;
 
-public record VerifyPasswordRequest(
+public record PasswordVerificationRequest(
 
         @NotNull(message = "userId " + CANNOT_BE_NULL)
         UUID userId,
