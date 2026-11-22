@@ -6,8 +6,11 @@ import org.springframework.boot.amqp.autoconfigure.RabbitTemplateCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Configures RabbitMQ to use Jackson-based JSON serialisation for all messages.
+ */
 @Configuration
-public class RabbitMQConfig {
+public class RabbitMqConfig {
 
     @Bean
     public MessageConverter jacksonConverter() {
