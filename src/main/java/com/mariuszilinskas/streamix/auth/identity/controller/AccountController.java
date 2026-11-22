@@ -1,12 +1,10 @@
 package com.mariuszilinskas.streamix.auth.identity.controller;
 
-import com.mariuszilinskas.streamix.auth.identity.dto.request.DeleteAccountRequest;
-import com.mariuszilinskas.streamix.auth.identity.dto.request.RegisterRequest;
-import com.mariuszilinskas.streamix.auth.identity.dto.request.VerifyEmailRequest;
-import com.mariuszilinskas.streamix.auth.identity.dto.response.RegisterResponse;
-import com.mariuszilinskas.streamix.auth.identity.service.AccountDeletionService;
-import com.mariuszilinskas.streamix.auth.identity.service.RegistrationService;
-import com.mariuszilinskas.streamix.auth.identity.service.VerificationService;
+import com.mariuszilinskas.streamix.auth.identity.dto.request.AccountDeletionRequest;
+import com.mariuszilinskas.streamix.auth.identity.dto.request.RegistrationRequest;
+import com.mariuszilinskas.streamix.auth.identity.dto.request.VerificationRequest;
+import com.mariuszilinskas.streamix.auth.identity.dto.response.RegistrationResponse;
+import com.mariuszilinskas.streamix.auth.identity.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,27 +15,23 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AccountController {
 
-    private final RegistrationService registrationService;
-    private final VerificationService verificationService;
-    private final AccountDeletionService accountDeletionService;
+    private final AccountService accountService;
 
-    @RequestMapping("/registration")
-    public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
-        RegisterResponse response = registrationService.register(request);
+    @PostMapping("/register")
+    public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegistrationRequest request) {
+        RegistrationResponse response = accountService.register(request);
         return ResponseEntity.accepted().body(response);
     }
 
-    @PatchMapping("/verification")
-    public ResponseEntity<Void> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
-        verificationService.verifyToken(request.token());
+    @PatchMapping("/verify")
+    public ResponseEntity<Void> verifyEmail(@Valid @RequestBody VerificationRequest request) {
+        accountService.verifyEmail(request.token());
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/deletion")
-    public ResponseEntity<Void> requestAccountDeletion(
-            @Valid @RequestBody DeleteAccountRequest request
-    ) {
-        accountDeletionService.requestDeletion(request);
+    @PostMapping("/delete")
+    public ResponseEntity<Void> requestDeletion(@Valid @RequestBody AccountDeletionRequest request) {
+        accountService.requestDeletion(request);
         return ResponseEntity.accepted().build();
     }
 
