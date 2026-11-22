@@ -8,16 +8,11 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * This entity describes Hashed User Passwords within the platform.
- *
- * @author Marius Zilinskas
- */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "passwords", schema = "streamix_identity")
-public class Password extends LockableCredential {
+public class Password {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -30,14 +25,50 @@ public class Password extends LockableCredential {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(name = "incorrect_entries", nullable = false)
+    private int incorrectEntries;
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    @Version
+    private long version;
+
     public Password(UUID userId, Instant createdAt) {
-        super(createdAt);
         this.userId = userId;
+        this.updatedAt = createdAt;
     }
 
     public void updatePasswordHash(String passwordHash, Instant now) {
         this.passwordHash = passwordHash;
         resetFailedAttempts(now);
+    }
+
+    public void recordFailedAttempt(Instant now) {
+        this.incorrectEntries++;
+        this.updatedAt = now;
+    }
+
+    public void resetFailedAttempts(Instant now) {
+        this.incorrectEntries = 0;
+        this.lockedUntil = null;
+        this.updatedAt = now;
+    }
+
+    public void lockUntil(Instant lockedUntil, Instant now) {
+        this.lockedUntil = lockedUntil;
+        this.updatedAt = now;
+    }
+
+    public boolean isLocked(Instant now) {
+        return lockedUntil != null && lockedUntil.isAfter(now);
+    }
+
+    public boolean hasExceededAttempts(int maxAttempts) {
+        return incorrectEntries >= maxAttempts;
     }
 
 }
