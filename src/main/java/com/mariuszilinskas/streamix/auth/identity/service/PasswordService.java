@@ -6,17 +6,15 @@ import java.util.UUID;
 
 public interface PasswordService {
 
-    void createNewPassword(CredentialsRequest request);
+    void setupPassword(UUID userId, String passwordHash);
 
-    void setupPassword(SetupCredentialsRequest request);
+    void verifyPassword(PasswordVerificationRequest request);
 
-    void verifyPassword(VerifyPasswordRequest request);
+    void requestPasswordRecovery(PasswordRecoveryRequest request);
 
-    void forgotPassword(ForgotPasswordRequest request);
+    void resetPassword(PasswordResetRequest request);
 
-    void resetPassword(ResetPasswordRequest request);
-
-    void updatePassword(UUID userId, UpdatePasswordRequest request);
+    void updatePassword(UUID userId, PasswordUpdateRequest request);
 
     void deleteUserPasswords(UUID userId);
 

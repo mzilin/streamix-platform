@@ -4,17 +4,11 @@ import com.mariuszilinskas.streamix.auth.identity.dto.*;
 import com.mariuszilinskas.streamix.auth.identity.service.PasswordService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-/**
- * This class provides REST APIs for handling CRUD operations related to user passwords.
- *
- * @author Marius Zilinskas
- */
 @RestController
 @RequestMapping("/password")
 @RequiredArgsConstructor
@@ -22,37 +16,37 @@ public class PasswordController {
 
     private final PasswordService passwordService;
 
-    @PutMapping("/verify")
+    @PutMapping("/verification")
     public ResponseEntity<Void> verifyPassword(
-            @Valid @RequestBody VerifyPasswordRequest request
+            @Valid @RequestBody PasswordVerificationRequest request
     ){
         passwordService.verifyPassword(request);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/forgot")
-    public ResponseEntity<Void> forgotPassword(
-            @Valid @RequestBody ForgotPasswordRequest request
+    @PutMapping("/recovery-requests")
+    public ResponseEntity<Void> requestPasswordRecovery(
+            @Valid @RequestBody PasswordRecoveryRequest request
     ){
-        passwordService.forgotPassword(request);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        passwordService.requestPasswordRecovery(request);
+        return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/reset")
+    @PutMapping("/resets")
     public ResponseEntity<Void> resetPassword(
-            @Valid @RequestBody ResetPasswordRequest request
+            @Valid @RequestBody PasswordResetRequest request
     ){
         passwordService.resetPassword(request);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{userId}/update")
+    @PutMapping("/{userId}")
     public ResponseEntity<Void> updatePassword(
             @PathVariable UUID userId,
-            @Valid @RequestBody UpdatePasswordRequest request
+            @Valid @RequestBody PasswordUpdateRequest request
     ){
         passwordService.updatePassword(userId, request);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
 }
