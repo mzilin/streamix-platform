@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+/**
+ * Feign client for requesting JWT access and refresh token issuance from the auth-session service.
+ */
 @FeignClient(name = "auth-session", contextId = "sessionClient")
 public interface SessionFeignClient {
 

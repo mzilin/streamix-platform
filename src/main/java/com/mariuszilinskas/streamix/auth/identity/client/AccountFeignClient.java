@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+/**
+ * Feign client for registering a new user account in the users-account service.
+ */
 @FeignClient(name = "users-account", contextId = "accountClient")
 public interface AccountFeignClient {
 

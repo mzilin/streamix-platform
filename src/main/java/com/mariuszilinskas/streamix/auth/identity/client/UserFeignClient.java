@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+/**
+ * Feign client for retrieving user profile and authentication details from the users-account service.
+ */
 @FeignClient(name = "users-account", contextId = "userClient")
 public interface UserFeignClient {
 

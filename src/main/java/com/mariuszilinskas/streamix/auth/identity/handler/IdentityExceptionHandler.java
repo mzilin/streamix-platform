@@ -10,9 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * This class is a global exception handler that handles exceptions thrown across the auth service.
- *
- * @author Marius Zilinskas
+ * Maps identity-service-specific exceptions to appropriate HTTP error responses.
  */
 @RestControllerAdvice
 public class IdentityExceptionHandler extends CommonExceptionHandler {
@@ -23,12 +21,16 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
     }
 
     @ExceptionHandler(CredentialsValidationException.class)
-    public ResponseEntity<ErrorResponse> handleCredentialsValidationException(CredentialsValidationException ex) {
+    public ResponseEntity<ErrorResponse> handleCredentialsValidationException(
+            CredentialsValidationException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(EmailVerificationException.class)
-    public ResponseEntity<ErrorResponse> handleEmailVerificationException(EmailVerificationException ex) {
+    public ResponseEntity<ErrorResponse> handleEmailVerificationException(
+            EmailVerificationException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
@@ -38,12 +40,16 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
     }
 
     @ExceptionHandler(JwtTokenGenerationException.class)
-    public ResponseEntity<ErrorResponse> handleJwtTokenGenerationException(JwtTokenGenerationException ex) {
+    public ResponseEntity<ErrorResponse> handleJwtTokenGenerationException(
+            JwtTokenGenerationException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(JwtTokenValidationException.class)
-    public ResponseEntity<ErrorResponse> handleJwtTokenValidationException(JwtTokenValidationException ex) {
+    public ResponseEntity<ErrorResponse> handleJwtTokenValidationException(
+            JwtTokenValidationException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
@@ -57,23 +63,17 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
         return buildErrorResponse(ex.getMessage(), HttpStatus.FORBIDDEN);
     }
 
-    @ExceptionHandler(PasscodeExpiredException.class)
-    public ResponseEntity<ErrorResponse> handlePasscodeExpiredException(PasscodeExpiredException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(PasscodeValidationException.class)
-    public ResponseEntity<ErrorResponse> handlePasscodeValidationException(PasscodeValidationException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    }
-
     @ExceptionHandler(RefreshTokenValidationException.class)
-    public ResponseEntity<ErrorResponse> handleRefreshTokenValidationException(RefreshTokenValidationException ex) {
+    public ResponseEntity<ErrorResponse> handleRefreshTokenValidationException(
+            RefreshTokenValidationException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(ResetTokenValidationException.class)
-    public ResponseEntity<ErrorResponse> handleResetTokenValidationException(ResetTokenValidationException ex) {
+    public ResponseEntity<ErrorResponse> handleResetTokenValidationException(
+            ResetTokenValidationException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
@@ -88,12 +88,16 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
     }
 
     @ExceptionHandler(AccountServiceUnavailableException.class)
-    public ResponseEntity<ErrorResponse> handleAccountServiceUnavailableException(AccountServiceUnavailableException ex) {
+    public ResponseEntity<ErrorResponse> handleAccountServiceUnavailableException(
+            AccountServiceUnavailableException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE, ex);
     }
 
     @ExceptionHandler(VerificationTokenInvalidException.class)
-    public ResponseEntity<ErrorResponse> handleVerificationTokenInvalidException(VerificationTokenInvalidException ex) {
+    public ResponseEntity<ErrorResponse> handleVerificationTokenInvalidException(
+            VerificationTokenInvalidException ex
+    ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 

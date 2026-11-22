@@ -8,11 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/**
- * Service implementation for managing User Auth Data deletion.
- *
- * @author Marius Zilinskas
- */
 @Service
 @RequiredArgsConstructor
 public class DataDeletionServiceImpl implements DataDeletionService {
