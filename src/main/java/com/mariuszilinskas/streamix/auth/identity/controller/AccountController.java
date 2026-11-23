@@ -17,6 +17,7 @@ import java.util.UUID;
  * Handles account registration, email verification, and account deletion requests.
  */
 @RestController
+@RequestMapping("/")
 @RequiredArgsConstructor
 public class AccountController {
 
