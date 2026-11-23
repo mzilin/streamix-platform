@@ -13,7 +13,7 @@ import java.util.UUID;
  * Handles password recovery, reset, and update operations.
  */
 @RestController
-@RequestMapping("/password")
+@RequestMapping("/passwords")
 @RequiredArgsConstructor
 public class PasswordController {
 
