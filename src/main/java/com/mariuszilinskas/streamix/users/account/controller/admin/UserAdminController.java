@@ -1,26 +1,25 @@
-package com.mariuszilinskas.streamix.users.account.controller;
+package com.mariuszilinskas.streamix.users.account.controller.admin;
 
 import com.mariuszilinskas.streamix.users.account.dto.UserAdminResponse;
 import com.mariuszilinskas.streamix.users.account.model.UserAuthority;
 import com.mariuszilinskas.streamix.users.account.model.UserRole;
 import com.mariuszilinskas.streamix.users.account.model.UserStatus;
-import com.mariuszilinskas.streamix.users.account.service.UserAdminService;
+import com.mariuszilinskas.streamix.users.account.service.admin.UserAdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
 /**
- * This class provides REST APIs for handling CRUD operations related to users
- * that are only accessible by system admins.
- *
- * @author Marius Zilinskas
+ * REST controller for administrator-only  user account management operations.
  */
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
 public class UserAdminController {
 
     private final UserAdminService userAdminService;
