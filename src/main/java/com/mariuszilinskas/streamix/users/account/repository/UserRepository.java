@@ -7,17 +7,12 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Repository interface for managing User entities. Supports standard CRUD operations.
- *
- * @author Marius Zilinskas
- */
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
 
-    boolean existsByEmail(String email);
+    boolean existsByEmailHash(String emailHash);
 
-    Optional<User> findByEmail(String email);
+    Optional<User> findByEmailHash(String emailHash);
 
     Optional<User> findByRegistrationId(UUID registrationId);
 

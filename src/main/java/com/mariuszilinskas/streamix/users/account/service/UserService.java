@@ -1,13 +1,21 @@
 package com.mariuszilinskas.streamix.users.account.service;
 
-import com.mariuszilinskas.streamix.users.account.dto.*;
+import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
+import com.mariuszilinskas.streamix.users.account.dto.DeleteUserRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateUserRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UserResponse;
+import com.mariuszilinskas.streamix.users.account.dto.request.InternalRegistrationRequest;
 
-import java.time.ZonedDateTime;
 import java.util.UUID;
 
+/**
+ * Defines business operations for managing user accounts.
+ */
 public interface UserService {
 
-    UserResponse createUser(CreateUserRequest request);
+    UserResponse createUser(InternalRegistrationRequest request);
 
     UserResponse getUser(UUID userId);
 
@@ -17,11 +25,11 @@ public interface UserService {
 
     void verifyUser(UUID userId);
 
+    void activateUser(UUID userId);
+
     AuthDetailsResponse getUserAuthDetailsByEmail(String email);
 
     AuthDetailsResponse getUserAuthDetailsByUserId(UUID id);
-
-    void updateLastActiveInDb(UUID userId, ZonedDateTime lastActive);
 
     void deleteUser(UUID userId, DeleteUserRequest request);
 

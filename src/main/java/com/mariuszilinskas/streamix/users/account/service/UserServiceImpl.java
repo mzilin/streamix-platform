@@ -16,7 +16,6 @@ import com.mariuszilinskas.streamix.users.account.exception.PasswordValidationEx
 import com.mariuszilinskas.streamix.users.account.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.users.account.mapper.UserMapper;
 import com.mariuszilinskas.streamix.users.account.model.User;
-import com.mariuszilinskas.streamix.users.account.producer.RabbitMQProducer;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import feign.FeignException;
@@ -39,7 +38,6 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final IdentityFeignClient identityFeignClient;
-    private final RabbitMQProducer rabbitMQProducer;
     private final FieldEncryptionService encryptionService;
     private final DeterministicHashService deterministicHashService;
     private final UserMapper userMapper;
@@ -117,7 +115,7 @@ public class UserServiceImpl implements UserService {
 
         user.changeEmail(encrypt(request.email()), emailHash, clock.instant());
 
-        rabbitMQProducer.sendResetPasscodeMessage(userId);
+//        rabbitMQProducer.sendResetPasscodeMessage(userId);
 
         return userMapper.toUpdateEmailResponse(user);
     }
