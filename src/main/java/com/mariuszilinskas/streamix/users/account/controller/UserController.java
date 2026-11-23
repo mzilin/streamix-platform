@@ -15,36 +15,38 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
+
 /**
- * This class provides REST APIs for handling CRUD operations related to users.
- *
- * @author Marius Zilinskas
+ * REST API for user account management operations.
  */
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/")
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
-    @GetMapping("/{userId}")
-    public ResponseEntity<UserResponse> getUser(@PathVariable UUID userId) {
+    @GetMapping
+    public ResponseEntity<UserResponse> getUser(
+            @RequestHeader(USER_ID_HEADER) UUID userId
+    ) {
         UserResponse response = userService.getUser(userId);
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{userId}")
+    @PutMapping
     public ResponseEntity<UserResponse> updateUser(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @Valid @RequestBody UpdateUserRequest request
     ) {
         UserResponse response = userService.updateUser(userId, request);
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{userId}/email")
+    @PutMapping("/email")
     public ResponseEntity<UpdateEmailResponse> updateUserEmail(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @Valid @RequestBody UpdateEmailRequest request
     ) {
         UpdateEmailResponse response = userService.updateUserEmail(userId, request);
@@ -52,7 +54,7 @@ public class UserController {
     }
 
     @PatchMapping("/{userId}/verify")
-    public ResponseEntity<Void> verifyUser(@PathVariable UUID userId){
+    public ResponseEntity<Void> verifyUser(@RequestHeader(USER_ID_HEADER) UUID userId){
         userService.verifyUser(userId);
         return ResponseEntity.noContent().build();
     }
@@ -73,9 +75,9 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{userId}")
+    @DeleteMapping
     public ResponseEntity<Void> deleteUser(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @Valid @RequestBody DeleteUserRequest request
     ) {
         userService.deleteUser(userId, request);

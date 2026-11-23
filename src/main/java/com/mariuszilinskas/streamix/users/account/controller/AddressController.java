@@ -12,36 +12,36 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
+
 /**
- * This class provides REST APIs for handling CRUD operations related to user addresses.
- *
- * @author Marius Zilinskas
+ * REST API for managing user addresses.
  */
 @RestController
-@RequestMapping("/address")
+@RequestMapping("/addresses")
 @RequiredArgsConstructor
 public class AddressController {
 
     private final AddressService addressService;
 
-    @PostMapping("/{userId}")
+    @PostMapping
     public ResponseEntity<AddressResponse> createAddress(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @Valid @RequestBody UpdateAddressRequest request
     ) {
         AddressResponse response = addressService.createAddress(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @GetMapping("/{userId}")
+    @GetMapping
     public ResponseEntity<List<AddressResponse>> getAllAddresses(@PathVariable UUID userId) {
         List<AddressResponse> response = addressService.getAllAddresses(userId);
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{userId}/{addressId}")
+    @GetMapping("/{addressId}")
     public ResponseEntity<AddressResponse> getAddress(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @PathVariable UUID addressId
     ) {
         AddressResponse response = addressService.getAddress(userId, addressId);
@@ -50,7 +50,7 @@ public class AddressController {
 
     @PutMapping("/{userId}/{addressId}")
     public ResponseEntity<AddressResponse> updateAddress(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @PathVariable UUID addressId,
             @Valid @RequestBody UpdateAddressRequest request
     ) {
@@ -58,9 +58,9 @@ public class AddressController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{userId}/{addressId}")
+    @DeleteMapping("/{addressId}")
     public ResponseEntity<Void> deleteAddress(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @PathVariable UUID addressId
     ) {
         addressService.deleteAddress(userId, addressId);
