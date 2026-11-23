@@ -9,6 +9,9 @@ import com.mariuszilinskas.streamix.users.account.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+/**
+ * Maps User entities to response DTOs, decrypting encrypted fields in the process.
+ */
 @Component
 @RequiredArgsConstructor
 public class UserMapper {

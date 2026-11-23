@@ -9,11 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Repository interface for managing Address entities. Supports standard CRUD operations.
- *
- * @author Marius Zilinskas
- */
 @Repository
 public interface AddressRepository extends JpaRepository<Address, UUID> {
 

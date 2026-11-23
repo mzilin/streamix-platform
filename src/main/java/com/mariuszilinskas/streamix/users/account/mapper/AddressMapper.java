@@ -7,6 +7,9 @@ import com.mariuszilinskas.streamix.users.account.model.Address;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+/**
+ * Maps Address entities to response DTOs, decrypting encrypted fields in the process.
+ */
 @Component
 @RequiredArgsConstructor
 public class AddressMapper {
