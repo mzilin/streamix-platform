@@ -9,9 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * This entity describes Reset Tokens used when updating passwords.
- *
- * @author Marius Zilinskas
+ * Stores a short-lived, hashed password-reset token for a user.
  */
 @Entity
 @Getter
@@ -35,6 +33,11 @@ public class ResetToken {
 
     public ResetToken(UUID userId, String tokenHash, Instant expiryDate) {
         this.userId = userId;
+        this.tokenHash = tokenHash;
+        this.expiryDate = expiryDate;
+    }
+
+    public void rotate(String tokenHash, Instant expiryDate) {
         this.tokenHash = tokenHash;
         this.expiryDate = expiryDate;
     }
