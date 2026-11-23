@@ -1,7 +1,6 @@
 package com.mariuszilinskas.streamix.users.account.service;
 
 import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
-import com.mariuszilinskas.streamix.users.account.dto.DeleteUserRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateUserRequest;
@@ -29,6 +28,6 @@ public interface UserService {
 
     AuthDetailsResponse getUserAuthDetailsByUserId(UUID id);
 
-    void deleteUser(UUID userId, DeleteUserRequest request);
+    void deleteUser(UUID userId);
 
 }

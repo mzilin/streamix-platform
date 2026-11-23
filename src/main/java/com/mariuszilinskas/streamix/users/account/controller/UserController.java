@@ -1,7 +1,6 @@
 package com.mariuszilinskas.streamix.users.account.controller;
 
 import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
-import com.mariuszilinskas.streamix.users.account.dto.DeleteUserRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateUserRequest;
@@ -67,15 +66,6 @@ public class UserController {
     ){
         AuthDetailsResponse response = userService.getUserAuthDetailsByUserId(userId);
         return ResponseEntity.ok(response);
-    }
-
-    @DeleteMapping
-    public ResponseEntity<Void> deleteUser(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @Valid @RequestBody DeleteUserRequest request
-    ) {
-        userService.deleteUser(userId, request);
-        return ResponseEntity.noContent().build();
     }
 
 }
