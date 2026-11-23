@@ -44,6 +44,7 @@ public final class StreamixLoggingWebFilter implements WebFilter, Ordered {
                 .request(r -> r.headers(h -> {
                     h.set(CORRELATION_ID_HEADER, correlationId);
                     h.remove(USER_ID_HEADER);
+                    h.remove(USER_ROLE_HEADER);
                 }))
                 .build();
 

@@ -24,7 +24,7 @@ import java.util.*;
 import java.util.stream.Stream;
 
 import static com.mariuszilinskas.streamix.observability.context.LogContext.*;
-import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
+import static com.mariuszilinskas.streamix.web.constant.Headers.*;
 
 /**
  * Validates the JWT access token on each incoming request and populates the reactive security context.
@@ -54,12 +54,20 @@ public class AuthenticationFilter implements WebFilter {
         JwtPayload payload = payloadOpt.get();
         String userId = payload.userId();
         List<GrantedAuthority> authorities = extractAuthorities(payload);
+        String primaryRole = (payload.roles() != null && !payload.roles().isEmpty())
+                ? payload.roles().getFirst()
+                : null;
 
         var authentication = new UsernamePasswordAuthenticationToken(userId, null, authorities);
         logger.info("Set security context {}", payload);
 
         ServerWebExchange mutatedExchange = exchange.mutate()
-                .request(r -> r.headers(h -> h.set(USER_ID_HEADER, userId)))
+                .request(r -> r.headers(h -> {
+                    h.set(USER_ID_HEADER, userId);
+                    if (primaryRole != null) {
+                        h.set(USER_ROLE_HEADER, primaryRole);
+                    }
+                }))
                 .build();
 
         return chain.filter(mutatedExchange)
