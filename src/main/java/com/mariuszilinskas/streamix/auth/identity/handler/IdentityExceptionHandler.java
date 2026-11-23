@@ -94,9 +94,9 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
         return buildErrorResponse(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE, ex);
     }
 
-    @ExceptionHandler(VerificationTokenInvalidException.class)
+    @ExceptionHandler(VerificationTokenValidationException.class)
     public ResponseEntity<ErrorResponse> handleVerificationTokenInvalidException(
-            VerificationTokenInvalidException ex
+            VerificationTokenValidationException ex
     ) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
