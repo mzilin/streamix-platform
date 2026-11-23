@@ -5,6 +5,9 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
+/**
+ * Provides a UTC java.time.Clock bean to allow deterministic time injection in tests.
+ */
 @Configuration
 public class TimeConfig {
 
