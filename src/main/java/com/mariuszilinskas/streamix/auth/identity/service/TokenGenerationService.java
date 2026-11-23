@@ -1,29 +1,25 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.Locale;
+import java.security.SecureRandom;
+import java.util.HexFormat;
 
 /**
- * Service implementation for Token generations.
- *
- * @author Marius Zilinskas
+ * Generates cryptographically secure tokens for identity verification flows.
  */
 @Service
 public class TokenGenerationService {
 
-    public String generatePasscode() {
-        String allowedChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes 0, O, I and 1
-        return RandomStringUtils.secure()
-                .next(6, allowedChars)
-                .toUpperCase(Locale.ROOT);
-    }
+    private static final int TOKEN_BYTE_LENGTH = 32;
 
-    public String generateResetToken() {
-        return RandomStringUtils.secure()
-                .nextAlphanumeric(20)
-                .toLowerCase(Locale.ROOT);
-    }
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
+    private static final HexFormat HEX_FORMAT = HexFormat.of();
+
+    public String generateToken() {
+        byte[] bytes = new byte[TOKEN_BYTE_LENGTH];
+        SECURE_RANDOM.nextBytes(bytes);
+        return HEX_FORMAT.formatHex(bytes);
+    }
 }

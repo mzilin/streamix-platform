@@ -31,7 +31,7 @@ public class ResetTokenServiceImpl implements ResetTokenService {
     public String createResetToken(UUID userId) {
         logger.info("Creating Reset Token for User [userId: '{}']", userId);
 
-        String rawToken = tokenGenerationService.generateResetToken();
+        String rawToken = tokenGenerationService.generateToken();
         String tokenHash = IdentityUtils.sha256Hex(rawToken);
 
         Instant expiryDate = Instant.now(clock).plus(RESET_TOKEN_TTL);
