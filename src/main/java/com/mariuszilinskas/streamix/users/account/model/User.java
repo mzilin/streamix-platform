@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -91,15 +92,43 @@ public class User {
         this.updatedAt = now;
     }
 
+    public Set<UserRole> getRoles() {
+        return Set.copyOf(roles);
+    }
+
     @Transient
     public Set<UserAuthority> getAuthorities() {
-        if (roles == null || roles.isEmpty()) {
-            return Set.of();
-        }
-
         return roles.stream()
                 .flatMap(role -> role.getAuthorities().stream())
                 .collect(Collectors.toUnmodifiableSet());
+    }
+
+    public boolean grantRole(UserRole role, Instant now) {
+        if (roles.contains(role)) {
+            return false;
+        }
+
+        Set<UserRole> updatedRoles = new HashSet<>(roles);
+        updatedRoles.add(role);
+
+        this.roles = updatedRoles;
+        this.updatedAt = now;
+
+        return true;
+    }
+
+    public boolean removeRole(UserRole role, Instant now) {
+        if (!roles.contains(role)) {
+            return false;
+        }
+
+        Set<UserRole> updatedRoles = new HashSet<>(roles);
+        updatedRoles.remove(role);
+
+        this.roles = updatedRoles;
+        this.updatedAt = now;
+
+        return true;
     }
 
     public void updatePersonalDetails(

@@ -53,12 +53,6 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @PatchMapping("/{userId}/verify")
-    public ResponseEntity<Void> verifyUser(@RequestHeader(USER_ID_HEADER) UUID userId){
-        userService.verifyUser(userId);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/auth-details/by-email")
     public ResponseEntity<AuthDetailsResponse> getUserAuthDetailsByEmail(
             @Valid @Email @RequestParam String email

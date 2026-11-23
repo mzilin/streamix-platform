@@ -130,15 +130,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
-    public void activateUser(UUID userId) {
-        logger.info("Activating user [userId: '{}']", userId);
-
-        User user = findUserById(userId);
-        user.activateUser(clock.instant());
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public AuthDetailsResponse getUserAuthDetailsByEmail(String email) {
         logger.info("Getting authentication details by email");
