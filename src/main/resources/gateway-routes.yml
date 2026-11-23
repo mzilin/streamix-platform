@@ -4,7 +4,7 @@ app:
       cluster: AUTH
       service: IDENTITY
 
-    - path: accounts
+    - path: account
       cluster: AUTH
       service: IDENTITY
 
