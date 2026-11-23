@@ -3,8 +3,8 @@ package com.mariuszilinskas.streamix.users.account.dto;
 import com.mariuszilinskas.streamix.users.account.model.UserAuthority;
 import com.mariuszilinskas.streamix.users.account.model.UserRole;
 
-import java.time.ZonedDateTime;
-import java.util.List;
+import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 
 public record UserAdminResponse(
@@ -15,8 +15,7 @@ public record UserAdminResponse(
         String country,
         boolean isEmailVerified,
         String status,
-        List<UserRole> roles,
-        List<UserAuthority> authorities,
-        ZonedDateTime createdAt,
-        ZonedDateTime lastActive
+        Set<UserRole> roles,
+        Set<UserAuthority> authorities,
+        Instant createdAt
 ) {}
