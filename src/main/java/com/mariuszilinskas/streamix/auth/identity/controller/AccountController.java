@@ -17,7 +17,6 @@ import java.util.UUID;
  * Handles account registration, email verification, and account deletion requests.
  */
 @RestController
-@RequestMapping("/accounts")
 @RequiredArgsConstructor
 public class AccountController {
 
@@ -34,7 +33,7 @@ public class AccountController {
     @PostMapping("/verification")
     public ResponseEntity<Void> verifyEmail(@Valid @RequestBody VerificationRequest request) {
         accountService.verifyEmail(request.token());
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{userId}")
