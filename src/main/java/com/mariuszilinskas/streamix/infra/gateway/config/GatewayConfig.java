@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Configuration;
 import reactor.core.publisher.Mono;
 
 import static com.mariuszilinskas.streamix.infra.gateway.constants.GatewayConstants.*;
+import static com.mariuszilinskas.streamix.web.constant.Headers.*;
 
 /**
  * Configures gateway routes, path rewriting and API key injection.

@@ -20,8 +20,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import static com.mariuszilinskas.streamix.observability.context.LogContext.USER_ID_HEADER;
 import static com.mariuszilinskas.streamix.infra.gateway.TestConstants.*;
+import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

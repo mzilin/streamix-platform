@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static com.mariuszilinskas.streamix.observability.context.LogContext.*;
+import static com.mariuszilinskas.streamix.web.constant.Headers.*;
 
 /**
  * Assigns a correlation ID to every request and seeds the reactive MDC context with service

@@ -24,6 +24,7 @@ import java.util.*;
 import java.util.stream.Stream;
 
 import static com.mariuszilinskas.streamix.observability.context.LogContext.*;
+import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
 
 /**
  * Validates the JWT access token on each incoming request and populates the reactive security context.
