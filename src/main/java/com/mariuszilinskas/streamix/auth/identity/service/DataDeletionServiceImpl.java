@@ -1,18 +1,16 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DataDeletionServiceImpl implements DataDeletionService {
-
-    private static final Logger logger = LoggerFactory.getLogger(DataDeletionServiceImpl.class);
 
     private final PasswordService passwordService;
     private final ResetTokenService resetTokenService;
@@ -20,7 +18,7 @@ public class DataDeletionServiceImpl implements DataDeletionService {
     @Override
     @Transactional
     public void deleteUserAuthData(UUID userId) {
-        logger.info("Deleting all Auth Data for User [userId: '{}']", userId);
+        log.info("Deleting all Auth Data for User [userId: '{}']", userId);
 
         passwordService.deleteUserPasswords(userId);
         resetTokenService.deleteUserResetTokens(userId);

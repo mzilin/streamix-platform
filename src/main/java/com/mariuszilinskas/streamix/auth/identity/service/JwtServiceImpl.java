@@ -2,16 +2,14 @@ package com.mariuszilinskas.streamix.auth.identity.service;
 
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class JwtServiceImpl implements JwtService {
-
-    private static final Logger logger = LoggerFactory.getLogger(JwtServiceImpl.class);
 
     @Value("${app.environment:production}")
     private String environment;
@@ -29,7 +27,7 @@ public class JwtServiceImpl implements JwtService {
                 IdentityUtils.REFRESH_TOKEN_NAME, refreshToken, refreshMaxAge
         ).toString());
 
-        logger.info("Auth cookies set");
+        log.info("Auth cookies set");
     }
 
     private ResponseCookie buildCookie(String name, String value, int maxAge) {

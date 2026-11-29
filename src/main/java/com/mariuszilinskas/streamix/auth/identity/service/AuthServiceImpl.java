@@ -8,16 +8,14 @@ import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
-
-    private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     private final JwtService jwtService;
     private final PasswordService passwordService;
@@ -28,7 +26,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void authenticateUser(LoginRequest request, HttpServletResponse response) {
-        logger.info("Authenticating user [email: {}]", request.email());
+        log.info("Authenticating user [email: {}]", request.email());
 
         AuthDetails authDetails = fetchAuthDetails(request.email());
         IdentityUtils.checkUserSuspended(authDetails.status());

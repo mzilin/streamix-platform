@@ -6,17 +6,15 @@ import com.mariuszilinskas.streamix.auth.identity.exception.CredentialsValidatio
 import com.mariuszilinskas.streamix.security.service.OutboundApiKeyService;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.function.Supplier;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-
-    private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
     private final UserFeignClient userFeignClient;
     private final OutboundApiKeyService outboundApiKeyService;
@@ -28,7 +26,7 @@ public class UserServiceImpl implements UserService {
     }
 
     private AuthDetails getUserAuthDetails(Supplier<AuthDetails> supplier, String identifier) {
-        logger.info("Getting User Auth Details for User [identifier: '{}']", identifier);
+        log.info("Getting User Auth Details for User [identifier: '{}']", identifier);
         try {
             return supplier.get();
         } catch (FeignException ex) {

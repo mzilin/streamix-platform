@@ -5,8 +5,7 @@ import com.mariuszilinskas.streamix.auth.identity.repository.ResetTokenRepositor
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,11 +15,10 @@ import java.util.UUID;
 
 import static com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils.RESET_TOKEN_TTL;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ResetTokenServiceImpl implements ResetTokenService {
-
-    private static final Logger logger = LoggerFactory.getLogger(ResetTokenServiceImpl.class);
 
     private final ResetTokenRepository resetTokenRepository;
     private final TokenGenerationService tokenGenerationService;
@@ -29,7 +27,7 @@ public class ResetTokenServiceImpl implements ResetTokenService {
     @Override
     @Transactional
     public String createResetToken(UUID userId) {
-        logger.info("Creating Reset Token for User [userId: '{}']", userId);
+        log.info("Creating Reset Token for User [userId: '{}']", userId);
 
         String rawToken = tokenGenerationService.generateToken();
         String tokenHash = IdentityUtils.sha256Hex(rawToken);
@@ -59,7 +57,7 @@ public class ResetTokenServiceImpl implements ResetTokenService {
     @Override
     @Transactional
     public void deleteUserResetTokens(UUID userId) {
-        logger.info("Deleting Reset Tokens for User [userId: '{}']", userId);
+        log.info("Deleting Reset Tokens for User [userId: '{}']", userId);
         resetTokenRepository.deleteByUserId(userId);
     }
 
