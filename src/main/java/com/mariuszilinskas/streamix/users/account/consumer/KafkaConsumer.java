@@ -1,23 +1,21 @@
 package com.mariuszilinskas.streamix.users.account.consumer;
 
-import com.mariuszilinskas.streamix.IdentityVerifiedEvent;
-import com.mariuszilinskas.streamix.UserDeletionRequestedEvent;
+import com.mariuszilinskas.streamix.events.IdentityVerifiedEvent;
+import com.mariuszilinskas.streamix.events.UserDeletionRequestedEvent;
 import com.mariuszilinskas.streamix.users.account.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 /**
  * Kafka event consumer that handles identity and user lifecycle events from upstream services.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class KafkaConsumer {
 
-    private static final Logger logger = LoggerFactory.getLogger(KafkaConsumer.class);
-    
     private final UserService userService;
 
     @KafkaListener(
@@ -26,7 +24,7 @@ public class KafkaConsumer {
             containerFactory = "kafkaListenerContainerFactory"
     )
     public void handleIdentityVerified(IdentityVerifiedEvent event) {
-        logger.info("Received IdentityVerified event [userId: '{}']", event.getUserId());
+        log.info("Received IdentityVerified event [userId: '{}']", event.getUserId());
         userService.verifyUser(event.getUserId());
     }
 
@@ -36,7 +34,7 @@ public class KafkaConsumer {
             containerFactory = "kafkaListenerContainerFactory"
     )
     public void handleUserDeletionRequested(UserDeletionRequestedEvent event) {
-        logger.info("Received UserDeletionRequestedEvent event [userId: '{}']", event.getUserId());
+        log.info("Received UserDeletionRequestedEvent event [userId: '{}']", event.getUserId());
         userService.deleteUser(event.getUserId());
     }
 
