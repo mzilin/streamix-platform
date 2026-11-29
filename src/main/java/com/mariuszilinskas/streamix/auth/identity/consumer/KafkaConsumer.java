@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.auth.identity.consumer;
 
-import com.mariuszilinskas.streamix.UserDeletedEvent;
+import com.mariuszilinskas.streamix.events.UserDeletedEvent;
 import com.mariuszilinskas.streamix.auth.identity.service.DataDeletionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
