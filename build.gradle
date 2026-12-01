@@ -56,12 +56,11 @@ dependencies {
     runtimeOnly 'org.postgresql:postgresql'
 
     // Messaging & Events
-    implementation 'org.springframework.boot:spring-boot-starter-amqp'
     implementation 'org.springframework.boot:spring-boot-starter-kafka'
     implementation 'io.confluent:kafka-avro-serializer:8.4.1'
 
     // Streamix Platform
-    implementation 'com.mariuszilinskas.streamix:streamix-messaging:1.0.1'
+    implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-cryptography:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-data-masking:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-event-contracts-kafka:1.0.1'
