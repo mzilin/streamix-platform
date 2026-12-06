@@ -2,7 +2,6 @@ package com.mariuszilinskas.streamix.comms.email;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.mariuszilinskas.streamix.comms.email.config.AwsSesConfig;
-import com.mariuszilinskas.streamix.comms.email.config.RabbitMQConfig;
 import com.mariuszilinskas.streamix.comms.email.consumer.RabbitMQConsumer;
 import com.mariuszilinskas.streamix.comms.email.service.EmailService;
 import org.junit.jupiter.api.Test;
@@ -24,9 +23,6 @@ class EmailServiceApplicationTests {
 	private AwsSesConfig awsSesConfig;
 
 	@Autowired
-	private RabbitMQConfig rabbitMQConfig;
-
-	@Autowired
 	private RabbitMQConsumer rabbitMQConsumer;
 
 	@Test
@@ -46,11 +42,6 @@ class EmailServiceApplicationTests {
 	@Test
 	void awsSesConfigBeanLoads() {
 		assertNotNull(awsSesConfig, "AWS SES Config should have been auto-wired by Spring Context");
-	}
-
-	@Test
-	void rabbitMQConfigBeanLoads() {
-		assertNotNull(rabbitMQConfig, "RabbitMQ Config should have been auto-wired by Spring Context");
 	}
 
 	@Test

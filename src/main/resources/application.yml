@@ -63,6 +63,10 @@ rabbitmq:
 # Streamix libraries configuration
 streamix:
   cryptography: {}
+  messaging:
+    rabbitmq:
+      listener:
+        enabled: true
 
 # AWS configuration
 aws:
