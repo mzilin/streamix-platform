@@ -13,8 +13,7 @@ import com.mariuszilinskas.streamix.comms.email.properties.EmailProperties;
 import com.mariuszilinskas.streamix.comms.email.repository.EmailLogRepository;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.thymeleaf.TemplateEngine;
@@ -23,11 +22,10 @@ import org.thymeleaf.context.Context;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
-
-    private static final Logger logger = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     private final AmazonSimpleEmailService sesClient;
     private final TemplateEngine templateEngine;
@@ -140,12 +138,12 @@ public class EmailServiceImpl implements EmailService {
         try {
             sesClient.sendEmail(sendEmailRequest);
         } catch (AmazonSimpleEmailServiceException ex) {
-            logger.error("{} email rejected by SES [userId: {}]", type, userId, ex);
+            log.error("{} email rejected by SES [userId: {}]", type, userId, ex);
 
             try {
                 persistLog(request, EmailLogStatus.FAILED);
             } catch (Exception loggingException) {
-                logger.error(
+                log.error(
                         "Failed to persist email failure log [userId: {}]",
                         userId,
                         loggingException
@@ -155,12 +153,12 @@ public class EmailServiceImpl implements EmailService {
             throw new EmailSendException("Failed to send " + type + " email", ex);
         }
 
-        logger.info("{} email submitted successfully [userId: {}]", type, userId);
+        log.info("{} email submitted successfully [userId: {}]", type, userId);
 
         try {
             persistLog(request, EmailLogStatus.SENT);
         } catch (Exception ex) {
-            logger.error(
+            log.error(
                     "Email was accepted by SES but delivery log persistence failed [userId: {}]",
                     userId,
                     ex

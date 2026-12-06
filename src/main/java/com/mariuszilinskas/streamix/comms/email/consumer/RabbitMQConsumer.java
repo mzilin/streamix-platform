@@ -5,20 +5,18 @@ import com.mariuszilinskas.streamix.comms.email.dto.ResetPasswordRequest;
 import com.mariuszilinskas.streamix.comms.email.dto.VerifyEmailRequest;
 import com.mariuszilinskas.streamix.comms.email.service.EmailService;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
 /**
  * Listens to the platform emails queue and dispatches incoming messages to the appropriate email handler.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RabbitMQConsumer {
 
-    private static final Logger logger = LoggerFactory.getLogger(RabbitMQConsumer.class);
-    
     private final EmailService emailService;
 
     @RabbitListener(queues = "${rabbitmq.queues.platform-emails}")
@@ -27,7 +25,7 @@ public class RabbitMQConsumer {
             case "verify" -> emailService.sendVerifyAccountEmail((VerifyEmailRequest) request);
             case "welcome" -> emailService.sendWelcomeEmail(request);
             case "reset" -> emailService.sendResetPasswordEmail((ResetPasswordRequest) request);
-            default -> logger.error("Unsupported Email Request type: {}", request.getType());
+            default -> log.error("Unsupported Email Request type: {}", request.getType());
         }
     }
 
