@@ -1,16 +1,18 @@
 package com.mariuszilinskas.streamix.comms.email.service;
 
-import com.mariuszilinskas.streamix.comms.email.dto.*;
+import com.mariuszilinskas.streamix.events.rabbitmq.WelcomeEmailRequested;
+import com.mariuszilinskas.streamix.events.rabbitmq.PasswordResetEmailRequested;
+import com.mariuszilinskas.streamix.events.rabbitmq.VerificationEmailRequested;
 
 /**
  * Defines the contract for sending transactional emails to users.
  */
 public interface EmailService {
 
-    void sendVerifyAccountEmail(VerifyEmailRequest request);
+    void sendVerifyAccountEmail(VerificationEmailRequested request);
 
-    void sendWelcomeEmail(EmailRequest request);
+    void sendWelcomeEmail(WelcomeEmailRequested request);
 
-    void sendResetPasswordEmail(ResetPasswordRequest request);
+    void sendResetPasswordEmail(PasswordResetEmailRequested request);
 
 }
