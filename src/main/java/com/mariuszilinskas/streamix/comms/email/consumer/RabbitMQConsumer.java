@@ -10,11 +10,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
+/**
+ * Listens to the platform emails queue and dispatches incoming messages to the appropriate email handler.
+ */
 @Service
 @RequiredArgsConstructor
 public class RabbitMQConsumer {
 
     private static final Logger logger = LoggerFactory.getLogger(RabbitMQConsumer.class);
+    
     private final EmailService emailService;
 
     @RabbitListener(queues = "${rabbitmq.queues.platform-emails}")

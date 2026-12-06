@@ -23,11 +23,6 @@ import org.thymeleaf.context.Context;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Service implementation for managing Platform Transactional emails.
- *
- * @author Marius Zilinskas
- */
 @Service
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
@@ -111,6 +106,10 @@ public class EmailServiceImpl implements EmailService {
         return templateEngine.process(emailTemplate.getTemplate(), context);
     }
 
+    /**
+     * Dispatches the rendered email via SES and persists a delivery log entry.
+     * Log persistence failures are swallowed so they never mask or override the SES outcome.
+     */
     private void sendEmail(EmailRequest request, String recipient, EmailTemplate emailTemplate, String body) {
         String fromFormatted = "Streamix <" + emailProperties.fromEmail() + ">";
 

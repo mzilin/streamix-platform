@@ -11,9 +11,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-/**
- * Test class for the Spring application context and bean configuration in the EmailService application.
- */
 @SpringBootTest
 class EmailServiceApplicationTests {
 

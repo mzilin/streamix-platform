@@ -14,6 +14,9 @@ import java.util.UUID;
 
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
+/**
+ * Base DTO for all inbound email requests
+ */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.EXISTING_PROPERTY,

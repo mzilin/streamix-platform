@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Configures the AWS SES client bean using credentials and region from application properties.
+ */
 @Configuration
 @RequiredArgsConstructor
 public class AwsSesConfig {

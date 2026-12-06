@@ -3,6 +3,9 @@ package com.mariuszilinskas.streamix.comms.email.model;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Maps each supported email type to its Thymeleaf template file name and subject line.
+ */
 @Getter
 @RequiredArgsConstructor
 public enum EmailTemplate {
