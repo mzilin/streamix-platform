@@ -12,7 +12,8 @@ eureka:
   client:
     registry-fetch-interval-seconds: 5
 
-# Local security configuration
-cryptography:
-  provider: local
-  encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+# Local streamix libraries configuration
+streamix:
+  cryptography:
+    provider: local
+    encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

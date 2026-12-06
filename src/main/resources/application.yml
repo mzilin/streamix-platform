@@ -58,6 +58,8 @@ spring:
     port: 5672
     username: streamix
     password: streamix
+    publisher-confirm-type: correlated
+    publisher-returns: true
 
 # Service discovery configuration
 eureka:
@@ -83,17 +85,29 @@ rabbitmq:
   routing-keys:
     platform-emails: platform-emails.routing-key
 
-# Security configuration
-security:
-  inbound-keys:
-    gateway: ${GATEWAY_API_KEY}
-  outbound-keys:
-    users-account: ${USERS_ACCOUNT_API_KEY}
-    users-profile: ${USERS_PROFILE_API_KEY}
-    auth-session: ${AUTH_SESSION_API_KEY}
-
-cryptography:
-  hmac-key: ${HMAC_KEY}
+# Streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      gateway: ${GATEWAY_API_KEY}
+    outbound-keys:
+      users-account: ${USERS_ACCOUNT_API_KEY}
+      users-profile: ${USERS_PROFILE_API_KEY}
+      auth-session: ${AUTH_SESSION_API_KEY}
+  cryptography:
+    hmac-key: ${HMAC_KEY}
+  messaging:
+    kafka:
+      listener:
+        enabled: true
+    rabbitmq:
+      listener:
+        enabled: true
+  outbox:
+    relay:
+      batch-size: 50
+      max-attempts: 10
+      fixed-delay-ms: 5000
 
 # Actuator and observability configuration
 management:

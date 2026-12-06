@@ -21,19 +21,19 @@ eureka:
     fetch-registry: false
     register-with-eureka: false
 
-# CI security configuration
-security:
-  inbound-keys:
-    gateway: dummy-key
-  outbound-keys:
-    users-account: dummy-key
-    users-profile: dummy-key
-    auth-session: dummy-key
-
-cryptography:
-  provider: local
-  encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-  hmac-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+# CI streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      gateway: dummy-key
+    outbound-keys:
+      users-account: dummy-key
+      users-profile: dummy-key
+      auth-session: dummy-key
+  cryptography:
+    provider: local
+    encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    hmac-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 
 # CI observability configuration
 management:
