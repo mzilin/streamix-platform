@@ -100,9 +100,6 @@ streamix:
     kafka:
       listener:
         enabled: true
-    rabbitmq:
-      listener:
-        enabled: true
   outbox:
     relay:
       batch-size: 50
