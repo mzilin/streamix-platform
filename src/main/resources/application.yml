@@ -53,11 +53,6 @@ spring:
       properties:
         "[schema.registry.url]": http://localhost:8081
         "[specific.avro.reader]": true
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: streamix
-    password: streamix
 
 # Service discovery configuration
 eureka:
@@ -69,28 +64,33 @@ eureka:
   instance:
     prefer-ip-address: true
 
-# Messaging properties
+# Messaging configuration
 kafka:
   topics:
     user-registered: streamix.user.registered
     identity-verified: streamix.identity.verified
+    user-deletion-requested: streamix.user.deletion.requested
   groups:
     identity-verification: streamix.users-account.identity-verification
     user-deletion: streamix.users-account.user-deletion
 
-rabbitmq:
-  exchange: streamix
-  routing-keys:
-    platform-emails: streamix.platform-emails.routing-key
-
-# Security configuration
-security:
-  inbound-keys:
-    gateway: ${GATEWAY_API_KEY}
-    auth-identity: ${AUTH_IDENTITY_API_KEY}
-
-cryptography:
-  hmac-key: ${HMAC_KEY}
+# Streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      gateway: ${GATEWAY_API_KEY}
+      auth-identity: ${AUTH_IDENTITY_API_KEY}
+  cryptography:
+    hmac-key: ${HMAC_KEY}
+  messaging:
+    kafka:
+      listener:
+        enabled: true
+  outbox:
+    relay:
+      batch-size: 50
+      max-attempts: 10
+      fixed-delay-ms: 5000
 
 # Actuator and observability configuration
 management:
