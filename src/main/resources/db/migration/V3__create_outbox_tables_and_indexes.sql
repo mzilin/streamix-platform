@@ -2,31 +2,35 @@ SET search_path TO streamix_identity;
 
 CREATE TABLE outbox_events (
     id              UUID         NOT NULL DEFAULT gen_random_uuid(),
-    event_id        UUID         NOT NULL,
-    event_type      VARCHAR(100) NOT NULL,
     aggregate_id    UUID         NOT NULL,
+    event_type      VARCHAR(150) NOT NULL,
     destination     VARCHAR(20)  NOT NULL,
-    destination_ref VARCHAR(255) NOT NULL,
-    payload         JSONB        NOT NULL,
-    status          VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
-    attempt_count   INTEGER      NOT NULL DEFAULT 0,
+    topic           VARCHAR(255),
+    routing_key     VARCHAR(255),
+    exchange_name   VARCHAR(255),
+    payload_bytes   BYTEA,
+    payload_json    JSONB,
+    schema_id       INTEGER,
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    last_attempt_at TIMESTAMPTZ,
-    next_attempt_at TIMESTAMPTZ,
-    last_error      TEXT,
     published_at    TIMESTAMPTZ,
+    attempts        INTEGER      NOT NULL DEFAULT 0,
+    next_attempt_at TIMESTAMPTZ,
+    failed_at       TIMESTAMPTZ,
+    last_error      TEXT,
+    claimed_by      VARCHAR(255),
+    claimed_at      TIMESTAMPTZ,
+    claim_token     UUID,
 
-    CONSTRAINT pk_outbox_events             PRIMARY KEY (id),
-    CONSTRAINT uq_outbox_events_event_id    UNIQUE (event_id),
+    CONSTRAINT pk_outbox_events PRIMARY KEY (id),
     CONSTRAINT ck_outbox_events_destination CHECK (destination IN ('KAFKA', 'RABBITMQ')),
-    CONSTRAINT ck_outbox_events_status      CHECK (status IN ('PENDING', 'PUBLISHED', 'FAILED')),
-    CONSTRAINT ck_outbox_events_attempt     CHECK (attempt_count >= 0)
+    CONSTRAINT ck_outbox_events_attempts CHECK (attempts >= 0),
+    CONSTRAINT ck_outbox_events_publication_state CHECK (published_at IS NULL OR failed_at IS NULL)
 );
 
--- outbox_events: outbox relay polls by status + next_attempt_at
-CREATE INDEX idx_outbox_events_status ON outbox_events (status);
-
-CREATE INDEX idx_outbox_events_pending_next_attempt ON outbox_events (next_attempt_at)
-    WHERE status = 'PENDING';
+CREATE INDEX idx_outbox_events_pending
+    ON outbox_events (next_attempt_at, created_at)
+    WHERE published_at IS NULL AND failed_at IS NULL;
 
 CREATE INDEX idx_outbox_events_aggregate_id ON outbox_events (aggregate_id);
+
+CREATE INDEX idx_outbox_events_claimed_at ON outbox_events (claimed_at) WHERE claimed_at IS NOT NULL;
