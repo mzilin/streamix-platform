@@ -60,8 +60,9 @@ rabbitmq:
   queues:
     platform-emails: streamix.platform-emails
 
-# Security configuration
-cryptography: {}
+# Streamix libraries configuration
+streamix:
+  cryptography: {}
 
 # AWS configuration
 aws:

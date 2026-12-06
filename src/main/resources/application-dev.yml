@@ -4,7 +4,8 @@ spring:
     import:
       - optional:file:../env/dev.properties
 
-# Local security configuration
-cryptography:
-  provider: local
-  encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+# Local streamix libraries configuration
+streamix:
+  cryptography:
+    provider: local
+    encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
