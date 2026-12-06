@@ -10,8 +10,7 @@ import com.mariuszilinskas.streamix.users.account.repository.AddressRepository;
 import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +19,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AddressServiceImpl implements AddressService {
-
-    private static final Logger logger = LoggerFactory.getLogger(AddressServiceImpl.class);
 
     private final AddressRepository addressRepository;
     private final FieldEncryptionService encryptionService;
@@ -34,7 +32,7 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional
     public AddressResponse createAddress(UUID userId, UpdateAddressRequest request) {
-        logger.info("Creating address for user [userId: '{}']", userId);
+        log.info("Creating address for user [userId: '{}']", userId);
 
         checkAddressTypeExists(userId, request.addressType());
 
@@ -61,7 +59,7 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional(readOnly = true)
     public List<AddressResponse> getAllAddresses(UUID userId) {
-        logger.info("Getting addresses for user [userId: '{}']", userId);
+        log.info("Getting addresses for user [userId: '{}']", userId);
 
         return addressRepository.findAllByUserId(userId)
                 .stream()
@@ -72,14 +70,14 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional(readOnly = true)
     public AddressResponse getAddress(UUID userId, UUID addressId) {
-        logger.info("Getting address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
+        log.info("Getting address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
         return addressMapper.toResponse(findAddress(addressId, userId));
     }
 
     @Override
     @Transactional
     public AddressResponse updateAddress(UUID userId, UUID addressId, UpdateAddressRequest request) {
-        logger.info("Updating address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
+        log.info("Updating address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
 
         Address address = findAddress(addressId, userId);
 
@@ -102,14 +100,14 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional
     public void deleteAddress(UUID userId, UUID addressId) {
-        logger.info("Deleting address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
+        log.info("Deleting address [addressId: '{}'] for user [userId: '{}']", addressId, userId);
         addressRepository.delete(findAddress(addressId, userId));
     }
 
     @Override
     @Transactional
     public void deleteUserAddresses(UUID userId) {
-        logger.info("Deleting all addresses for user [userId: '{}']", userId);
+        log.info("Deleting all addresses for user [userId: '{}']", userId);
         addressRepository.deleteAllByUserId(userId);
     }
 
