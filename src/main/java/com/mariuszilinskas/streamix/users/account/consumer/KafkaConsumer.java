@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.users.account.consumer;
 
-import com.mariuszilinskas.streamix.events.IdentityVerifiedEvent;
-import com.mariuszilinskas.streamix.events.UserDeletionRequestedEvent;
+import com.mariuszilinskas.streamix.events.kafka.UserEmailVerified;
+import com.mariuszilinskas.streamix.events.kafka.UserDeletionRequested;
 import com.mariuszilinskas.streamix.users.account.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,8 +23,8 @@ public class KafkaConsumer {
             groupId = "${kafka.groups.identity-verification}",
             containerFactory = "kafkaListenerContainerFactory"
     )
-    public void handleIdentityVerified(IdentityVerifiedEvent event) {
-        log.info("Received IdentityVerified event [userId: '{}']", event.getUserId());
+    public void handleIdentityVerified(UserEmailVerified event) {
+        log.info("Received UserEmailVerified event [userId: '{}']", event.getUserId());
         userService.verifyUser(event.getUserId());
     }
 
@@ -33,8 +33,8 @@ public class KafkaConsumer {
             groupId = "${kafka.groups.user-deletion}",
             containerFactory = "kafkaListenerContainerFactory"
     )
-    public void handleUserDeletionRequested(UserDeletionRequestedEvent event) {
-        log.info("Received UserDeletionRequestedEvent event [userId: '{}']", event.getUserId());
+    public void handleUserDeletionRequested(UserDeletionRequested event) {
+        log.info("Received UserDeletionRequested event [userId: '{}']", event.getUserId());
         userService.deleteUser(event.getUserId());
     }
 

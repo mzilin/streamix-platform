@@ -68,10 +68,10 @@ eureka:
 kafka:
   topics:
     user-registered: streamix.user.registered
-    identity-verified: streamix.identity.verified
+    user-email-verified: streamix.user.email.verified
     user-deletion-requested: streamix.user.deletion.requested
   groups:
-    identity-verification: streamix.users-account.identity-verification
+    email-verification: streamix.users-account.email-verification
     user-deletion: streamix.users-account.user-deletion
 
 # Streamix libraries configuration
