@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.auth.identity.consumer;
 
-import com.mariuszilinskas.streamix.events.UserDeletedEvent;
+import com.mariuszilinskas.streamix.events.kafka.UserDeleted;
 import com.mariuszilinskas.streamix.auth.identity.service.DataDeletionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,8 +22,8 @@ public class KafkaConsumer {
             groupId = "${kafka.groups.user-deletion}",
             containerFactory = "kafkaListenerContainerFactory"
     )
-    public void handleUserDeleted(UserDeletedEvent event) {
-        log.info("Received UserDeletedEvent event [userId: '{}']", event.getUserId());
+    public void handleUserDeleted(UserDeleted event) {
+        log.info("Received UserDeleted event [userId: '{}']", event.getUserId());
         dataDeletionService.deleteUserAuthData(event.getUserId());
     }
 

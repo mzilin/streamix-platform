@@ -74,7 +74,7 @@ eureka:
 # Messaging configuration
 kafka:
   topics:
-    identity-verified: streamix.identity.verified
+    user-email-verified: streamix.user.email.verified
     user-deletion-requested: streamix.user.deletion.requested
     user-deleted: streamix.user.deleted
   groups:

@@ -9,7 +9,7 @@ public record KafkaProperties(
 ) {
 
     public record Topics(
-            String identityVerified,
+            String userEmailVerified,
             String userDeletionRequested,
             String userDeleted
     ) {}
