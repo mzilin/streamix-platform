@@ -9,9 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * This class is a global exception handler that handles exceptions thrown across the auth service.
- *
- * @author Marius Zilinskas
+ * Maps session-related exceptions to appropriate HTTP error responses.
  */
 @RestControllerAdvice
 public class SessionExceptionHandler extends CommonExceptionHandler {
@@ -19,11 +17,6 @@ public class SessionExceptionHandler extends CommonExceptionHandler {
     @ExceptionHandler(CredentialsValidationException.class)
     public ResponseEntity<ErrorResponse> handleCredentialsValidationException(CredentialsValidationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
-    }
-
-    @ExceptionHandler(FeignClientException.class)
-    public ResponseEntity<ErrorResponse> handleFeignClientException(FeignClientException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(JwtTokenGenerationException.class)
