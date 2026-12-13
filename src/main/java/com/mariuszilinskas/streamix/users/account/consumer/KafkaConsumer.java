@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.users.account.consumer;
 
-import com.mariuszilinskas.streamix.events.kafka.UserEmailVerified;
-import com.mariuszilinskas.streamix.events.kafka.UserDeletionRequested;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserEmailVerified;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeletionRequested;
 import com.mariuszilinskas.streamix.users.account.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
