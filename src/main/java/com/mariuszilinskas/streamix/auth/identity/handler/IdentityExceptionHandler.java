@@ -34,11 +34,6 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
         return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @ExceptionHandler(FeignClientException.class)
-    public ResponseEntity<ErrorResponse> handleFeignClientException(FeignClientException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-
     @ExceptionHandler(JwtTokenGenerationException.class)
     public ResponseEntity<ErrorResponse> handleJwtTokenGenerationException(
             JwtTokenGenerationException ex
