@@ -23,9 +23,11 @@ import static com.mariuszilinskas.streamix.web.constant.Headers.*;
 @RequiredArgsConstructor
 public class GatewayConfig {
 
-    private final AppProperties appProps;
+    private final AppProperties appProperties;
     private final SecurityProperties securityProperties;
     private final FrontendProperties frontendProperties;
+
+    private static final String GATEWAY_SERVICE_NAME = "infra-gateway";
 
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
@@ -33,7 +35,7 @@ public class GatewayConfig {
 
         registerRootRoute(routes);
 
-        appProps.routes()
+        appProperties.routes()
                 .forEach(route -> registerServiceRoute(routes, route));
 
         return routes.build();
@@ -75,8 +77,8 @@ public class GatewayConfig {
     ) {
         return filters
                 .rewritePath(pathPattern, "/${segment}")
-                .removeRequestHeader(API_KEY_HEADER)
-                .addRequestHeader(API_KEY_HEADER, apiKey)
+                .setRequestHeader(API_KEY_HEADER, apiKey)
+                .setRequestHeader(SERVICE_NAME_HEADER, GATEWAY_SERVICE_NAME)
                 .filter(responseTimeFilter());
     }
 
