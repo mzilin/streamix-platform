@@ -53,7 +53,9 @@ dependencies {
 
     // Streamix Platform
     implementation 'com.mariuszilinskas.streamix:streamix-contracts-grpc:1.0.1'
+    implementation 'com.mariuszilinskas.streamix:streamix-grpc-commons:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-observability:1.0.1'
+    implementation 'com.mariuszilinskas.streamix:streamix-security:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-web-commons:1.0.1'
 
     // Tooling
