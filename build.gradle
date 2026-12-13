@@ -64,6 +64,7 @@ dependencies {
     implementation 'com.mariuszilinskas.streamix:streamix-contracts-kafka:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-cryptography:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-data-masking:1.0.1'
+    implementation 'com.mariuszilinskas.streamix:streamix-grpc-commons:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-observability:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-security:1.0.1'
