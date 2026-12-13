@@ -1,17 +1,10 @@
 package com.mariuszilinskas.streamix.auth.session.util;
 
-import feign.FeignException;
-import feign.Request;
-import feign.RequestTemplate;
-
-import java.util.Collections;
 import java.util.UUID;
 
 public final class TestUtils {
 
-    private TestUtils() {
-        // Private constructor to prevent instantiation
-    }
+    private TestUtils() {}
 
     public static final String secretKey = "ygPv2rQAHiDnm3W1dOvUGKYQsJ9hKyJng9hEk4vaGUuS878jsK+KZRbzV9JEtRoC";
 
@@ -28,16 +21,5 @@ public final class TestUtils {
     public static final String expiredRefreshToken = "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiI0MzJjNmEzMi1iYmJiLTRjMjQtODgxMy1hZjgxNzJiODY1ZjUiLCJpYXQiOjE3MDg5NzUzNTUsImV4cCI6MTcwODk3NTM3MCwidG9rZW5JZCI6IjBlZDJkN2IzLTAzYjQtNGJkNi05MmI3LTdjNjdhODRiNzU5NSJ9.gTE5VlezJ6nNHiB1KS8q2GtjDXF1mI5ETMEBHr8i3HvTdyPlPj1oDo-xyA-coOu9";
 
     public static final String invalidToken = "invalid.jwt.token";
-
-    public static FeignException createFeignException() {
-        Request feignRequest = Request.create(
-                Request.HttpMethod.POST,
-                "", // Empty string for URL as a placeholder
-                Collections.emptyMap(),
-                null,
-                new RequestTemplate()
-        );
-        return new FeignException.NotFound("Not found", feignRequest, null, Collections.emptyMap());
-    }
 
 }

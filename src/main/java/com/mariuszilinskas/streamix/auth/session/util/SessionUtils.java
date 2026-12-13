@@ -1,5 +1,8 @@
 package com.mariuszilinskas.streamix.auth.session.util;
 
+/**
+ * Shared constants for token names, expiry durations, and environment identifiers.
+ */
 public final class SessionUtils {
 
     private SessionUtils() {}

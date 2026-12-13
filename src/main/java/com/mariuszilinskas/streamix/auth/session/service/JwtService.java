@@ -6,6 +6,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.UUID;
 
+/**
+ * Handles JWT generation, validation, claim extraction, and auth cookie management.
+ */
 public interface JwtService {
 
     String generateAccessToken(AuthDetails authDetails);

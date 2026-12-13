@@ -11,31 +11,25 @@ import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.EnumSet;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/**
- * Service implementation for managing User authentication sessions.
- *
- * @author Marius Zilinskas
- */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SessionServiceImpl implements SessionService {
 
-    private static final Logger logger = LoggerFactory.getLogger(SessionServiceImpl.class);
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final UserService userService;
 
     @Override
     public TokenIssueResponse issueTokens(AuthDetails authDetails) {
-        logger.info("Issuing tokens for User [userId: {}]", authDetails.userId());
+        log.info("Issuing tokens for User [userId: {}]", authDetails.userId());
         UUID tokenId = UUID.randomUUID();
         refreshTokenService.createRefreshToken(tokenId, authDetails.userId());
         String accessToken = jwtService.generateAccessToken(authDetails);
@@ -45,11 +39,11 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public void refreshTokens(HttpServletRequest request, HttpServletResponse response) {
-        logger.info("Refreshing auth tokens");
+        log.info("Refreshing auth tokens");
         String refreshToken = jwtService.extractRefreshToken(request);
 
         if (refreshToken == null || refreshToken.isEmpty()) {
-            logger.error("Refresh token is null");
+            log.error("Refresh token is null");
             throw new SessionExpiredException();
         }
 
@@ -75,7 +69,7 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public void logoutUser(HttpServletRequest request, HttpServletResponse response, UUID userId) {
-        logger.info("Logging out User [userId: {}]", userId);
+        log.info("Logging out User [userId: {}]", userId);
         try {
             String refreshToken = jwtService.extractRefreshToken(request);
             if (refreshToken != null && !refreshToken.isEmpty()) {
@@ -87,6 +81,7 @@ public class SessionServiceImpl implements SessionService {
         }
     }
 
+    // Denies access when the user's account is suspended, locked, or inactive.
     private static void checkUserSuspended(UserStatus status) {
         if (EnumSet.of(UserStatus.SUSPENDED, UserStatus.LOCKED, UserStatus.INACTIVE).contains(status)) {
             throw new UserStatusAccessException(status.toString());

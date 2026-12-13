@@ -1,7 +1,5 @@
 package com.mariuszilinskas.streamix.auth.session;
 
-import com.mariuszilinskas.streamix.auth.session.client.AccountFeignClient;
-import com.mariuszilinskas.streamix.auth.session.config.FeignConfig;
 import com.mariuszilinskas.streamix.auth.session.controller.SessionController;
 import com.mariuszilinskas.streamix.auth.session.service.*;
 import org.junit.jupiter.api.Test;
@@ -11,9 +9,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-/**
- * Test class for the Spring application context and bean configuration in the SessionService application.
- */
 @SpringBootTest
 class SessionServiceApplicationTests {
 
@@ -40,14 +35,6 @@ class SessionServiceApplicationTests {
 
     @Autowired
     private SessionController sessionController;
-
-    // ------------------------- Other ------------------------------
-
-    @Autowired
-    private AccountFeignClient accountFeignClient;
-
-    @Autowired
-    private FeignConfig feignConfig;
 
     // --------------------------------------------------------------
 
@@ -89,18 +76,6 @@ class SessionServiceApplicationTests {
     @Test
     void authControllerBeanLoads() {
         assertNotNull(sessionController, "Auth Controller should have been auto-wired by Spring Context");
-    }
-
-    // ------------------------- Other ------------------------------
-
-    @Test
-    void userFeignClientBeanLoads() {
-        assertNotNull(accountFeignClient, "User Feign Client should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void feignConfigBeanLoads() {
-        assertNotNull(feignConfig, "Feign Config should have been auto-wired by Spring Context");
     }
 
 }

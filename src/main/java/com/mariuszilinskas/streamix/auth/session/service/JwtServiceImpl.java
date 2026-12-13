@@ -15,8 +15,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
@@ -25,16 +24,10 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Service implementation for managing JWT tokens.
- *
- * @author Marius Zilinskas
- */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class JwtServiceImpl implements JwtService {
-
-    private static final Logger logger = LoggerFactory.getLogger(JwtServiceImpl.class);
 
     private final JwtProperties jwtProperties;
     private final RefreshTokenService refreshTokenService;
@@ -84,7 +77,7 @@ public class JwtServiceImpl implements JwtService {
     public void setAuthCookies(HttpServletResponse response, AuthDetails authDetails, UUID tokenId) {
         response.addHeader("Set-Cookie", createAccessCookie(authDetails).toString());
         response.addHeader("Set-Cookie", createRefreshCookie(tokenId, authDetails).toString());
-        logger.info("Auth cookies set for user id: {}", authDetails.userId());
+        log.info("Auth cookies set for user id: {}", authDetails.userId());
     }
 
     private ResponseCookie createAccessCookie(AuthDetails authDetails) {
@@ -114,7 +107,7 @@ public class JwtServiceImpl implements JwtService {
     public void clearAuthCookies(HttpServletResponse response) {
         response.addCookie(createExpiringCookie(SessionUtils.ACCESS_TOKEN_NAME));
         response.addCookie(createExpiringCookie(SessionUtils.REFRESH_TOKEN_NAME));
-        logger.info("Auth cookies were cleared");
+        log.info("Auth cookies were cleared");
     }
 
     private Cookie createExpiringCookie(String name) {
@@ -206,7 +199,7 @@ public class JwtServiceImpl implements JwtService {
                     .build()
                     .parseClaimsJws(token);
         } catch (JwtException ex) {
-            logger.debug("JWT parse error: {}", ex.getMessage());
+            log.debug("JWT parse error: {}", ex.getMessage());
             throw new JwtTokenValidationException();
         }
     }

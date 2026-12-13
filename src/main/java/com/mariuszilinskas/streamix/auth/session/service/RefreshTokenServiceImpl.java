@@ -2,8 +2,7 @@ package com.mariuszilinskas.streamix.auth.session.service;
 
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisOperations;
 import org.springframework.data.redis.core.ScanOptions;
@@ -16,16 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Service implementation for managing refresh tokens in Redis.
- *
- * @author Marius Zilinskas
- */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RefreshTokenServiceImpl implements RefreshTokenService {
 
-    private static final Logger logger = LoggerFactory.getLogger(RefreshTokenServiceImpl.class);
     private static final String ACTIVE_KEY_PREFIX = "refresh:";
     private static final String BLACKLIST_KEY_PREFIX = "blacklist:";
     private static final Duration REFRESH_TOKEN_TTL = Duration.ofMillis(SessionUtils.REFRESH_TOKEN_EXPIRATION_MILLIS);
@@ -48,7 +42,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Override
     public void createRefreshToken(UUID tokenId, UUID userId) {
         redisTemplate.opsForValue().set(activeKey(userId, tokenId), "1", REFRESH_TOKEN_TTL);
-        logger.info("Refresh token stored for User [userId: '{}']", userId);
+        log.info("Refresh token stored for User [userId: '{}']", userId);
     }
 
     @Override
@@ -70,11 +64,11 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         List<Object> result = redisTemplate.execute(rotationTransaction(oldKey, blacklistOldKey, newKey));
 
         if (result == null || result.isEmpty()) {
-            logger.error("Token rotation transaction failed for user [userId: '{}']", userId);
+            log.error("Token rotation transaction failed for user [userId: '{}']", userId);
             throw new IllegalStateException("Token rotation transaction failed");
         }
 
-        logger.info("Refresh token rotated for User [userId: '{}']", userId);
+        log.info("Refresh token rotated for User [userId: '{}']", userId);
     }
 
     private SessionCallback<List<Object>> rotationTransaction(String oldKey, String blacklistOldKey, String newKey) {
@@ -94,15 +88,16 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Override
     public void deleteRefreshToken(UUID tokenId, UUID userId) {
         redisTemplate.delete(activeKey(userId, tokenId));
-        logger.info("Refresh token [tokenId: '{}'] deleted for User [userId: '{}']", tokenId, userId);
+        log.info("Refresh token [tokenId: '{}'] deleted for User [userId: '{}']", tokenId, userId);
     }
 
     @Override
     public void deleteUserRefreshTokens(UUID userId) {
-        logger.info("Deleting all refresh tokens for User [userId: '{}']", userId);
+        log.info("Deleting all refresh tokens for User [userId: '{}']", userId);
         scanAndDelete(userKeyPattern(userId));
     }
 
+    // Uses cursor-based SCAN to delete keys in batches, avoiding a blocking KEYS call on large datasets.
     private void scanAndDelete(String pattern) {
         ScanOptions options = ScanOptions.scanOptions().match(pattern).count(SCAN_BATCH_SIZE).build();
         List<String> batch = new ArrayList<>(SCAN_BATCH_SIZE);

@@ -2,6 +2,9 @@ package com.mariuszilinskas.streamix.auth.session.service;
 
 import java.util.UUID;
 
+/**
+ * Manages refresh token storage, rotation, blacklisting, and deletion in Redis.
+ */
 public interface RefreshTokenService {
 
     void createRefreshToken(UUID tokenId, UUID userId);

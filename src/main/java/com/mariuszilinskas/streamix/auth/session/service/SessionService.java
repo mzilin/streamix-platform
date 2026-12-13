@@ -7,6 +7,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.UUID;
 
+/**
+ * Manages the full lifecycle of a user session, including token issuance, rotation, and logout.
+ */
 public interface SessionService {
 
     TokenIssueResponse issueTokens(AuthDetails authDetails);

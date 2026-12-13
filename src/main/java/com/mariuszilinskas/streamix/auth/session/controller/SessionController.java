@@ -6,16 +6,13 @@ import com.mariuszilinskas.streamix.auth.session.service.SessionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
 /**
- * This class provides REST APIs for handling CRUD operations related to authentication.
- *
- * @author Marius Zilinskas
+ * Handles token issuance, rotation, and logout endpoints.
  */
 @RestController
 @RequestMapping()
@@ -24,30 +21,21 @@ public class SessionController {
 
     private final SessionService sessionService;
 
-    /**
-     * POST /token/issue : Issues tokens for an authenticated user (internal endpoint).
-     */
     @PostMapping("/token/issue")
     public ResponseEntity<TokenIssueResponse> issueTokens(@RequestBody AuthDetails authDetails) {
         TokenIssueResponse response = sessionService.issueTokens(authDetails);
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * POST /auth/token : Refreshes authentication tokens.
-     */
     @PostMapping("/token")
     public ResponseEntity<Void> refreshTokens(
             HttpServletRequest request,
             HttpServletResponse response
     ) {
         sessionService.refreshTokens(request, response);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
-    /**
-     * POST /auth/logout/{userId} : Logs out a user.
-     */
     @PostMapping("/logout/{userId}")
     public ResponseEntity<Void> logoutUser(
             @PathVariable UUID userId,
@@ -55,7 +43,7 @@ public class SessionController {
             HttpServletResponse response
     ) {
         sessionService.logoutUser(request, response, userId);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
 }

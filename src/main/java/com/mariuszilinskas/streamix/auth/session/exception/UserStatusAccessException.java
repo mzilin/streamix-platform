@@ -1,11 +1,5 @@
 package com.mariuszilinskas.streamix.auth.session.exception;
 
-/**
- * This class represents a custom exception to be thrown when
- * user status is not ACTIVE
- *
- * @author Marius Zilinskas
- */
 public class UserStatusAccessException extends RuntimeException {
 
     public UserStatusAccessException(String userStatus) {
