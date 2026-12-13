@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.auth.identity.consumer;
 
-import com.mariuszilinskas.streamix.events.kafka.UserDeleted;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeleted;
 import com.mariuszilinskas.streamix.auth.identity.service.DataDeletionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
