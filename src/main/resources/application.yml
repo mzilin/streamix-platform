@@ -38,16 +38,17 @@ eureka:
   instance:
     prefer-ip-address: true
 
-# Security configuration
-security:
-  access-token-secret: ${ACCESS_TOKEN_SECRET}
-  cluster-keys:
-    AUTH: ${AUTH_CLUSTER_KEY}
-    USERS: ${USERS_CLUSTER_KEY}
-    MEDIA: ${MEDIA_CLUSTER_KEY}
-    DISCOVERY: ${DISCOVERY_CLUSTER_KEY}
-    STREAMING: ${STREAMING_CLUSTER_KEY}
-    BILLING: ${BILLING_CLUSTER_KEY}
+# Streamix libraries configuration
+streamix:
+  security:
+    access-token-secret: ${ACCESS_TOKEN_SECRET}
+    cluster-keys:
+      AUTH: ${AUTH_CLUSTER_KEY}
+      USERS: ${USERS_CLUSTER_KEY}
+      MEDIA: ${MEDIA_CLUSTER_KEY}
+      DISCOVERY: ${DISCOVERY_CLUSTER_KEY}
+      STREAMING: ${STREAMING_CLUSTER_KEY}
+      BILLING: ${BILLING_CLUSTER_KEY}
 
 # Frontend configuration
 frontend:
