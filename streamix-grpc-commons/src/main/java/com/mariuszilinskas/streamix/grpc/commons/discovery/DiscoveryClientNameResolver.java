@@ -8,25 +8,32 @@ import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 
 import java.net.InetSocketAddress;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Executor;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.RejectedExecutionException;
 
 final class DiscoveryClientNameResolver extends NameResolver {
-
-    private static final String GRPC_PORT_METADATA_KEY = "gRPC_port";
 
     private final String serviceName;
     private final DiscoveryClient discoveryClient;
     private final Executor executor;
-    private final AtomicBoolean shutdown = new AtomicBoolean(false);
-    private volatile Listener2 listener;
+    private final Executor synchronizationContext;
+    private Listener2 listener;
+    private boolean resolving;
+    private boolean refreshPending;
+    private boolean shutdown;
 
-    DiscoveryClientNameResolver(String serviceName, DiscoveryClient discoveryClient, Executor executor) {
+    DiscoveryClientNameResolver(
+            String serviceName,
+            DiscoveryClient discoveryClient,
+            Executor executor,
+            Executor synchronizationContext
+    ) {
         this.serviceName = serviceName;
         this.discoveryClient = discoveryClient;
         this.executor = executor;
+        this.synchronizationContext = synchronizationContext;
     }
 
     @Override
@@ -35,55 +42,77 @@ final class DiscoveryClientNameResolver extends NameResolver {
     }
 
     @Override
-    public void start(Listener2 listener) {
+    public synchronized void start(Listener2 listener) {
         this.listener = listener;
-        resolve();
+        refresh();
     }
 
     @Override
-    public void refresh() {
-        resolve();
+    public synchronized void refresh() {
+        if (shutdown || listener == null) {
+            return;
+        }
+        if (resolving) {
+            refreshPending = true;
+            return;
+        }
+        resolving = true;
+        try {
+            executor.execute(() -> {
+                var result = lookup();
+                synchronizationContext.execute(() -> publish(result));
+            });
+        } catch (RejectedExecutionException ex) {
+            resolving = false;
+            listener.onError(Status.UNAVAILABLE.withDescription("Discovery executor unavailable"));
+        }
     }
 
-    private void resolve() {
-        Listener2 savedListener = this.listener;
-        executor.execute(() -> {
-            if (shutdown.get()) return;
-            StatusOr<List<EquivalentAddressGroup>> addressesOrError;
-            try {
-                List<ServiceInstance> instances = discoveryClient.getInstances(serviceName);
-                if (instances.isEmpty()) {
-                    addressesOrError = StatusOr.fromStatus(Status.UNAVAILABLE
-                            .withDescription("No instances of '" + serviceName + "' registered in service registry"));
-                } else {
-                    List<EquivalentAddressGroup> addresses = instances.stream()
-                            .map(instance -> new EquivalentAddressGroup(
-                                    new InetSocketAddress(instance.getHost(), grpcPort(instance))))
-                            .toList();
-                    addressesOrError = StatusOr.fromValue(addresses);
+    private synchronized void publish(StatusOr<List<EquivalentAddressGroup>> result) {
+        resolving = false;
+        if (shutdown) {
+            return;
+        }
+        if (refreshPending) {
+            refreshPending = false;
+            refresh();
+        } else if (result.hasValue()) {
+            listener.onResult2(ResolutionResult.newBuilder()
+                    .setAddressesOrError(result).build());
+        } else {
+            listener.onError(result.getStatus());
+        }
+    }
+
+    private StatusOr<List<EquivalentAddressGroup>> lookup() {
+        List<EquivalentAddressGroup> addresses = new ArrayList<>();
+        try {
+            for (ServiceInstance instance : discoveryClient.getInstances(serviceName)) {
+                var metadata = instance.getMetadata();
+                String port = metadata == null ? null : metadata.get("gRPC_port");
+                if (port == null || !port.matches("[0-9]{1,5}")) {
+                    continue;
                 }
-            } catch (Exception e) {
-                addressesOrError = StatusOr.fromStatus(Status.UNAVAILABLE
-                        .withDescription("Discovery lookup failed for '" + serviceName + "': " + e.getMessage()));
+                int number = Integer.parseInt(port);
+                String host = instance.getHost();
+                if (number > 0 && number <= 65535 && host != null && !host.isBlank()) {
+                    addresses.add(new EquivalentAddressGroup(new InetSocketAddress(host, number)));
+                }
             }
-            if (!shutdown.get()) {
-                savedListener.onResult2(NameResolver.ResolutionResult.newBuilder()
-                        .setAddressesOrError(addressesOrError)
-                        .build());
-            }
-        });
-    }
-
-    private int grpcPort(ServiceInstance instance) {
-        Map<String, String> metadata = instance.getMetadata();
-        if (metadata == null) return instance.getPort();
-        String portStr = metadata.get(GRPC_PORT_METADATA_KEY);
-        return portStr != null ? Integer.parseInt(portStr) : instance.getPort();
+        } catch (RuntimeException ex) {
+            return StatusOr.fromStatus(Status.UNAVAILABLE
+                    .withDescription("Discovery lookup failed for " + serviceName));
+        }
+        if (addresses.isEmpty()) {
+            return StatusOr.fromStatus(Status.UNAVAILABLE
+                    .withDescription("No gRPC instances registered for " + serviceName));
+        }
+        return StatusOr.fromValue(addresses);
     }
 
     @Override
-    public void shutdown() {
-        shutdown.set(true);
+    public synchronized void shutdown() {
+        shutdown = true;
+        listener = null;
     }
-
 }

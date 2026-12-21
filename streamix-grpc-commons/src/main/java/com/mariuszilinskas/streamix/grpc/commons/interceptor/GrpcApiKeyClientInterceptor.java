@@ -39,13 +39,20 @@ public final class GrpcApiKeyClientInterceptor implements ClientInterceptor {
             CallOptions callOptions,
             Channel next
     ) {
-        return new ForwardingClientCall.SimpleForwardingClientCall<>(next.newCall(method, callOptions)) {
+        var call = next.newCall(method, callOptions);
+        return new ForwardingClientCall.SimpleForwardingClientCall<>(call) {
             @Override
             public void start(Listener<RespT> responseListener, Metadata headers) {
                 headers.discardAll(SERVICE_NAME_KEY);
                 headers.discardAll(API_KEY_KEY);
                 headers.put(SERVICE_NAME_KEY, callerServiceName);
-                headers.put(API_KEY_KEY, outboundApiKeyService.getApiKey(targetServiceName));
+                String key = outboundApiKeyService.getApiKey(targetServiceName);
+                if (key.startsWith("${")) {
+                    throw new IllegalStateException(
+                            "Unresolved outbound API key for " + targetServiceName
+                    );
+                }
+                headers.put(API_KEY_KEY, key);
                 super.start(responseListener, headers);
             }
         };

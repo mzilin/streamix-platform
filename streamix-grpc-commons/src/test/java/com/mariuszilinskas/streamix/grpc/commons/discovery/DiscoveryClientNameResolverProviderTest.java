@@ -1,6 +1,7 @@
 package com.mariuszilinskas.streamix.grpc.commons.discovery;
 
 import io.grpc.NameResolver;
+import io.grpc.NameResolverRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,14 +36,27 @@ class DiscoveryClientNameResolverProviderTest {
 
     @Test
     void returnsNullForUnknownScheme() throws Exception {
-        NameResolver resolver = provider.newNameResolver(new URI("static://localhost:9090"), args());
+        NameResolver resolver = provider.newNameResolver(new URI("static://localhost:9090"), mock(NameResolver.Args.class));
         assertThat(resolver).isNull();
     }
 
     @Test
     void returnsNullForEmptyServiceName() throws Exception {
-        NameResolver resolver = provider.newNameResolver(new URI("discovery:///"), args());
+        NameResolver resolver = provider.newNameResolver(new URI("discovery:///"), mock(NameResolver.Args.class));
         assertThat(resolver).isNull();
+    }
+
+    @Test
+    void closingProviderRestoresOriginalRegistry() {
+        var registry = NameResolverRegistry.getDefaultRegistry();
+        var original = registry.getProviderForScheme("discovery");
+        var originalScheme = registry.getDefaultScheme();
+        try (var registration = provider) {
+            registry.register(registration);
+            assertThat(registry.getProviderForScheme("discovery")).isSameAs(provider);
+        }
+        assertThat(registry.getProviderForScheme("discovery")).isSameAs(original);
+        assertThat(registry.getDefaultScheme()).isEqualTo(originalScheme);
     }
 
     @Test
@@ -56,8 +70,8 @@ class DiscoveryClientNameResolverProviderTest {
     }
 
     @Test
-    void priorityIsTen() {
-        assertThat(provider.priority()).isEqualTo(10);
+    void priorityIsBelowDns() {
+        assertThat(provider.priority()).isLessThan(5);
     }
 
     private NameResolver.Args args() {

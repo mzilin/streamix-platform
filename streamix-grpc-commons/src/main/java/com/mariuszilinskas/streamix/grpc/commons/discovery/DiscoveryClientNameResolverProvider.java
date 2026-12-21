@@ -2,11 +2,13 @@ package com.mariuszilinskas.streamix.grpc.commons.discovery;
 
 import io.grpc.NameResolver;
 import io.grpc.NameResolverProvider;
+import io.grpc.NameResolverRegistry;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 
 import java.net.URI;
 
-public final class DiscoveryClientNameResolverProvider extends NameResolverProvider {
+public final class DiscoveryClientNameResolverProvider extends NameResolverProvider
+        implements AutoCloseable {
 
     static final String SCHEME = "discovery";
 
@@ -22,11 +24,13 @@ public final class DiscoveryClientNameResolverProvider extends NameResolverProvi
             return null;
         }
         String path = targetUri.getPath();
-        String serviceName = (path != null && !path.isEmpty()) ? path.substring(1) : targetUri.getAuthority();
-        if (serviceName == null || serviceName.isBlank()) {
+        if (targetUri.getAuthority() != null || path == null || !path.matches("/[a-z0-9-]+")) {
             return null;
         }
-        return new DiscoveryClientNameResolver(serviceName, discoveryClient, args.getOffloadExecutor());
+        return new DiscoveryClientNameResolver(
+                path.substring(1), discoveryClient,
+                args.getOffloadExecutor(), args.getSynchronizationContext()
+        );
     }
 
     @Override
@@ -41,7 +45,12 @@ public final class DiscoveryClientNameResolverProvider extends NameResolverProvi
 
     @Override
     protected int priority() {
-        return 10;
+        return 4;
+    }
+
+    @Override
+    public void close() {
+        NameResolverRegistry.getDefaultRegistry().deregister(this);
     }
 
 }

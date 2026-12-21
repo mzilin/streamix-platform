@@ -9,6 +9,9 @@ import io.grpc.Status;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 
+import java.util.Map;
+import java.util.Set;
+
 import static com.mariuszilinskas.streamix.grpc.commons.interceptor.GrpcMetadataKeys.API_KEY_KEY;
 import static com.mariuszilinskas.streamix.grpc.commons.interceptor.GrpcMetadataKeys.SERVICE_NAME_KEY;
 
@@ -17,6 +20,7 @@ import static com.mariuszilinskas.streamix.grpc.commons.interceptor.GrpcMetadata
 public final class GrpcApiKeyServerInterceptor implements ServerInterceptor {
 
     private final InboundApiKeyService inboundApiKeyService;
+    private final Map<String, Set<String>> callersByMethod;
 
     @Override
     public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
@@ -24,10 +28,11 @@ public final class GrpcApiKeyServerInterceptor implements ServerInterceptor {
             Metadata headers,
             ServerCallHandler<ReqT, RespT> next
     ) {
-        String callerServiceName = headers.get(SERVICE_NAME_KEY);
-        String apiKey = headers.get(API_KEY_KEY);
+        String callerServiceName = singleValue(headers, SERVICE_NAME_KEY);
+        String apiKey = singleValue(headers, API_KEY_KEY);
 
-        if (!inboundApiKeyService.isValidApiKey(callerServiceName, apiKey)) {
+        if ((apiKey != null && apiKey.startsWith("${"))
+                || !inboundApiKeyService.isValidApiKey(callerServiceName, apiKey)) {
             call.close(
                     Status.UNAUTHENTICATED.withDescription("Invalid or missing gRPC credentials"),
                     new Metadata()
@@ -35,7 +40,23 @@ public final class GrpcApiKeyServerInterceptor implements ServerInterceptor {
             return new ServerCall.Listener<>() {};
         }
 
+        String method = call.getMethodDescriptor().getFullMethodName();
+        if (!callersByMethod.getOrDefault(method, Set.of()).contains(callerServiceName)) {
+            call.close(Status.PERMISSION_DENIED, new Metadata());
+            return new ServerCall.Listener<>() {};
+        }
+
         return next.startCall(call, headers);
+    }
+
+    private static String singleValue(Metadata headers, Metadata.Key<String> key) {
+        var values = headers.getAll(key);
+        if (values == null) {
+            return null;
+        }
+        var iterator = values.iterator();
+        String value = iterator.next();
+        return iterator.hasNext() ? null : value;
     }
 
 }

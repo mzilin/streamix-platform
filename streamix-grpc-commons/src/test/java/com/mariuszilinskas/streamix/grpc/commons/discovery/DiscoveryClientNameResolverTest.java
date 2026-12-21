@@ -18,7 +18,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,34 +35,38 @@ class DiscoveryClientNameResolverTest {
 
     @BeforeEach
     void setUp() {
-        resolver = new DiscoveryClientNameResolver("my-service", discoveryClient, Runnable::run);
+        resolver = new DiscoveryClientNameResolver(
+                "my-service", discoveryClient, Runnable::run, Runnable::run
+        );
     }
 
     @Test
-    void resolvesInstanceUsingServicePort() {
-        ServiceInstance instance = instance("10.0.0.1", 9090, Map.of());
-        when(discoveryClient.getInstances("my-service")).thenReturn(List.of(instance));
+    void neverRoutesToHttpPort() {
+        when(discoveryClient.getInstances("my-service")).thenReturn(List.of(
+                instance("10.0.0.1", 8080, null),
+                instance("10.0.0.2", 8080, Map.of()),
+                instance("10.0.0.3", 8080, Map.of("gRPC_port", "65536")),
+                instance("10.0.0.4", 8080, Map.of("gRPC_port", "oops"))
+        ));
 
         resolver.start(listener);
-
-        NameResolver.ResolutionResult result = captureResult();
-        List<EquivalentAddressGroup> addresses = result.getAddressesOrError().getValue();
-        assertThat(addresses).hasSize(1);
-        InetSocketAddress addr = (InetSocketAddress) addresses.get(0).getAddresses().get(0);
-        assertThat(addr.getHostString()).isEqualTo("10.0.0.1");
-        assertThat(addr.getPort()).isEqualTo(9090);
+        verify(listener).onError(org.mockito.ArgumentMatchers.argThat(
+                status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
-    void fallsBackToServicePortWhenMetadataIsNull() {
-        ServiceInstance instance = instance("10.0.0.1", 9090, null);
-        when(discoveryClient.getInstances("my-service")).thenReturn(List.of(instance));
+    void discardsSnapshotSupersededDuringLookup() {
+        var old = instance("10.0.0.1", 8080, Map.of("gRPC_port", "9100"));
+        var fresh = instance("10.0.0.2", 8080, Map.of("gRPC_port", "9101"));
+        when(discoveryClient.getInstances("my-service")).thenAnswer(invocation -> {
+            resolver.refresh();
+            return List.of(old);
+        }).thenReturn(List.of(fresh));
 
         resolver.start(listener);
 
-        NameResolver.ResolutionResult result = captureResult();
-        InetSocketAddress addr = (InetSocketAddress) result.getAddressesOrError().getValue().get(0).getAddresses().get(0);
-        assertThat(addr.getPort()).isEqualTo(9090);
+        var address = captureResult().getAddressesOrError().getValue().getFirst();
+        assertThat(address.getAddresses()).containsExactly(new InetSocketAddress("10.0.0.2", 9101));
     }
 
     @Test
@@ -80,8 +83,8 @@ class DiscoveryClientNameResolverTest {
 
     @Test
     void resolvesMultipleInstances() {
-        ServiceInstance a = instance("10.0.0.1", 9090, Map.of());
-        ServiceInstance b = instance("10.0.0.2", 9090, Map.of());
+        ServiceInstance a = instance("10.0.0.1", 8080, Map.of("gRPC_port", "9090"));
+        ServiceInstance b = instance("10.0.0.2", 8080, Map.of("gRPC_port", "9090"));
         when(discoveryClient.getInstances("my-service")).thenReturn(List.of(a, b));
 
         resolver.start(listener);
@@ -95,13 +98,13 @@ class DiscoveryClientNameResolverTest {
 
         resolver.start(listener);
 
-        NameResolver.ResolutionResult result = captureResult();
-        assertThat(result.getAddressesOrError().getStatus().getCode()).isEqualTo(Status.Code.UNAVAILABLE);
+        verify(listener).onError(org.mockito.ArgumentMatchers.argThat(
+                status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
     void refreshTriggersFreshLookup() {
-        ServiceInstance instance = instance("10.0.0.1", 9090, Map.of());
+        ServiceInstance instance = instance("10.0.0.1", 8080, Map.of("gRPC_port", "9090"));
         when(discoveryClient.getInstances("my-service")).thenReturn(List.of(instance));
 
         resolver.start(listener);
@@ -112,7 +115,7 @@ class DiscoveryClientNameResolverTest {
 
     @Test
     void doesNotPublishAfterShutdown() {
-        ServiceInstance instance = instance("10.0.0.1", 9090, Map.of());
+        ServiceInstance instance = instance("10.0.0.1", 8080, Map.of("gRPC_port", "9090"));
         when(discoveryClient.getInstances("my-service")).thenReturn(List.of(instance));
         resolver.start(listener);
         resolver.shutdown();
@@ -127,8 +130,20 @@ class DiscoveryClientNameResolverTest {
 
         resolver.start(listener);
 
-        NameResolver.ResolutionResult result = captureResult();
-        assertThat(result.getAddressesOrError().getStatus().getCode()).isEqualTo(Status.Code.UNAVAILABLE);
+        verify(listener).onError(org.mockito.ArgumentMatchers.argThat(
+                status -> status.getCode() == Status.Code.UNAVAILABLE));
+    }
+
+    @Test
+    void shutdownDiscardsResultsQueuedForTheChannel() {
+        var callbacks = new java.util.ArrayDeque<Runnable>();
+        resolver = new DiscoveryClientNameResolver(
+                "my-service", discoveryClient, Runnable::run, callbacks::add
+        );
+        resolver.start(listener);
+        resolver.shutdown();
+        callbacks.remove().run();
+        org.mockito.Mockito.verifyNoInteractions(listener);
     }
 
     @Test
@@ -143,11 +158,9 @@ class DiscoveryClientNameResolverTest {
     }
 
     private ServiceInstance instance(String host, int port, Map<String, String> metadata) {
-        ServiceInstance instance = mock(ServiceInstance.class);
-        when(instance.getHost()).thenReturn(host);
-        when(instance.getPort()).thenReturn(port);
-        when(instance.getMetadata()).thenReturn(metadata);
+        var instance = new org.springframework.cloud.client.DefaultServiceInstance(
+                "id", "my-service", host, port, false, metadata
+        );
         return instance;
     }
-
 }

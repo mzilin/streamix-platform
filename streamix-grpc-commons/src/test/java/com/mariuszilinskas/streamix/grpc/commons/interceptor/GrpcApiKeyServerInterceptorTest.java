@@ -3,6 +3,9 @@ package com.mariuszilinskas.streamix.grpc.commons.interceptor;
 import com.mariuszilinskas.streamix.security.service.InboundApiKeyService;
 import com.mariuszilinskas.streamix.web.constant.Headers;
 import io.grpc.Metadata;
+import io.grpc.MethodDescriptor;
+import java.util.Map;
+import java.util.Set;
 import io.grpc.ServerCall;
 import io.grpc.ServerCallHandler;
 import io.grpc.Status;
@@ -42,16 +45,50 @@ class GrpcApiKeyServerInterceptorTest {
     @Mock
     private ServerCall.Listener<Object> listener;
 
+    @Mock
+    private MethodDescriptor.Marshaller<Object> marshaller;
+
     private GrpcApiKeyServerInterceptor interceptor;
+
+    @Test
+    void rejectsDuplicateKeysEvenWhenLastKeyIsValid() {
+        Metadata headers = new Metadata();
+        headers.put(SERVICE_NAME_KEY, SERVICE_NAME);
+        headers.put(API_KEY_KEY, "wrong-key");
+        headers.put(API_KEY_KEY, API_KEY);
+
+        interceptor.interceptCall(serverCall, headers, next);
+
+        verify(inboundApiKeyService).isValidApiKey(SERVICE_NAME, null);
+        verify(next, never()).startCall(any(), any());
+    }
+
+    @Test
+    void rejectsUnresolvedConfigurationValues() {
+        Metadata headers = new Metadata();
+        headers.put(SERVICE_NAME_KEY, SERVICE_NAME);
+        headers.put(API_KEY_KEY, "${UNCONFIGURED_KEY}");
+        interceptor.interceptCall(serverCall, headers, next);
+        verify(serverCall).close(any(), any());
+        verify(next, never()).startCall(any(), any());
+    }
 
     @BeforeEach
     void setUp() {
-        interceptor = new GrpcApiKeyServerInterceptor(inboundApiKeyService);
+        interceptor = new GrpcApiKeyServerInterceptor(
+                inboundApiKeyService, Map.of("test/Read", Set.of(SERVICE_NAME))
+        );
     }
 
     @Test
     void allowsCallWhenCredentialsAreValid() {
         when(inboundApiKeyService.isValidApiKey(SERVICE_NAME, API_KEY)).thenReturn(true);
+        when(serverCall.getMethodDescriptor()).thenReturn(MethodDescriptor.newBuilder()
+                .setFullMethodName("test/Read")
+                .setType(MethodDescriptor.MethodType.UNARY)
+                .setRequestMarshaller(marshaller)
+                .setResponseMarshaller(marshaller)
+                .build());
         when(next.startCall(any(), any())).thenReturn(listener);
 
         Metadata headers = new Metadata();
