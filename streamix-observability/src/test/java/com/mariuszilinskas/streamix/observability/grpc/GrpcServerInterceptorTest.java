@@ -15,6 +15,7 @@ import org.slf4j.MDC;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -50,20 +51,30 @@ class GrpcServerInterceptorTest {
         String correlationId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
         headers.put(CORRELATION_ID_KEY, correlationId);
 
-        interceptor.interceptCall(serverCall, headers, next);
+        doAnswer(invocation -> {
+            assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isEqualTo(correlationId);
+            return null;
+        }).when(listener).onHalfClose();
 
-        assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isEqualTo(correlationId);
+        var wrapped = interceptor.interceptCall(serverCall, headers, next);
+        assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isNull();
+        wrapped.onHalfClose();
+        verify(listener).onHalfClose();
+        assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isNull();
     }
 
     @Test
     void generatesCorrelationIdWhenMissing() {
         Metadata headers = new Metadata();
 
-        interceptor.interceptCall(serverCall, headers, next);
+        doAnswer(invocation -> {
+            String correlationId = MDC.get(LogContext.MDC_CORRELATION_ID);
+            assertThat(LogContextManager.isValidCorrelationId(correlationId)).isTrue();
+            return null;
+        }).when(listener).onHalfClose();
 
-        String correlationId = MDC.get(LogContext.MDC_CORRELATION_ID);
-        assertThat(correlationId).isNotNull();
-        assertThat(LogContextManager.isValidCorrelationId(correlationId)).isTrue();
+        interceptor.interceptCall(serverCall, headers, next).onHalfClose();
+        verify(listener).onHalfClose();
     }
 
     @Test
@@ -71,9 +82,16 @@ class GrpcServerInterceptorTest {
         Metadata headers = new Metadata();
         headers.put(USER_ID_KEY, "user-99");
 
-        interceptor.interceptCall(serverCall, headers, next);
+        doAnswer(invocation -> {
+            assertThat(MDC.get(LogContext.MDC_USER_ID)).isEqualTo("user-99");
+            return null;
+        }).when(listener).onHalfClose();
 
-        assertThat(MDC.get(LogContext.MDC_USER_ID)).isEqualTo("user-99");
+        var wrapped = interceptor.interceptCall(serverCall, headers, next);
+        assertThat(MDC.get(LogContext.MDC_USER_ID)).isNull();
+        wrapped.onHalfClose();
+        verify(listener).onHalfClose();
+        assertThat(MDC.get(LogContext.MDC_USER_ID)).isNull();
     }
 
     @Test
