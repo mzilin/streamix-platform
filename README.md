@@ -20,6 +20,7 @@ For a complete system overview and links to all microservices, please refer to t
   * [streamix-contracts-rabbitmq](#streamix-contracts-rabbitmq)
   * [streamix-cryptography](#streamix-cryptography)
   * [streamix-data-masking](#streamix-data-masking)
+  * [streamix-service-catalog](#streamix-service-catalog)
   * [streamix-grpc-commons](#streamix-grpc-commons)
   * [streamix-messaging-core](#streamix-messaging-core)
   * [streamix-messaging-kafka](#streamix-messaging-kafka)
@@ -289,86 +290,86 @@ The default `MaskingServiceImpl` bean is guarded with `@ConditionalOnMissingBean
 
 ---
 
+### streamix-service-catalog
+
+The catalog is a Java library with no runtime dependencies. `StreamixService`
+provides the discovery ID and `StreamixCluster` for each service.
+`StreamixService.fromId("users-account")` performs an exact lookup. Use the declared
+ID for discovery. Enum names identify route targets in gateway configuration.
+
+HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never
+creates a route or grants permission. Publish new entries before using them in consumers.
+
 ### streamix-grpc-commons
 
-Shared library that provides gRPC API key interceptors for service-to-service authentication. Services wire the interceptors explicitly. Spring Boot auto-configures deadline properties and the discovery provider.
-
-**Artifact:**
-```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-grpc-commons'
-```
-
-No `@EnableXxx` annotation is required. Interceptors are plain classes that services instantiate and register explicitly in their own `@Configuration`.
-
-#### What it provides
-
-| Class                                | Type                 | Purpose                                                                   |
-|--------------------------------------|----------------------|---------------------------------------------------------------------------|
-| `GrpcApiKeyClientInterceptor`        | `ClientInterceptor`  | Attaches `x-service-name` and `x-api-key` metadata to every outbound call |
-| `GrpcApiKeyServerInterceptor`        | `ServerInterceptor`  | Validates `x-service-name` and `x-api-key` on every inbound call          |
-| `DiscoveryClientNameResolverProvider`| `NameResolverProvider` | Resolves `discovery:///service-name` channel targets via `DiscoveryClient` |
-
-Metadata key names are taken from `Headers.SERVICE_NAME_HEADER` and `Headers.API_KEY_HEADER` (from `streamix-web-commons`), keeping them consistent with the HTTP layer.
+Use `streamix-grpc-commons` with the Spring Boot gRPC starters for the transports
+the application needs. The module exposes `streamix-service-catalog` and uses the
+shared security and observability libraries. Generated stubs belong to
+`streamix-contracts-grpc`.
 
 #### Configuration
 
-Uses the same `streamix.security` block as `streamix-security`:
+Identity accepts credentials from Gateway and Account. It calls Account and
+Session. Each entry may use a separate secret or reuse an existing one.
 
 ```yaml
+spring:
+  application:
+    name: auth-identity
 streamix:
   security:
-    service-name: ${spring.application.name}
     inbound-keys:
-      calling-service: ${CALLING_SERVICE_API_KEY}
+      infra-gateway: ${AUTH_CLUSTER_KEY}
+      users-account: ${AUTH_CLUSTER_KEY}
     outbound-keys:
-      target-service: ${MY_SERVICE_TO_TARGET_SERVICE_API_KEY}
+      users-account: ${USERS_CLUSTER_KEY}
+      auth-session: ${AUTH_CLUSTER_KEY}
 ```
 
-Inbound keys authenticate callers. Every method also needs an explicit caller allowlist.
-Channels use the outbound key matching the logical target name.
-
-#### Interceptor usage
-
-Register the security interceptor globally in each server. Use the full method name
-from the generated descriptor. Methods absent from the map are denied.
+Declare the service's own policy and stub beans in its configuration.
 
 ```java
 @Bean
-@GlobalServerInterceptor
-GrpcApiKeyServerInterceptor grpcApiKeyServerInterceptor(InboundApiKeyService inbound) {
-    return new GrpcApiKeyServerInterceptor(inbound, Map.of(
-            PasswordServiceGrpc.getVerifyPasswordMethod().getFullMethodName(),
-            Set.of("users-account")
-    ));
+GrpcAccessPolicy grpcAccessPolicy() {
+    return GrpcAccessPolicy.builder()
+            .allow(PasswordServiceGrpc.getVerifyPasswordMethod(), StreamixService.USERS_ACCOUNT)
+            .build();
+}
+
+@Bean
+UserServiceGrpc.UserServiceBlockingStub userServiceStub(StreamixGrpcChannelFactory channels) {
+    return UserServiceGrpc.newBlockingStub(channels.get(StreamixService.USERS_ACCOUNT));
 }
 ```
 
-Use `@GrpcService(interceptors = GrpcServerInterceptor.class)` to run Streamix
-observability after authentication. On the client, configure the interceptors
-when creating the shared channel. Reuse the channel for all stubs to that target.
+Use plain `@GrpcService`. The global interceptor validates the caller's inbound
+key and checks the claimed caller against the method allowlist before populating
+logging context. Unlisted methods are denied. Any catalog entry, including the
+gateway, can be explicitly allowed. Missing policies and required keys fail startup.
 
-```java
-var security = new GrpcApiKeyClientInterceptor(target, securityProperties, outboundApiKeyService);
-var options = ChannelBuilderOptions.defaults()
-        .withInterceptors(List.of(observabilityInterceptor, security));
-return channels.createChannel(target, options);
-```
+The factory derives `discovery:///users-account` from `StreamixService.USERS_ACCOUNT`
+and reuses one Spring-managed channel per destination. No client YAML is required.
+The client attaches correlation metadata, the local ID and destination key,
+and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000.
+An explicit call deadline takes precedence.
 
-Apply `streamix.grpc.deadline-ms` on every call. The default is 5000 milliseconds.
+Migrate all stubs in a service together. Existing explicit `Channel` beans disable
+the shared channel factory. An existing `GrpcApiKeyServerInterceptor` leaves server
+interceptor wiring with the application. Remove that wiring and per-service
+observability annotations together when adopting `GrpcAccessPolicy`.
 
 #### Discovery resolver
 
 With a Spring Cloud `DiscoveryClient` bean, the provider registers for the lifetime
-of the application context. Initialise the provider before creating channels.
-DNS remains the default. Use explicit targets and advertise the gRPC port in Eureka.
+of the application context. The shared factory initialises the provider before creating channels.
+DNS remains the default for unqualified addresses. Configure
+`spring.grpc.client.channel.<id>` only for overrides. TLS and other channel settings
+can omit `target` to keep catalog discovery. An explicit `static://host:port` target
+requires the `dev`, `local`, `ci` or `test` profile.
+
+Advertise the gRPC server port in Eureka.
 
 ```yaml
-spring:
-  grpc:
-    client:
-      channel:
-        users-account:
-          target: discovery:///users-account
 eureka:
   instance:
     metadata-map:
@@ -752,65 +753,41 @@ Shared library that enforces API key authentication for inbound requests and pro
 implementation 'com.mariuszilinskas.streamix:streamix-security'
 ```
 
-No `@EnableXxx` annotation is required. Both beans are registered automatically on startup.
-
-#### What activates automatically
-
-| Bean                      | Purpose                                                                        |
-|---------------------------|--------------------------------------------------------------------------------|
-| `ApiKeyFilter`            | Validates the `X-API-Key` header on every inbound HTTP request                 |
-| `RoleAuthenticationFilter` | Reads `X-User-Id` and `X-User-Role` headers and sets the Spring Security context |
-| `SecurityFilterChain`     | Configures stateless security with API key and role filters applied in order   |
-| `OutboundApiKeyService`   | Attaches the correct `X-API-Key` header to outbound HTTP requests              |
-
-#### Configuration
+`StreamixApiKeyAutoConfiguration` resolves `spring.application.name` against
+the catalog. Configure `inbound-keys` by caller ID and `outbound-keys` by
+destination ID. Use exact catalog IDs. The sender's entry for the destination
+must match the receiver's entry for the sender. Outbound-only applications such
+as the gateway can omit inbound keys.
 
 ```yaml
-security:
-  inbound-keys:
-    service-a: ${SERVICE_A_API_KEY}   # named inbound clients
-  outbound-keys:
-    service-b: ${SERVICE_B_API_KEY}   # named outbound services
+spring:
+  application:
+    name: users-profile
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: ${USERS_CLUSTER_KEY}
 ```
 
-Each key in `inbound-keys` represents a named caller (e.g. `gateway`). `ApiKeyFilter` accepts a request if its `X-API-Key` header value matches any configured inbound key. Requests with a missing or unrecognised key are rejected with `401 Unauthorized`.
-
-#### Usage
-
-Inject `OutboundApiKeyService` and use either method:
-
-| Method                                      | Purpose                                           |
-|---------------------------------------------|---------------------------------------------------|
-| `apply(String serviceName, HttpHeaders headers)` | Looks up the key and sets the `X-API-Key` header |
-| `getApiKey(String serviceName)`             | Returns the raw key for custom header handling    |
-
-Both methods throw `IllegalStateException` if no key is configured for the given service name.
+The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`.
+For example, an HTTP client calling Account can use the following request customiser.
 
 ```java
-@Service
-public class UserServiceClient {
-
-    private final RestClient restClient;
-    private final OutboundApiKeyService apiKeyService;
-
-    public UserServiceClient(RestClient restClient, OutboundApiKeyService apiKeyService) {
-        this.restClient = restClient;
-        this.apiKeyService = apiKeyService;
-    }
-
-    public UserResponse getUser(String userId) {
-        return restClient.get()
-                .uri("/users/{id}", userId)
-                .headers(headers -> apiKeyService.apply("user-service", headers))
-                .retrieve()
-                .body(UserResponse.class);
-    }
-}
+.headers(headers -> keys.apply(StreamixService.USERS_ACCOUNT, headers))
 ```
 
-#### Overriding a bean
+`apply` replaces both `X-Service-Name` and `X-API-Key`. `getApiKey(target)` uses the
+same destination lookup for gRPC. Both methods also accept an exact catalog ID.
+No fallback is made to another key.
 
-`ApiKeyFilter`, `RoleAuthenticationFilter`, and `SecurityFilterChain` are each guarded with `@ConditionalOnMissingBean` on their concrete type. The default `OutboundApiKeyService` implementation (`OutboundApiKeyServiceImpl`) is guarded with `@ConditionalOnMissingBean` on its concrete type. Register your own bean of the same type to replace any of the defaults.
+Servlet applications receive `HttpApiKeyFilter`, `RoleAuthenticationFilter` and
+a stateless `SecurityFilterChain`. Reactive applications keep their own web security.
+The servlet filter returns HTTP 401 for missing, duplicate or incorrect credentials
+and for callers without an inbound entry. gRPC also requires method permission.
+
+Receivers compare keys in constant time. Callers sharing a secret can claim each
+other's IDs wherever that secret is accepted. Rotate with all holders. Never log
+keys or put them in discovery metadata.
 
 ---
 
@@ -923,6 +900,7 @@ Maven Local publishes artifacts to `~/.m2/repository/` on your machine. It is us
 ./gradlew :streamix-contracts-rabbitmq:publishToMavenLocal
 ./gradlew :streamix-cryptography:publishToMavenLocal
 ./gradlew :streamix-data-masking:publishToMavenLocal
+./gradlew :streamix-service-catalog:publishToMavenLocal
 ./gradlew :streamix-grpc-commons:publishToMavenLocal
 ./gradlew :streamix-messaging-core:publishToMavenLocal
 ./gradlew :streamix-messaging-kafka:publishToMavenLocal
@@ -967,6 +945,7 @@ export GITHUB_TOKEN=<your-github-token>
 ./gradlew :streamix-contracts-rabbitmq:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-cryptography:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-data-masking:publishMavenJavaPublicationToGitHubPackagesRepository
+./gradlew :streamix-service-catalog:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-grpc-commons:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-messaging-core:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-messaging-kafka:publishMavenJavaPublicationToGitHubPackagesRepository
@@ -1021,6 +1000,7 @@ export CODE_ARTIFACT_TOKEN=$(aws codeartifact get-authorization-token \
 ./gradlew :streamix-contracts-rabbitmq:publish
 ./gradlew :streamix-cryptography:publish
 ./gradlew :streamix-data-masking:publish
+./gradlew :streamix-service-catalog:publish
 ./gradlew :streamix-grpc-commons:publish
 ./gradlew :streamix-messaging-core:publish
 ./gradlew :streamix-messaging-kafka:publish
@@ -1064,6 +1044,7 @@ To run tests for a specific package:
 ./gradlew :streamix-contracts-rabbitmq:test
 ./gradlew :streamix-cryptography:test
 ./gradlew :streamix-data-masking:test
+./gradlew :streamix-service-catalog:test
 ./gradlew :streamix-grpc-commons:test
 ./gradlew :streamix-messaging-core:test
 ./gradlew :streamix-messaging-kafka:test
