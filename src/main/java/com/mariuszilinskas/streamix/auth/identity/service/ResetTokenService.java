@@ -1,18 +1,16 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.model.ResetToken;
-
 import java.util.UUID;
 
 /**
- * Manages password reset tokens, including creation, lookup, and expiry-based cleanup.
+ * Manages password reset tokens, including creation, consumption, and deletion.
  */
 public interface ResetTokenService {
 
     String createResetToken(UUID userId);
 
-    ResetToken findResetToken(String rawToken);;
+    UUID consumeResetToken(String rawToken);
 
-    void deleteUserResetTokens(UUID userid);
+    void deleteUserResetTokens(UUID userId);
 
 }
