@@ -75,7 +75,7 @@ No auto-configuration. The library exposes generated Java classes only; channel 
 | `PasswordService`     | `VerifyPassword`                                                | `streamix-auth-identity`  | `streamix-users-account`                          |
 | `TokenService`        | `IssueTokens`                                                   | `streamix-auth-session`   | `streamix-auth-identity`                          |
 
-Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `com.mariuszilinskas.streamix.contracts.grpc.common` and imported by any service-level message that references them.
+Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `com.mariuszilinskas.streamix.contracts.grpc.user` and imported by any service-level message that references them.
 
 #### Usage
 
@@ -291,7 +291,7 @@ The default `MaskingServiceImpl` bean is guarded with `@ConditionalOnMissingBean
 
 ### streamix-grpc-commons
 
-Shared library that provides gRPC API key interceptors for service-to-service authentication. Services explicitly wire these interceptors per channel — there is no auto-configuration.
+Shared library that provides gRPC API key interceptors for service-to-service authentication. Services wire the interceptors explicitly. Spring Boot auto-configures deadline properties and the discovery provider.
 
 **Artifact:**
 ```groovy
@@ -317,83 +317,66 @@ Uses the same `streamix.security` block as `streamix-security`:
 ```yaml
 streamix:
   security:
-    service-name: my-service
+    service-name: ${spring.application.name}
     inbound-keys:
       calling-service: ${CALLING_SERVICE_API_KEY}
     outbound-keys:
       target-service: ${MY_SERVICE_TO_TARGET_SERVICE_API_KEY}
 ```
 
-Each key in `inbound-keys` names a caller permitted to reach this service. Each key in `outbound-keys` names a downstream service this service calls via gRPC.
+Inbound keys authenticate callers. Every method also needs an explicit caller allowlist.
+Channels use the outbound key matching the logical target name.
 
 #### Interceptor usage
 
-**1. Register the server interceptor as a `@Bean`.** Spring Boot auto-detects all `ServerInterceptor` beans and applies them globally:
+Register the security interceptor globally in each server. Use the full method name
+from the generated descriptor. Methods absent from the map are denied.
 
 ```java
 @Bean
-public GrpcApiKeyServerInterceptor grpcApiKeyServerInterceptor() {
-    return new GrpcApiKeyServerInterceptor(inboundApiKeyService);
+@GlobalServerInterceptor
+GrpcApiKeyServerInterceptor grpcApiKeyServerInterceptor(InboundApiKeyService inbound) {
+    return new GrpcApiKeyServerInterceptor(inbound, Map.of(
+            PasswordServiceGrpc.getVerifyPasswordMethod().getFullMethodName(),
+            Set.of("users-account")
+    ));
 }
 ```
 
-**2. Register a `GrpcChannelBuilderCustomizer` for each outbound gRPC channel**, adding the client interceptor after the observability interceptor:
+Use `@GrpcService(interceptors = GrpcServerInterceptor.class)` to run Streamix
+observability after authentication. On the client, configure the interceptors
+when creating the shared channel. Reuse the channel for all stubs to that target.
 
 ```java
-@Bean
-GrpcChannelBuilderCustomizer<?> targetServiceChannelCustomizer() {
-    var security = new GrpcApiKeyClientInterceptor("target-service", securityProperties, outboundApiKeyService);
-    return GrpcChannelBuilderCustomizer.matching("target-service",
-            builder -> builder.intercept(observabilityInterceptor, security));
-}
+var security = new GrpcApiKeyClientInterceptor(target, securityProperties, outboundApiKeyService);
+var options = ChannelBuilderOptions.defaults()
+        .withInterceptors(List.of(observabilityInterceptor, security));
+return channels.createChannel(target, options);
 ```
 
-The channel name passed to `matching()` must match the key under `spring.grpc.client.channel` in `application.yml`.
-
-#### Interceptor ordering
-
-| Layer  | Order            | Interceptors (outermost → innermost) |
-|--------|------------------|--------------------------------------|
-| Client | left → right     | observability → security             |
-| Server | `@Order(1)` wins | security first, then observability   |
-
-`GrpcApiKeyServerInterceptor` carries `@Order(1)` so unauthenticated requests are rejected before any trace data is emitted.
+Apply `streamix.grpc.deadline-ms` on every call. The default is 5000 milliseconds.
 
 #### Discovery resolver
 
-`DiscoveryClientNameResolverProvider` is registered automatically via Spring Boot auto-configuration whenever `DiscoveryClient` (from `spring-cloud-commons`) is on the classpath. No explicit wiring is required.
-
-The provider registers with gRPC at **priority 10** (above all gRPC built-ins), making `discovery` the default scheme. This means bare channel names resolve automatically — no explicit `target:` property is needed:
+With a Spring Cloud `DiscoveryClient` bean, the provider registers for the lifetime
+of the application context. Initialise the provider before creating channels.
+DNS remains the default. Use explicit targets and advertise the gRPC port in Eureka.
 
 ```yaml
 spring:
   grpc:
     client:
       channel:
-        users-account: {}   # channel name is the Eureka service ID (spring.application.name)
-```
-
-The resolver reads the gRPC port from the `gRPC_port` Eureka instance metadata key. Register it in each service's `application.yml`:
-
-```yaml
+        users-account:
+          target: discovery:///users-account
 eureka:
   instance:
     metadata-map:
-      gRPC_port: ${spring.grpc.server.port}
+      "[gRPC_port]": ${spring.grpc.server.port}
 ```
 
-If `gRPC_port` is absent the instance's registered HTTP port is used as fallback.
-
-Channels that still need a static address can override per-channel with an explicit scheme:
-
-```yaml
-spring:
-  grpc:
-    client:
-      channel:
-        some-external-service:
-          target: static://10.0.0.1:9090
-```
+Instances without a valid gRPC port are skipped. If none qualify, calls fail
+with `UNAVAILABLE`. Static addresses and plaintext are for local development only.
 
 ---
 
