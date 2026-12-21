@@ -19,6 +19,7 @@ class StreamixRabbitMqListenerAutoConfigurationTest {
 
     @Test
     void registersJacksonMessageConverter() {
+        // Act & Assert
         contextRunner.run(context -> {
             assertThat(context).hasSingleBean(MessageConverter.class);
             assertThat(context.getBean(MessageConverter.class))
@@ -28,7 +29,10 @@ class StreamixRabbitMqListenerAutoConfigurationTest {
 
     @Test
     void allowsCustomMessageConverterToTakePrecedence() {
+        // Arrange
         MessageConverter custom = mock(MessageConverter.class);
+
+        // Act & Assert
         contextRunner
                 .withBean(MessageConverter.class, () -> custom)
                 .run(context -> {
@@ -39,6 +43,7 @@ class StreamixRabbitMqListenerAutoConfigurationTest {
 
     @Test
     void doesNotRegisterRabbitTemplateCustomizer() {
+        // Act & Assert
         contextRunner
                 .withBean(RabbitTemplate.class, () -> mock(RabbitTemplate.class))
                 .run(context -> assertThat(context).doesNotHaveBean(RabbitTemplateCustomizer.class));
@@ -46,6 +51,7 @@ class StreamixRabbitMqListenerAutoConfigurationTest {
 
     @Test
     void skipsAllBeans_whenListenerDisabledViaProperty() {
+        // Act & Assert
         contextRunner
                 .withPropertyValues("streamix.messaging.rabbitmq.listener.enabled=false")
                 .run(context -> assertThat(context).doesNotHaveBean(MessageConverter.class));

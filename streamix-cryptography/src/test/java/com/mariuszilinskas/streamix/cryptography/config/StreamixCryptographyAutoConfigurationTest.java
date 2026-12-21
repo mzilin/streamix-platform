@@ -21,6 +21,7 @@ class StreamixCryptographyAutoConfigurationTest {
 
     @Test
     void registersLocalKeyServiceWhenProviderIsLocal() {
+        // Act & Assert
         contextRunner
                 .withPropertyValues(
                         "streamix.cryptography.provider=local",
@@ -35,6 +36,7 @@ class StreamixCryptographyAutoConfigurationTest {
 
     @Test
     void registersKmsServiceWhenProviderIsKms() {
+        // Act & Assert
         contextRunner
                 .withPropertyValues(
                         "streamix.cryptography.provider=kms",
@@ -51,6 +53,7 @@ class StreamixCryptographyAutoConfigurationTest {
 
     @Test
     void doesNotRegisterServiceWhenProviderIsNotConfigured() {
+        // Act & Assert
         contextRunner
                 .withPropertyValues(
                         "streamix.cryptography.encryption-key=" + DUMMY_KEY
@@ -62,6 +65,7 @@ class StreamixCryptographyAutoConfigurationTest {
 
     @Test
     void doesNotRegisterServiceWhenProviderIsUnknown() {
+        // Act & Assert
         contextRunner
                 .withPropertyValues("streamix.cryptography.provider=unknown")
                 .run(context -> {

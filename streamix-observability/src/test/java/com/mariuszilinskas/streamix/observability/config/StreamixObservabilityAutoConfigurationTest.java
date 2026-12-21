@@ -29,6 +29,7 @@ class StreamixObservabilityAutoConfigurationTest {
 
     @Test
     void registersLoggingFilter() {
+        // Act & Assert
         contextRunner.run(context -> {
             assertThat(context).hasSingleBean(LoggingFilter.class);
             assertThat(context).hasSingleBean(FilterRegistrationBean.class);
@@ -40,6 +41,7 @@ class StreamixObservabilityAutoConfigurationTest {
 
     @Test
     void doesNotRegisterFilterWhenUserProvidesOne() {
+        // Act & Assert
         contextRunner
                 .withBean(LoggingFilter.class, () -> new LoggingFilter("svc", "test"))
                 .run(context -> {
@@ -50,6 +52,7 @@ class StreamixObservabilityAutoConfigurationTest {
 
     @Test
     void filterSetsServiceAndEnvironmentFromProperties() throws Exception {
+        // Act & Assert
         contextRunner
                 .withPropertyValues("spring.application.name=users-service", "spring.profiles.active=dev")
                 .run(context -> {
@@ -66,6 +69,7 @@ class StreamixObservabilityAutoConfigurationTest {
 
     @Test
     void filterSetsCorrelationIdAndUserIdDuringRequest() throws Exception {
+        // Act & Assert
         contextRunner.run(context -> {
             LoggingFilter filter = context.getBean(LoggingFilter.class);
             MockHttpServletRequest request = new MockHttpServletRequest();
@@ -82,6 +86,7 @@ class StreamixObservabilityAutoConfigurationTest {
 
     @Test
     void filterClearsMdcAfterRequest() throws Exception {
+        // Act & Assert
         contextRunner.run(context -> {
             LoggingFilter filter = context.getBean(LoggingFilter.class);
             MockHttpServletRequest request = new MockHttpServletRequest();

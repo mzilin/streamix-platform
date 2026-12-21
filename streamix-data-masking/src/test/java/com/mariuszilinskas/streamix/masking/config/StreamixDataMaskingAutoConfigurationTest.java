@@ -16,6 +16,7 @@ class StreamixDataMaskingAutoConfigurationTest {
 
     @Test
     void registersMaskingServiceBeanWhenNoCustomBeanPresent() {
+        // Act & Assert
         contextRunner.run(context -> {
             assertThat(context).hasSingleBean(MaskingService.class);
             assertThat(context.getBean(MaskingService.class))
@@ -25,6 +26,7 @@ class StreamixDataMaskingAutoConfigurationTest {
 
     @Test
     void doesNotRegisterDefaultBeanWhenCustomMaskingServiceIsPresent() {
+        // Act & Assert
         contextRunner
                 .withBean(MaskingService.class, () -> mock(MaskingService.class))
                 .run(context -> {

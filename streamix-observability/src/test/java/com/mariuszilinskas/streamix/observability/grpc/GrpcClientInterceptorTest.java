@@ -40,17 +40,21 @@ class GrpcClientInterceptorTest {
     @Test
     @SuppressWarnings("unchecked")
     void writesMdcCorrelationIdToOutgoingMetadata() {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         MDC.put(LogContext.MDC_USER_ID, "user-7");
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
+
+        // Act
         ClientCall<Object, Object> call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
 
         ClientCall.Listener<Object> responseListener = mock(ClientCall.Listener.class);
         Metadata sentHeaders = new Metadata();
         call.start(responseListener, sentHeaders);
 
+        // Assert
         assertThat(sentHeaders.get(CORRELATION_ID_KEY))
                 .isEqualTo("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         assertThat(sentHeaders.get(USER_ID_KEY)).isEqualTo("user-7");
@@ -59,15 +63,19 @@ class GrpcClientInterceptorTest {
     @Test
     @SuppressWarnings("unchecked")
     void doesNotAddHeadersWhenMdcIsEmpty() {
+        // Arrange
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
+
+        // Act
         ClientCall<Object, Object> call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
 
         ClientCall.Listener<Object> responseListener = mock(ClientCall.Listener.class);
         Metadata sentHeaders = new Metadata();
         call.start(responseListener, sentHeaders);
 
+        // Assert
         assertThat(sentHeaders.get(CORRELATION_ID_KEY)).isNull();
         assertThat(sentHeaders.get(USER_ID_KEY)).isNull();
     }

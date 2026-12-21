@@ -22,39 +22,54 @@ class OutboxRetryPolicyTest {
 
     @Test
     void now_returnsClockInstant() {
+        // Act & Assert
         assertThat(policy.now()).isEqualTo(FIXED_NOW);
     }
 
     @Test
     void calculateBackoffMs_firstAttempt_returnsBaseDelay() {
+        // Act
         long delay = policy.calculateBackoffMs(1);
+
+        // Assert
         assertThat(delay).isEqualTo(BASE_BACKOFF_MS);
     }
 
     @Test
     void calculateBackoffMs_secondAttempt_doublesDelay() {
+        // Act
         long delay = policy.calculateBackoffMs(2);
+
+        // Assert
         assertThat(delay).isEqualTo(2 * BASE_BACKOFF_MS);
     }
 
     @Test
     void calculateBackoffMs_largeAttempt_capsAtMaxBackoff() {
+        // Act
         long delay = policy.calculateBackoffMs(100);
+
+        // Assert
         assertThat(delay).isEqualTo(MAX_BACKOFF_MS);
     }
 
     @Test
     void nextAttemptAt_addsCalculatedDelayToNow() {
+        // Act
         Instant next = policy.nextAttemptAt(1);
+
+        // Assert
         assertThat(next).isEqualTo(FIXED_NOW.plusMillis(BASE_BACKOFF_MS));
     }
 
     @Test
     void nextAttemptAt_exponentialGrowth_stopsAtMaxBackoff() {
+        // Act
         Instant next1 = policy.nextAttemptAt(1);
         Instant next2 = policy.nextAttemptAt(2);
         Instant next7 = policy.nextAttemptAt(7);
 
+        // Assert
         assertThat(next2).isAfter(next1);
         assertThat(next7).isEqualTo(FIXED_NOW.plusMillis(MAX_BACKOFF_MS));
     }
@@ -79,14 +94,20 @@ class OutboxRetryPolicyTest {
 
     @Test
     void calculateBackoffMs_throwsWhenJitterIsOutOfRange() {
+        // Arrange
         OutboxRetryPolicy badJitter = new OutboxRetryPolicy(BASE_BACKOFF_MS, MAX_BACKOFF_MS, FIXED_CLOCK, () -> 2.0);
+
+        // Act & Assert
         assertThatThrownBy(() -> badJitter.calculateBackoffMs(1))
                 .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void calculateBackoffMs_throwsWhenJitterIsNaN() {
+        // Arrange
         OutboxRetryPolicy nanJitter = new OutboxRetryPolicy(BASE_BACKOFF_MS, MAX_BACKOFF_MS, FIXED_CLOCK, () -> Double.NaN);
+
+        // Act & Assert
         assertThatThrownBy(() -> nanJitter.calculateBackoffMs(1))
                 .isInstanceOf(IllegalStateException.class);
     }

@@ -35,116 +35,143 @@ class HttpApiKeyFilterTest {
 
     @Test
     void allowsRequestWithValidServiceNameAndKey() throws Exception {
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(SERVICE_NAME_HEADER, SERVICE_NAME);
         request.addHeader(API_KEY_HEADER, VALID_KEY);
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         verify(chain).doFilter(request, response);
     }
 
     @Test
     void acceptsDirectHttpCallWithMatchingOutboundAndInboundKeys() throws Exception {
+        // Arrange
         var outbound = new SecurityProperties(null, Map.of("auth-identity", "account-key"));
         var client = new OutboundApiKeyServiceImpl(USERS_ACCOUNT, outbound);
         var headers = new HttpHeaders();
         client.apply(AUTH_IDENTITY, headers);
+
         var request = new MockHttpServletRequest();
         String first = headers.getFirst(SERVICE_NAME_HEADER);
         assert first != null;
+
         request.addHeader(SERVICE_NAME_HEADER, first);
         String headersFirst = headers.getFirst(API_KEY_HEADER);
         assert headersFirst != null;
+
         request.addHeader(API_KEY_HEADER, headersFirst);
         var response = new MockHttpServletResponse();
         var chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         verify(chain).doFilter(request, response);
     }
 
     @Test
     void rejectsRequestWithWrongKey() throws Exception {
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(SERVICE_NAME_HEADER, SERVICE_NAME);
         request.addHeader(API_KEY_HEADER, "wrong-key");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
         verifyNoInteractions(chain);
     }
 
     @Test
     void rejectsRequestWithBlankKey() throws Exception {
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(SERVICE_NAME_HEADER, SERVICE_NAME);
         request.addHeader(API_KEY_HEADER, "   ");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
         verifyNoInteractions(chain);
     }
 
     @Test
     void rejectsRequestWithMissingApiKeyHeader() throws Exception {
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(SERVICE_NAME_HEADER, SERVICE_NAME);
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
         verifyNoInteractions(chain);
     }
 
     @Test
     void rejectsRequestWithMissingServiceNameHeader() throws Exception {
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(API_KEY_HEADER, VALID_KEY);
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
         verifyNoInteractions(chain);
     }
 
     @Test
     void rejectsRequestWithBlankServiceName() throws Exception {
+        // Arrange
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(SERVICE_NAME_HEADER, "   ");
         request.addHeader(API_KEY_HEADER, VALID_KEY);
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
         verifyNoInteractions(chain);
     }
 
     @Test
     void rejectsKnownCallerWithoutInboundMapping() throws Exception {
+        // Arrange
         var request = new MockHttpServletRequest();
         request.addHeader(SERVICE_NAME_HEADER, "auth-session");
         request.addHeader(API_KEY_HEADER, VALID_KEY);
         var response = new MockHttpServletResponse();
         var chain = mock(FilterChain.class);
 
+        // Act
         filter.doFilter(request, response, chain);
 
+        // Assert
         assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
         verifyNoInteractions(chain);
     }
@@ -152,6 +179,7 @@ class HttpApiKeyFilterTest {
     @Test
     void rejectsDuplicateServiceCredentials() throws Exception {
         for (String duplicate : new String[]{SERVICE_NAME_HEADER, API_KEY_HEADER}) {
+            // Arrange
             var request = new MockHttpServletRequest();
             request.addHeader(SERVICE_NAME_HEADER, SERVICE_NAME);
             request.addHeader(API_KEY_HEADER, VALID_KEY);
@@ -159,8 +187,10 @@ class HttpApiKeyFilterTest {
             var response = new MockHttpServletResponse();
             var chain = mock(FilterChain.class);
 
+            // Act
             filter.doFilter(request, response, chain);
 
+            // Assert
             assertThat(response.getStatus()).isEqualTo(HttpServletResponse.SC_UNAUTHORIZED);
             verifyNoInteractions(chain);
         }

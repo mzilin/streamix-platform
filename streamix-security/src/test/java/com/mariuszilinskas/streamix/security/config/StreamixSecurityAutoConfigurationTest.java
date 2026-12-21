@@ -33,6 +33,7 @@ class StreamixSecurityAutoConfigurationTest {
 
     @Test
     void registersApiKeyServicesAndServletFilter() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context)
                 .hasSingleBean(HttpApiKeyFilter.class)
                 .hasSingleBean(InboundApiKeyServiceImpl.class)
@@ -41,18 +42,21 @@ class StreamixSecurityAutoConfigurationTest {
 
     @Test
     void rejectsUnregisteredApplicationName() {
+        // Act & Assert
         contextRunner.withPropertyValues("spring.application.name=unknown")
                 .run(context -> assertThat(context).hasFailed());
     }
 
     @Test
     void servletRejectsBlankInboundKey() {
+        // Act & Assert
         contextRunner.withPropertyValues("streamix.security.inbound-keys.infra-gateway=")
                 .run(context -> assertThat(context).hasFailed());
     }
 
     @Test
     void outboundOnlyCallerDoesNotRequireInboundKeysOrServletFilters() {
+        // Act & Assert
         new ApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(
                         StreamixApiKeyAutoConfiguration.class,
@@ -71,6 +75,7 @@ class StreamixSecurityAutoConfigurationTest {
 
     @Test
     void respectsCustomFiltersAndKeyServices() {
+        // Act & Assert
         contextRunner
                 .withBean(HttpApiKeyFilter.class, () -> mock(HttpApiKeyFilter.class))
                 .withBean(InboundApiKeyService.class, () -> mock(InboundApiKeyService.class))
@@ -84,12 +89,14 @@ class StreamixSecurityAutoConfigurationTest {
 
     @Test
     void registersRoleAuthenticationFilter() {
+        // Act & Assert
         contextRunner
                 .run(context -> assertThat(context).hasSingleBean(RoleAuthenticationFilter.class));
     }
 
     @Test
     void doesNotRegisterRoleAuthenticationFilterWhenBeanAlreadyExists() {
+        // Act & Assert
         contextRunner
                 .withBean(RoleAuthenticationFilter.class, RoleAuthenticationFilter::new)
                 .run(context -> assertThat(context).hasSingleBean(RoleAuthenticationFilter.class));
@@ -97,12 +104,14 @@ class StreamixSecurityAutoConfigurationTest {
 
     @Test
     void registersSecurityFilterChainWhenSpringSecurityIsPresent() {
+        // Act & Assert
         contextRunner
                 .run(context -> assertThat(context).hasSingleBean(SecurityFilterChain.class));
     }
 
     @Test
     void doesNotRegisterSecurityFilterChainWhenBeanAlreadyExists() {
+        // Act & Assert
         contextRunner
                 .withBean(SecurityFilterChain.class, () -> mock(SecurityFilterChain.class))
                 .run(context -> assertThat(context).hasSingleBean(SecurityFilterChain.class));

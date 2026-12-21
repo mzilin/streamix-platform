@@ -21,38 +21,48 @@ class RabbitMqProducerPostProcessorTest {
 
     @Test
     void writesMdcValuesToMessageHeaders() {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         MDC.put(LogContext.MDC_USER_ID, "user-3");
 
         Message message = new Message(new byte[0], new MessageProperties());
+
+        // Act
         Message processed = postProcessor.postProcessMessage(message);
 
         String correlationHeader = processed.getMessageProperties()
                 .getHeader(Headers.CORRELATION_ID_HEADER);
         String userIdHeader = processed.getMessageProperties().getHeader(Headers.USER_ID_HEADER);
 
+        // Assert
         assertThat(correlationHeader).isEqualTo("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         assertThat(userIdHeader).isEqualTo("user-3");
     }
 
     @Test
     void doesNotAddHeadersWhenMdcIsEmpty() {
+        // Arrange
         Message message = new Message(new byte[0], new MessageProperties());
+
+        // Act
         Message processed = postProcessor.postProcessMessage(message);
 
         String correlationHeader = processed.getMessageProperties()
                 .getHeader(Headers.CORRELATION_ID_HEADER);
         String userIdHeader = processed.getMessageProperties().getHeader(Headers.USER_ID_HEADER);
 
+        // Assert
         assertThat(correlationHeader).isNull();
         assertThat(userIdHeader).isNull();
     }
 
     @Test
     void returnsOriginalMessageInstance() {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         Message message = new Message(new byte[0], new MessageProperties());
 
+        // Act & Assert
         assertThat(postProcessor.postProcessMessage(message)).isSameAs(message);
     }
 }

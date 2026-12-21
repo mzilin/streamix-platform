@@ -23,12 +23,16 @@ class KafkaProducerInterceptorTest {
 
     @Test
     void writesMdcValuesToRecordHeaders() {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         MDC.put(LogContext.MDC_USER_ID, "user-6");
 
         ProducerRecord<Object, Object> record = new ProducerRecord<>("topic", "value");
+
+        // Act
         ProducerRecord<Object, Object> result = interceptor.onSend(record);
 
+        // Assert
         assertThat(headerValue(result, Headers.CORRELATION_ID_HEADER))
                 .isEqualTo("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         assertThat(headerValue(result, Headers.USER_ID_HEADER)).isEqualTo("user-6");
@@ -36,18 +40,24 @@ class KafkaProducerInterceptorTest {
 
     @Test
     void doesNotAddHeadersWhenMdcIsEmpty() {
+        // Arrange
         ProducerRecord<Object, Object> record = new ProducerRecord<>("topic", "value");
+
+        // Act
         ProducerRecord<Object, Object> result = interceptor.onSend(record);
 
+        // Assert
         assertThat(result.headers().lastHeader(Headers.CORRELATION_ID_HEADER)).isNull();
         assertThat(result.headers().lastHeader(Headers.USER_ID_HEADER)).isNull();
     }
 
     @Test
     void returnsOriginalRecordInstance() {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         ProducerRecord<Object, Object> record = new ProducerRecord<>("topic", "value");
 
+        // Act & Assert
         assertThat(interceptor.onSend(record)).isSameAs(record);
     }
 

@@ -28,10 +28,13 @@ class InboundApiKeyServiceImplTest {
 
     @Test
     void acceptsExplicitlySharedKeys() {
+        // Arrange
         var shared = new SecurityProperties(
                 Map.of(SERVICE_NAME, VALID_KEY, "users-account", VALID_KEY), null
         );
         var inbound = new InboundApiKeyServiceImpl(shared);
+
+        // Act & Assert
         assertThat(inbound.isValidApiKey(SERVICE_NAME, VALID_KEY)).isTrue();
         assertThat(inbound.isValidApiKey("users-account", VALID_KEY)).isTrue();
     }
@@ -73,7 +76,10 @@ class InboundApiKeyServiceImplTest {
 
     @Test
     void outboundKeysCannotReplaceInboundKeys() {
+        // Arrange
         var outbound = new SecurityProperties(null, Map.of("users-account", "users-key"));
+
+        // Act & Assert
         assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("inbound");

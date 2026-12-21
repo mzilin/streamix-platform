@@ -30,31 +30,45 @@ class DiscoveryClientNameResolverProviderTest {
 
     @Test
     void createsResolverForDiscoveryScheme() throws Exception {
+        // Act
         NameResolver resolver = provider.newNameResolver(new URI("discovery:///users-account"), args());
+
+        // Assert
         assertThat(resolver).isNotNull();
     }
 
     @Test
     void returnsNullForUnknownScheme() throws Exception {
+        // Act
         NameResolver resolver = provider.newNameResolver(new URI("static://localhost:9090"), mock(NameResolver.Args.class));
+
+        // Assert
         assertThat(resolver).isNull();
     }
 
     @Test
     void returnsNullForEmptyServiceName() throws Exception {
+        // Act
         NameResolver resolver = provider.newNameResolver(new URI("discovery:///"), mock(NameResolver.Args.class));
+
+        // Assert
         assertThat(resolver).isNull();
     }
 
     @Test
     void closingProviderRestoresOriginalRegistry() {
+        // Arrange
         var registry = NameResolverRegistry.getDefaultRegistry();
         var original = registry.getProviderForScheme("discovery");
         var originalScheme = registry.getDefaultScheme();
+
+        // Act
         try (var registration = provider) {
             registry.register(registration);
             assertThat(registry.getProviderForScheme("discovery")).isSameAs(provider);
         }
+
+        // Assert
         assertThat(registry.getProviderForScheme("discovery")).isSameAs(original);
         assertThat(registry.getDefaultScheme()).isEqualTo(originalScheme);
     }

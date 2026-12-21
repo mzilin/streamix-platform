@@ -71,12 +71,16 @@ class KafkaOutboxServiceTest {
 
     @Test
     void save_savesEventWithCorrectFields() {
+        // Arrange
         byte[] wireBytes = confluentPayload(42);
         when(kafkaAvroSerializer.serialize("user.topic", "data")).thenReturn(wireBytes);
 
+        // Act
         service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data");
 
         ArgumentCaptor<TestOutboxEvent> captor = ArgumentCaptor.forClass(TestOutboxEvent.class);
+
+        // Assert
         verify(repository).save(captor.capture());
         TestOutboxEvent saved = captor.getValue();
 
@@ -138,14 +142,20 @@ class KafkaOutboxServiceTest {
 
     @Test
     void save_throwsWhenSerializerReturnsNull() {
+        // Arrange
         when(kafkaAvroSerializer.serialize(any(), any())).thenReturn(null);
+
+        // Act & Assert
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data"))
                 .isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void save_throwsOnTooShortPayload() {
+        // Arrange
         when(kafkaAvroSerializer.serialize(any(), any())).thenReturn(new byte[4]);
+
+        // Act & Assert
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Invalid Confluent Avro wire-format payload");
@@ -153,9 +163,12 @@ class KafkaOutboxServiceTest {
 
     @Test
     void save_throwsOnInvalidMagicByte() {
+        // Arrange
         byte[] badMagic = confluentPayload(1);
         badMagic[0] = 0x01;
         when(kafkaAvroSerializer.serialize(any(), any())).thenReturn(badMagic);
+
+        // Act & Assert
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Invalid Confluent Avro wire-format payload");
@@ -163,11 +176,15 @@ class KafkaOutboxServiceTest {
 
     @Test
     void save_extractsSchemaIdFromConfluentWireFormat() {
+        // Arrange
         when(kafkaAvroSerializer.serialize(any(), any())).thenReturn(confluentPayload(999));
 
+        // Act
         service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data");
 
         ArgumentCaptor<TestOutboxEvent> captor = ArgumentCaptor.forClass(TestOutboxEvent.class);
+
+        // Assert
         verify(repository).save(captor.capture());
         assertThat(captor.getValue().getSchemaId()).isEqualTo(999);
     }

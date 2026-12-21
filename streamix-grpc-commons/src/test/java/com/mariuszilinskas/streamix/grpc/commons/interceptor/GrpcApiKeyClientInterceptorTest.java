@@ -44,6 +44,7 @@ class GrpcApiKeyClientInterceptorTest {
     @Test
     @SuppressWarnings("unchecked")
     void addsServiceNameAndApiKeyToOutgoingMetadata() {
+        // Arrange
         when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenReturn(API_KEY);
         when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
@@ -51,11 +52,14 @@ class GrpcApiKeyClientInterceptorTest {
         var interceptor = new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
+
+        // Act
         var call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
 
         Metadata headers = new Metadata();
         call.start(mock(ClientCall.Listener.class), headers);
 
+        // Assert
         assertThat(headers.get(SERVICE_NAME_KEY)).isEqualTo(CALLER_SERVICE);
         assertThat(headers.get(API_KEY_KEY)).isEqualTo(API_KEY);
     }
@@ -63,6 +67,7 @@ class GrpcApiKeyClientInterceptorTest {
     @Test
     @SuppressWarnings("unchecked")
     void replacesExistingMetadataKeys() {
+        // Arrange
         when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenReturn(API_KEY);
         when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
@@ -70,6 +75,8 @@ class GrpcApiKeyClientInterceptorTest {
         var interceptor = new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
+
+        // Act
         var call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
 
         Metadata headers = new Metadata();
@@ -77,18 +84,20 @@ class GrpcApiKeyClientInterceptorTest {
         headers.put(API_KEY_KEY, "stale-key");
         call.start(mock(ClientCall.Listener.class), headers);
 
+        // Assert
         assertThat(headers.getAll(SERVICE_NAME_KEY)).containsExactly(CALLER_SERVICE);
         assertThat(headers.getAll(API_KEY_KEY)).containsExactly(API_KEY);
     }
 
     @Test
     void rejectsMissingTargetKeyBeforeFirstCall() {
+        // Arrange
         when(outboundApiKeyService.getApiKey(USERS_ACCOUNT))
                 .thenThrow(new IllegalStateException("Missing USERS key"));
 
+        // Act & Assert
         assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(
                 USERS_ACCOUNT, outboundApiKeyService
-        ))
-                .isInstanceOf(IllegalStateException.class);
+        )).isInstanceOf(IllegalStateException.class);
     }
 }

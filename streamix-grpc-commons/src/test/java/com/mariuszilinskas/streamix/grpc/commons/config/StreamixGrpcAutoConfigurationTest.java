@@ -42,6 +42,7 @@ class StreamixGrpcAutoConfigurationTest {
 
     @Test
     void noTransportRequiresNoCredentials() {
+        // Act & Assert
         context.run(app -> assertThat(app)
                 .doesNotHaveBean(StreamixGrpcChannelFactory.class)
                 .doesNotHaveBean(GrpcApiKeyServerInterceptor.class));
@@ -49,7 +50,10 @@ class StreamixGrpcAutoConfigurationTest {
 
     @Test
     void respectsCustomFactoryAndServerInterceptor() {
+        // Arrange
         var channels = new StreamixGrpcChannelFactory(Map.of());
+
+        // Act & Assert
         context.withBean(GrpcChannelFactory.class, () -> mock(GrpcChannelFactory.class))
                 .withBean(StreamixGrpcChannelFactory.class, () -> channels)
                 .withBean(GrpcServerFactory.class, () -> mock(GrpcServerFactory.class))
@@ -64,9 +68,12 @@ class StreamixGrpcAutoConfigurationTest {
 
     @Test
     void clientReusesOneChannelAndInstallsInterceptorsInOrder() {
+        // Arrange
         var factory = mock(GrpcChannelFactory.class);
         var channel = mock(ManagedChannel.class);
         when(factory.createChannel(eq("users-account"), any())).thenReturn(channel);
+
+        // Act & Assert
         client(factory, "static://localhost:9110", "account-test")
                 .withBean(Channel.class, () -> mock(Channel.class))
                 .run(app -> {
@@ -90,9 +97,12 @@ class StreamixGrpcAutoConfigurationTest {
 
     @Test
     void keepsNamedChannelSettingsWhenDiscoveryTargetIsOmitted() {
+        // Arrange
         var factory = mock(GrpcChannelFactory.class);
         var channel = mock(ManagedChannel.class);
         when(factory.createChannel(eq("users-account"), any())).thenReturn(channel);
+
+        // Act & Assert
         client(factory, null, "account-test")
                 .withBean(DiscoveryClientNameResolverProvider.class,
                         () -> mock(DiscoveryClientNameResolverProvider.class))
@@ -117,11 +127,16 @@ class StreamixGrpcAutoConfigurationTest {
 
     @Test
     void rejectsMisroutedChannelsAndUnresolvedCredentialsBeforeOpeningChannels() {
+        // Arrange
         var factory = mock(GrpcChannelFactory.class);
+
+        // Act & Assert
         client(factory, "discovery:///auth-session", "account-test")
                 .run(app -> assertThat(app).hasFailed());
         client(factory, "static://localhost:9110", "${UNSET}")
                 .run(app -> assertThat(app).hasFailed());
+
+        // Assert
         verifyNoInteractions(factory);
     }
 
@@ -143,12 +158,18 @@ class StreamixGrpcAutoConfigurationTest {
 
     @Test
     void requiresPolicyAndInboundKeysButAllowsExplicitGatewayAccess() {
+        // Arrange
         var method = mock(MethodDescriptor.class);
         when(method.getFullMethodName()).thenReturn("test.Example/Read");
+
+        // Act
         var policy = GrpcAccessPolicy.builder().allow(method, INFRA_GATEWAY).build();
+
+        // Assert
         assertThat(policy.callersByMethod().get("test.Example/Read"))
                 .containsExactly("infra-gateway");
 
+        // Arrange
         var server = context
                 .withConfiguration(AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class))
                 .withPropertyValues("spring.application.name=auth-identity")
@@ -156,6 +177,8 @@ class StreamixGrpcAutoConfigurationTest {
                 .withBean(GrpcServerInterceptor.class,
                         () -> new GrpcServerInterceptor("auth-identity", "test"));
         String gatewayKey = "streamix.security.inbound-keys.infra-gateway=gateway-test";
+
+        // Act & Assert
         server.withPropertyValues(gatewayKey).run(app -> assertThat(app).hasFailed());
         server.withBean(GrpcAccessPolicy.class, () -> policy)
                 .withPropertyValues("streamix.security.outbound-keys.users-account=users-test")

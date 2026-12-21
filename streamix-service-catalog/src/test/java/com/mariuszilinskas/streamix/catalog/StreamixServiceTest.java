@@ -8,6 +8,7 @@ class StreamixServiceTest {
 
     @Test
     void serviceIdsRoundTripExactly() {
+        // Act & Assert
         for (var service : StreamixService.values()) {
             assertSame(service, StreamixService.fromId(service.id()));
             assertNotNull(service.cluster());

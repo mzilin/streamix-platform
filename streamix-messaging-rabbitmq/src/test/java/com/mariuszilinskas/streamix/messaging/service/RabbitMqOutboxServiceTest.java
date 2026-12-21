@@ -59,9 +59,12 @@ class RabbitMqOutboxServiceTest {
 
     @Test
     void save_savesEventWithCorrectFields() {
+        // Act
         service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", "order.placed", Map.of("x", 1));
 
         ArgumentCaptor<TestOutboxEvent> captor = ArgumentCaptor.forClass(TestOutboxEvent.class);
+
+        // Assert
         verify(repository).save(captor.capture());
         TestOutboxEvent saved = captor.getValue();
 
@@ -77,9 +80,12 @@ class RabbitMqOutboxServiceTest {
 
     @Test
     void save_storesPayloadJson_andNoBytesPayload() {
+        // Act
         service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", "order.placed", Map.of("key", "hello"));
 
         ArgumentCaptor<TestOutboxEvent> captor = ArgumentCaptor.forClass(TestOutboxEvent.class);
+
+        // Assert
         verify(repository).save(captor.capture());
         TestOutboxEvent saved = captor.getValue();
 

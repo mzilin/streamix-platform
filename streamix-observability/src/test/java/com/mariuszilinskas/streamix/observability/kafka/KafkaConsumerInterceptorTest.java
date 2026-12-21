@@ -47,63 +47,81 @@ class KafkaConsumerInterceptorTest {
 
     @Test
     void extractsCorrelationIdAndUserIdFromRecordHeaders() {
+        // Arrange
         String correlationId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
         ConsumerRecord<Object, Object> record = recordWithHeaders(correlationId, "user-8");
 
+        // Act
         interceptor.intercept(record, consumer);
 
+        // Assert
         assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isEqualTo(correlationId);
         assertThat(MDC.get(LogContext.MDC_USER_ID)).isEqualTo("user-8");
     }
 
     @Test
     void generatesCorrelationIdWhenHeaderMissing() {
+        // Arrange
         ConsumerRecord<Object, Object> record = recordWithHeaders(null, null);
 
+        // Act
         interceptor.intercept(record, consumer);
 
         String correlationId = MDC.get(LogContext.MDC_CORRELATION_ID);
+
+        // Assert
         assertThat(correlationId).isNotNull();
         assertThat(LogContextManager.isValidCorrelationId(correlationId)).isTrue();
     }
 
     @Test
     void clearsMdcOnSuccess() {
+        // Arrange
         MDC.put("pre-existing", "value");
         ConsumerRecord<Object, Object> record = recordWithHeaders(
                 "a1b2c3d4-e5f6-7890-abcd-ef1234567890", null
         );
+
+        // Act
         interceptor.intercept(record, consumer);
 
         interceptor.success(record, consumer);
 
+        // Assert
         assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isNull();
         assertThat(MDC.get("pre-existing")).isEqualTo("value");
     }
 
     @Test
     void clearsMdcOnFailure() {
+        // Arrange
         MDC.put("pre-existing", "value");
         ConsumerRecord<Object, Object> record = recordWithHeaders(
                 "a1b2c3d4-e5f6-7890-abcd-ef1234567890", null
         );
+
+        // Act
         interceptor.intercept(record, consumer);
 
         interceptor.failure(record, new RuntimeException("fail"), consumer);
 
+        // Assert
         assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isNull();
         assertThat(MDC.get("pre-existing")).isEqualTo("value");
     }
 
     @Test
     void returnsRecordUnmodified() {
+        // Arrange
         ConsumerRecord<Object, Object> record = recordWithHeaders(
                 "a1b2c3d4-e5f6-7890-abcd-ef1234567890", null
         );
 
+        // Act
         ConsumerRecord<Object, Object> result = interceptor.intercept(record, consumer);
         interceptor.success(record, consumer);
 
+        // Assert
         assertThat(result).isSameAs(record);
     }
 }

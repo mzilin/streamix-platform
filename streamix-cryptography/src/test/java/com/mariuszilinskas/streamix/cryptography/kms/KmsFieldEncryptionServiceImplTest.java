@@ -39,6 +39,7 @@ class KmsFieldEncryptionServiceImplTest {
     @Test
     @SuppressWarnings("unchecked")
     void encrypt_returnsBase64EncodedCiphertext() {
+        // Arrange
         byte[] rawCiphertext = new byte[]{1, 2, 3, 4};
 
         EncryptResponse response = EncryptResponse.builder()
@@ -47,8 +48,10 @@ class KmsFieldEncryptionServiceImplTest {
 
         when(kmsClient.encrypt(any(Consumer.class))).thenReturn(response);
 
+        // Act
         String result = service.encrypt("hello");
 
+        // Assert
         assertThat(result)
                 .isEqualTo(Base64.getEncoder().encodeToString(rawCiphertext));
     }
@@ -56,6 +59,7 @@ class KmsFieldEncryptionServiceImplTest {
     @Test
     @SuppressWarnings("unchecked")
     void decrypt_returnsPlaintext() {
+        // Arrange
         String expected = "hello";
 
         DecryptResponse response = DecryptResponse.builder()
@@ -67,6 +71,7 @@ class KmsFieldEncryptionServiceImplTest {
         String ciphertext = Base64.getEncoder()
                 .encodeToString(new byte[]{1, 2, 3, 4});
 
+        // Act & Assert
         assertThat(service.decrypt(ciphertext))
                 .isEqualTo(expected);
     }
@@ -74,9 +79,11 @@ class KmsFieldEncryptionServiceImplTest {
     @Test
     @SuppressWarnings("unchecked")
     void encrypt_whenKmsThrows_throwsCryptographyException() {
+        // Arrange
         when(kmsClient.encrypt(any(Consumer.class)))
                 .thenThrow(KmsException.builder().message("KMS unavailable").build());
 
+        // Act & Assert
         assertThatThrownBy(() -> service.encrypt("hello"))
                 .isInstanceOf(CryptographyException.class)
                 .hasMessage("KMS encryption failed");
@@ -85,12 +92,14 @@ class KmsFieldEncryptionServiceImplTest {
     @Test
     @SuppressWarnings("unchecked")
     void decrypt_whenKmsThrows_throwsCryptographyException() {
+        // Arrange
         when(kmsClient.decrypt(any(Consumer.class)))
                 .thenThrow(KmsException.builder().message("KMS unavailable").build());
 
         String ciphertext = Base64.getEncoder()
                 .encodeToString(new byte[]{1, 2, 3, 4});
 
+        // Act & Assert
         assertThatThrownBy(() -> service.decrypt(ciphertext))
                 .isInstanceOf(CryptographyException.class)
                 .hasMessage("KMS decryption failed");

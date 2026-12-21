@@ -25,7 +25,10 @@ class OutboundApiKeyServiceTest {
 
     @Test
     void usesExactDestinationForGatewayAndServiceCalls() {
+        // Arrange
         var gateway = new OutboundApiKeyServiceImpl(INFRA_GATEWAY, properties);
+
+        // Act & Assert
         assertThat(service.getApiKey(USERS_ACCOUNT)).isEqualTo("users-test");
         assertThat(service.getApiKey("users-profile")).isEqualTo("profile-test");
         assertThat(gateway.getApiKey(USERS_PROFILE)).isEqualTo("profile-test");
@@ -35,19 +38,23 @@ class OutboundApiKeyServiceTest {
 
     @Test
     void replacesBothHttpHeaders() {
+        // Arrange
         var headers = new HttpHeaders();
         headers.add("X-Service-Name", "infra-gateway");
         headers.add("X-API-Key", "untrusted");
         headers.add("X-API-Key", "duplicate");
 
+        // Act
         service.apply("users-account", headers);
 
+        // Assert
         assertThat(headers.get("X-Service-Name")).containsExactly("auth-identity");
         assertThat(headers.get("X-API-Key")).containsExactly("users-test");
     }
 
     @Test
     void neverFallsBackToAnotherKey() {
+        // Act & Assert
         assertThatThrownBy(() -> service.getApiKey("unknown"))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.getApiKey(USERS_WATCHLIST))

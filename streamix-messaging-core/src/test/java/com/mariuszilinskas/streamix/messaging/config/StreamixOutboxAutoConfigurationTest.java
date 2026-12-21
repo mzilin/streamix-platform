@@ -20,6 +20,7 @@ class StreamixOutboxAutoConfigurationTest {
 
     @Test
     void registersOutboxRelayProperties_withDefaults() {
+        // Act & Assert
         contextRunner.run(context -> {
             assertThat(context).hasSingleBean(OutboxRelayProperties.class);
 
@@ -35,6 +36,7 @@ class StreamixOutboxAutoConfigurationTest {
 
     @Test
     void registersOutboxRelayProperties_withCustomValues() {
+        // Act & Assert
         contextRunner
                 .withPropertyValues(
                         "streamix.outbox.relay.batch-size=25",
@@ -52,6 +54,7 @@ class StreamixOutboxAutoConfigurationTest {
 
     @Test
     void registersOutboxRetryPolicy() {
+        // Act & Assert
         contextRunner.run(context ->
                 assertThat(context).hasSingleBean(OutboxRetryPolicy.class)
         );
@@ -59,8 +62,10 @@ class StreamixOutboxAutoConfigurationTest {
 
     @Test
     void allowsCustomOutboxRetryPolicyToTakePrecedence() {
+        // Arrange
         OutboxRetryPolicy custom = new OutboxRetryPolicy(1_000L, 10_000L);
 
+        // Act & Assert
         contextRunner
                 .withBean(OutboxRetryPolicy.class, () -> custom)
                 .run(context -> {
@@ -71,6 +76,7 @@ class StreamixOutboxAutoConfigurationTest {
 
     @Test
     void registersDefaultClockWithUtcTimezone() {
+        // Act & Assert
         contextRunner.run(context -> {
             assertThat(context).hasSingleBean(Clock.class);
 
@@ -82,9 +88,11 @@ class StreamixOutboxAutoConfigurationTest {
 
     @Test
     void allowsCustomClockToTakePrecedence() {
+        // Arrange
         Instant fixedInstant = Instant.parse("2026-01-15T10:30:00Z");
         Clock custom = Clock.fixed(fixedInstant, ZoneOffset.UTC);
 
+        // Act & Assert
         contextRunner
                 .withBean(Clock.class, () -> custom)
                 .run(context -> {

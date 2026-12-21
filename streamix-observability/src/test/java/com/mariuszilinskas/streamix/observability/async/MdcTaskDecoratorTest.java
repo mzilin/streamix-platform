@@ -20,12 +20,14 @@ class MdcTaskDecoratorTest {
 
     @Test
     void propagatesMdcToWorkerThread() throws InterruptedException {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         MDC.put(LogContext.MDC_USER_ID, "user-11");
 
         AtomicReference<String> capturedCorrelation = new AtomicReference<>();
         AtomicReference<String> capturedUser = new AtomicReference<>();
 
+        // Act
         Runnable task = decorator.decorate(() -> {
             capturedCorrelation.set(MDC.get(LogContext.MDC_CORRELATION_ID));
             capturedUser.set(MDC.get(LogContext.MDC_USER_ID));
@@ -35,15 +37,19 @@ class MdcTaskDecoratorTest {
         worker.start();
         worker.join();
 
+        // Assert
         assertThat(capturedCorrelation.get()).isEqualTo("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         assertThat(capturedUser.get()).isEqualTo("user-11");
     }
 
     @Test
     void clearsMdcOnWorkerThreadAfterTask() throws InterruptedException {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
 
         AtomicReference<String> afterTaskMdc = new AtomicReference<>();
+
+        // Act
         Runnable task = decorator.decorate(() -> afterTaskMdc.set("before-clear"));
 
         Thread worker = new Thread(() -> {
@@ -54,12 +60,16 @@ class MdcTaskDecoratorTest {
         worker.start();
         worker.join();
 
+        // Assert
         assertThat(afterTaskMdc.get()).isNull();
     }
 
     @Test
     void capturesMdcAtSubmissionNotAtExecution() throws InterruptedException {
+        // Arrange
         MDC.put(LogContext.MDC_CORRELATION_ID, "original-id");
+
+        // Act
         Runnable decorated = decorator.decorate(() -> {});
 
         MDC.put(LogContext.MDC_CORRELATION_ID, "changed-after-decoration");
@@ -72,13 +82,17 @@ class MdcTaskDecoratorTest {
         worker.start();
         worker.join();
 
+        // Assert
         // The worker sees the MDC that was captured at decoration time, then cleared after
         assertThat(capturedCorrelation.get()).isNull();
     }
 
     @Test
     void worksWithEmptyMdc() throws InterruptedException {
+        // Arrange
         AtomicReference<String> capturedCorrelation = new AtomicReference<>("sentinel");
+
+        // Act
         Runnable task = decorator.decorate(() ->
                 capturedCorrelation.set(MDC.get(LogContext.MDC_CORRELATION_ID))
         );
@@ -87,6 +101,7 @@ class MdcTaskDecoratorTest {
         worker.start();
         worker.join();
 
+        // Assert
         assertThat(capturedCorrelation.get()).isNull();
     }
 }

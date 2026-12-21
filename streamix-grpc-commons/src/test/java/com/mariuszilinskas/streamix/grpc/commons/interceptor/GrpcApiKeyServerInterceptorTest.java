@@ -52,23 +52,31 @@ class GrpcApiKeyServerInterceptorTest {
 
     @Test
     void rejectsDuplicateKeysEvenWhenLastKeyIsValid() {
+        // Arrange
         Metadata headers = new Metadata();
         headers.put(SERVICE_NAME_KEY, SERVICE_NAME);
         headers.put(API_KEY_KEY, "wrong-key");
         headers.put(API_KEY_KEY, API_KEY);
 
+        // Act
         interceptor.interceptCall(serverCall, headers, next);
 
+        // Assert
         verify(inboundApiKeyService).isValidApiKey(SERVICE_NAME, null);
         verify(next, never()).startCall(any(), any());
     }
 
     @Test
     void rejectsUnresolvedConfigurationValues() {
+        // Arrange
         Metadata headers = new Metadata();
         headers.put(SERVICE_NAME_KEY, SERVICE_NAME);
         headers.put(API_KEY_KEY, "${UNCONFIGURED_KEY}");
+
+        // Act
         interceptor.interceptCall(serverCall, headers, next);
+
+        // Assert
         verify(serverCall).close(any(), any());
         verify(next, never()).startCall(any(), any());
     }
@@ -82,6 +90,7 @@ class GrpcApiKeyServerInterceptorTest {
 
     @Test
     void allowsCallWhenCredentialsAreValid() {
+        // Arrange
         when(inboundApiKeyService.isValidApiKey(SERVICE_NAME, API_KEY)).thenReturn(true);
         when(serverCall.getMethodDescriptor()).thenReturn(MethodDescriptor.newBuilder()
                 .setFullMethodName("test/Read")
@@ -95,24 +104,30 @@ class GrpcApiKeyServerInterceptorTest {
         headers.put(SERVICE_NAME_KEY, SERVICE_NAME);
         headers.put(API_KEY_KEY, API_KEY);
 
+        // Act
         ServerCall.Listener<Object> result = interceptor.interceptCall(serverCall, headers, next);
 
+        // Assert
         verify(next).startCall(serverCall, headers);
         assertThat(result).isSameAs(listener);
     }
 
     @Test
     void rejectsCallWithUnauthenticatedWhenCredentialsAreInvalid() {
+        // Arrange
         when(inboundApiKeyService.isValidApiKey(SERVICE_NAME, "wrong-key")).thenReturn(false);
 
         Metadata headers = new Metadata();
         headers.put(SERVICE_NAME_KEY, SERVICE_NAME);
         headers.put(API_KEY_KEY, "wrong-key");
 
+        // Act
         interceptor.interceptCall(serverCall, headers, next);
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Status> statusCaptor = ArgumentCaptor.forClass(Status.class);
+
+        // Assert
         verify(serverCall).close(statusCaptor.capture(), any());
         assertThat(statusCaptor.getValue().getCode()).isEqualTo(Status.Code.UNAUTHENTICATED);
         verify(next, never()).startCall(any(), any());
@@ -120,12 +135,16 @@ class GrpcApiKeyServerInterceptorTest {
 
     @Test
     void rejectsCallWhenHeadersAreMissing() {
+        // Arrange
         when(inboundApiKeyService.isValidApiKey(null, null)).thenReturn(false);
 
+        // Act
         interceptor.interceptCall(serverCall, new Metadata(), next);
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Status> statusCaptor = ArgumentCaptor.forClass(Status.class);
+
+        // Assert
         verify(serverCall).close(statusCaptor.capture(), any());
         assertThat(statusCaptor.getValue().getCode()).isEqualTo(Status.Code.UNAUTHENTICATED);
         verify(next, never()).startCall(any(), any());
@@ -133,14 +152,17 @@ class GrpcApiKeyServerInterceptorTest {
 
     @Test
     void returnsNoOpListenerOnRejection() {
+        // Arrange
         when(inboundApiKeyService.isValidApiKey(SERVICE_NAME, "wrong-key")).thenReturn(false);
 
         Metadata headers = new Metadata();
         headers.put(SERVICE_NAME_KEY, SERVICE_NAME);
         headers.put(API_KEY_KEY, "wrong-key");
 
+        // Act
         ServerCall.Listener<Object> result = interceptor.interceptCall(serverCall, headers, next);
 
+        // Assert
         assertThat(result).isNotNull().isNotSameAs(listener);
     }
 
