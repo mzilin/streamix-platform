@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -26,15 +27,30 @@ public class HttpApiKeyFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-        String callerServiceName = request.getHeader(SERVICE_NAME_HEADER);
-        String providedKey = request.getHeader(API_KEY_HEADER);
+        String callerServiceName = getSingleHeader(request, SERVICE_NAME_HEADER);
+        String providedKey = getSingleHeader(request, API_KEY_HEADER);
 
-        if (!inboundApiKeyService.isValidApiKey(callerServiceName, providedKey)) {
+        if (callerServiceName == null || providedKey == null
+                || !inboundApiKeyService.isValidApiKey(callerServiceName, providedKey)) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private static @Nullable String getSingleHeader(HttpServletRequest request, String name) {
+        var values = request.getHeaders(name);
+        if (values == null || !values.hasMoreElements()) {
+            return null;
+        }
+
+        String value = values.nextElement();
+        if (values.hasMoreElements() || value.isBlank() || value.indexOf(',') >= 0) {
+            return null;
+        }
+
+        return value;
     }
 
 }

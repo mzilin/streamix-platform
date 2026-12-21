@@ -6,14 +6,35 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class InboundApiKeyServiceImplTest {
 
-    private static final String SERVICE_NAME = "gateway";
+    private static final String SERVICE_NAME = "infra-gateway";
     private static final String VALID_KEY = "inbound-secret";
 
-    private final SecurityProperties properties = new SecurityProperties(null, Map.of(SERVICE_NAME, VALID_KEY), null);
-    private final InboundApiKeyServiceImpl service = new InboundApiKeyServiceImpl(properties);
+    private final SecurityProperties properties = new SecurityProperties(
+            Map.of(SERVICE_NAME, VALID_KEY, "users-account", "users-key"), null
+    );
+    private final InboundApiKeyServiceImpl service =
+            new InboundApiKeyServiceImpl(properties);
+
+    @Test
+    void requiresTheConfiguredKeyForTheDeclaredCaller() {
+        assertThat(service.isValidApiKey("users-account", VALID_KEY)).isFalse();
+        assertThat(service.isValidApiKey("auth-session", VALID_KEY)).isFalse();
+        assertThat(service.isValidApiKey("users-account", "users-key")).isTrue();
+    }
+
+    @Test
+    void acceptsExplicitlySharedKeys() {
+        var shared = new SecurityProperties(
+                Map.of(SERVICE_NAME, VALID_KEY, "users-account", VALID_KEY), null
+        );
+        var inbound = new InboundApiKeyServiceImpl(shared);
+        assertThat(inbound.isValidApiKey(SERVICE_NAME, VALID_KEY)).isTrue();
+        assertThat(inbound.isValidApiKey("users-account", VALID_KEY)).isTrue();
+    }
 
     @Test
     void returnsTrueWhenKeyIsValid() {
@@ -51,11 +72,10 @@ class InboundApiKeyServiceImplTest {
     }
 
     @Test
-    void returnsFalseWhenNoInboundKeysConfigured() {
-        InboundApiKeyServiceImpl noKeysService = new InboundApiKeyServiceImpl(
-                new SecurityProperties(null, null, null)
-        );
-        assertThat(noKeysService.isValidApiKey(SERVICE_NAME, VALID_KEY)).isFalse();
+    void outboundKeysCannotReplaceInboundKeys() {
+        var outbound = new SecurityProperties(null, Map.of("users-account", "users-key"));
+        assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("inbound");
     }
-
 }

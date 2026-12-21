@@ -1,32 +1,27 @@
 package com.mariuszilinskas.streamix.security.service;
 
+import com.mariuszilinskas.streamix.catalog.StreamixService;
 import com.mariuszilinskas.streamix.security.properties.SecurityProperties;
-import com.mariuszilinskas.streamix.web.constant.Headers;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 
 @RequiredArgsConstructor
-public class OutboundApiKeyServiceImpl implements OutboundApiKeyService {
+public final class OutboundApiKeyServiceImpl implements OutboundApiKeyService {
 
-    private final SecurityProperties securityProperties;
+    private final StreamixService caller;
+    private final SecurityProperties properties;
 
     @Override
-    public String getApiKey(String serviceName) {
-        return resolveApiKey(serviceName);
+    public StreamixService caller() {
+        return caller;
     }
 
     @Override
-    public void apply(String serviceName, HttpHeaders headers) {
-        headers.set(Headers.API_KEY_HEADER, resolveApiKey(serviceName));
-    }
-
-    private String resolveApiKey(String serviceName) {
-        String apiKey = securityProperties.outboundKeys().get(serviceName);
-
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("No outbound API key configured for service: " + serviceName);
+    public String getApiKey(StreamixService target) {
+        String key = properties.outboundKeys().get(target.id());
+        if (key == null) {
+            throw new IllegalStateException("Missing outbound API key for " + target.id());
         }
-
-        return apiKey;
+        return key;
     }
+
 }
