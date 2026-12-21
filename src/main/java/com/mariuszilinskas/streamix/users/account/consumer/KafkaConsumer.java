@@ -19,8 +19,8 @@ public class KafkaConsumer {
     private final UserService userService;
 
     @KafkaListener(
-            topics = "${kafka.topics.identity-verified}",
-            groupId = "${kafka.groups.identity-verification}",
+            topics = "${kafka.topics.user-email-verified}",
+            groupId = "${kafka.groups.email-verification}",
             containerFactory = "kafkaListenerContainerFactory"
     )
     public void handleIdentityVerified(UserEmailVerified event) {
