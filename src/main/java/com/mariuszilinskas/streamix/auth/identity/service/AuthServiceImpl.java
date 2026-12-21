@@ -1,16 +1,15 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.client.SessionFeignClient;
+import com.mariuszilinskas.streamix.auth.identity.client.TokenServiceGrpcClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.*;
-import com.mariuszilinskas.streamix.security.service.OutboundApiKeyService;
 import com.mariuszilinskas.streamix.auth.identity.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
+import com.mariuszilinskas.streamix.masking.service.MaskingService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -19,14 +18,13 @@ public class AuthServiceImpl implements AuthService {
 
     private final JwtService jwtService;
     private final PasswordService passwordService;
-    private final SessionFeignClient sessionFeignClient;
+    private final TokenServiceGrpcClient tokenServiceGrpcClient;
+    private final MaskingService maskingService;
     private final UserService userService;
-    private final OutboundApiKeyService outboundApiKeyService;
 
     @Override
-    @Transactional
     public void authenticateUser(LoginRequest request, HttpServletResponse response) {
-        log.info("Authenticating user [email: {}]", request.email());
+        log.info("Authenticating user [email: {}]", maskingService.maskEmail(request.email()));
 
         AuthDetails authDetails = fetchAuthDetails(request.email());
         IdentityUtils.checkUserSuspended(authDetails.status());
@@ -36,9 +34,7 @@ public class AuthServiceImpl implements AuthService {
         );
         passwordService.verifyPassword(passwordVerificationRequest);
 
-        TokenIssueResponse tokens = sessionFeignClient.issueTokens(
-                outboundApiKeyService.getApiKey("auth-session"), authDetails
-        );
+        TokenIssueResponse tokens = tokenServiceGrpcClient.issueTokens(authDetails);
         jwtService.setAuthCookies(response, tokens.accessToken(), tokens.refreshToken());
     }
 
