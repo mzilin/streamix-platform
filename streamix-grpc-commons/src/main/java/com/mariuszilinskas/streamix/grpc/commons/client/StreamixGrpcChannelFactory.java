@@ -3,8 +3,8 @@ package com.mariuszilinskas.streamix.grpc.commons.client;
 import com.mariuszilinskas.streamix.catalog.StreamixService;
 import io.grpc.Channel;
 
+import java.util.EnumMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
@@ -12,7 +12,7 @@ import java.util.function.Function;
  */
 public final class StreamixGrpcChannelFactory {
 
-    private final Map<StreamixService, Channel> channels = new ConcurrentHashMap<>();
+    private final Map<StreamixService, Channel> channels = new EnumMap<>(StreamixService.class);
     private final Function<StreamixService, Channel> createChannel;
 
     public StreamixGrpcChannelFactory(Map<StreamixService, Channel> channels) {
@@ -23,7 +23,8 @@ public final class StreamixGrpcChannelFactory {
         this.createChannel = createChannel;
     }
 
-    public Channel get(StreamixService target) {
+    // Spring gRPC's factory records created channels in a shared list for shutdown.
+    public synchronized Channel get(StreamixService target) {
         Channel channel = channels.computeIfAbsent(target, createChannel);
         if (channel == null) {
             throw new IllegalStateException("Missing gRPC channel for " + target.id());
