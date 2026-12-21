@@ -6,12 +6,16 @@ dependencyManagement {
 
 dependencies {
     // Streamix
+    api project(':streamix-service-catalog')
+    implementation project(':streamix-observability')
     implementation project(':streamix-security')
     implementation project(':streamix-web-commons')
 
     // Optional framework integrations
     compileOnly 'io.grpc:grpc-api'
     compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
+    compileOnly 'org.springframework.boot:spring-boot-grpc-client'
+    compileOnly 'org.springframework.grpc:spring-grpc-core'
     compileOnly 'org.springframework.cloud:spring-cloud-commons'
     compileOnly 'org.projectlombok:lombok'
 
@@ -21,6 +25,8 @@ dependencies {
     // Testing
     testImplementation 'io.grpc:grpc-api'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-grpc-client'
+    testImplementation 'org.springframework.grpc:spring-grpc-core'
     testImplementation 'org.springframework.cloud:spring-cloud-commons'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
