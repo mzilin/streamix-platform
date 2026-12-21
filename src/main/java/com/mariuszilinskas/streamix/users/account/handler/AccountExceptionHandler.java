@@ -27,7 +27,7 @@ public class AccountExceptionHandler extends CommonExceptionHandler {
 
     @ExceptionHandler(PasswordValidationException.class)
     public ResponseEntity<ErrorResponse> handlePasswordCheckException(PasswordValidationException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        return buildErrorResponse(ex.getMessage(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(RegistrationConflictException.class)
