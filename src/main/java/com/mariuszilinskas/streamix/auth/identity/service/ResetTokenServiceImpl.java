@@ -3,10 +3,11 @@ package com.mariuszilinskas.streamix.auth.identity.service;
 import com.mariuszilinskas.streamix.auth.identity.model.ResetToken;
 import com.mariuszilinskas.streamix.auth.identity.repository.ResetTokenRepository;
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
-import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
+import com.mariuszilinskas.streamix.auth.identity.exception.ResetTokenValidationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -46,12 +47,18 @@ public class ResetTokenServiceImpl implements ResetTokenService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public ResetToken findResetToken(String rawToken) {
+    @Transactional(propagation = Propagation.MANDATORY)
+    public UUID consumeResetToken(String rawToken) {
         String tokenHash = IdentityUtils.sha256Hex(rawToken);
+        var token = resetTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(ResetTokenValidationException::new);
 
-        return resetTokenRepository.findByTokenHash(tokenHash)
-                .orElseThrow(() -> new ResourceNotFoundException(ResetToken.class, "token", "invalid"));
+        if (!token.getExpiryDate().isAfter(clock.instant())) {
+            throw new ResetTokenValidationException();
+        }
+
+        resetTokenRepository.delete(token);
+        return token.getUserId();
     }
 
     @Override
