@@ -1,13 +1,11 @@
 package com.mariuszilinskas.streamix.users.account.controller;
 
-import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateUserRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UserResponse;
 import com.mariuszilinskas.streamix.users.account.service.UserService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -49,22 +47,6 @@ public class UserController {
             @Valid @RequestBody UpdateEmailRequest request
     ) {
         UpdateEmailResponse response = userService.updateUserEmail(userId, request);
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/auth-details/by-email")
-    public ResponseEntity<AuthDetailsResponse> getUserAuthDetailsByEmail(
-            @Valid @Email @RequestParam String email
-    ){
-        AuthDetailsResponse response = userService.getUserAuthDetailsByEmail(email);
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/auth-details/by-userid")
-    public ResponseEntity<AuthDetailsResponse> getUserAuthDetailsByUserId(
-            @Valid @RequestParam UUID userId
-    ){
-        AuthDetailsResponse response = userService.getUserAuthDetailsByUserId(userId);
         return ResponseEntity.ok(response);
     }
 

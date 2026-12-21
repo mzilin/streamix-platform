@@ -17,6 +17,5 @@ public record UpdateEmailRequest(
 ) {
         public UpdateEmailRequest {
                 if (email != null) email = email.trim().toLowerCase();
-                if (password != null) password = password.trim();
         }
 }

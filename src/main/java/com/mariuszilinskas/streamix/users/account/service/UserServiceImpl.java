@@ -3,7 +3,7 @@ package com.mariuszilinskas.streamix.users.account.service;
 
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
-import com.mariuszilinskas.streamix.users.account.client.IdentityFeignClient;
+import com.mariuszilinskas.streamix.users.account.client.IdentityServiceGrpcClient;
 import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
@@ -31,7 +31,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final IdentityFeignClient identityFeignClient;
+    private final IdentityServiceGrpcClient identityServiceGrpcClient;
     private final FieldEncryptionService encryptionService;
     private final DeterministicHashService deterministicHashService;
     private final UserMapper userMapper;
@@ -62,7 +62,7 @@ public class UserServiceImpl implements UserService {
                 now
         );
 
-        user = userRepository.save(user);
+        user = userRepository.saveAndFlush(user);
 
         return userMapper.toUserResponse(user);
     }
@@ -97,10 +97,8 @@ public class UserServiceImpl implements UserService {
     public UpdateEmailResponse updateUserEmail(UUID userId, UpdateEmailRequest request) {
         log.info("Updating user email [userId: '{}']", userId);
 
+        identityServiceGrpcClient.verifyPassword(userId, request.password());
         User user = findUserById(userId);
-
-        // TODO: rethink this
-//        verifyPassword(new VerifyPasswordRequest(userId, request.password()));
 
         String emailHash = hashEmail(request.email());
 
@@ -109,8 +107,6 @@ public class UserServiceImpl implements UserService {
         }
 
         user.changeEmail(encrypt(request.email()), emailHash, clock.instant());
-
-//        rabbitMQProducer.sendResetPasscodeMessage(userId);
 
         return userMapper.toUpdateEmailResponse(user);
     }
