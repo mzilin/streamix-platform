@@ -25,10 +25,10 @@ eureka:
 streamix:
   security:
     inbound-keys:
-      gateway: dummy-key
+      infra-gateway: dummy-key
+      users-account: dummy-key
     outbound-keys:
       users-account: dummy-key
-      users-profile: dummy-key
       auth-session: dummy-key
   cryptography:
     provider: local
