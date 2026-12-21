@@ -1,2 +1,4 @@
 com.mariuszilinskas.streamix.grpc.commons.config.GrpcCommonsAutoConfiguration
 com.mariuszilinskas.streamix.grpc.commons.discovery.GrpcDiscoveryAutoConfiguration
+com.mariuszilinskas.streamix.grpc.commons.config.StreamixGrpcClientAutoConfiguration
+com.mariuszilinskas.streamix.grpc.commons.config.StreamixGrpcServerAutoConfiguration

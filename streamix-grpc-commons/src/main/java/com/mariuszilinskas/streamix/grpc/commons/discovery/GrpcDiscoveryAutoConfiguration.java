@@ -8,10 +8,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.context.annotation.Bean;
+import org.springframework.grpc.client.GrpcChannelFactory;
 
-@AutoConfiguration(after = CompositeDiscoveryClientAutoConfiguration.class)
-@ConditionalOnClass({DiscoveryClient.class, NameResolverRegistry.class})
-@ConditionalOnBean(DiscoveryClient.class)
+@AutoConfiguration(
+        after = CompositeDiscoveryClientAutoConfiguration.class,
+        afterName = "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration"
+)
+@ConditionalOnClass({DiscoveryClient.class, NameResolverRegistry.class, GrpcChannelFactory.class})
+@ConditionalOnBean({DiscoveryClient.class, GrpcChannelFactory.class})
 public class GrpcDiscoveryAutoConfiguration {
 
     @Bean

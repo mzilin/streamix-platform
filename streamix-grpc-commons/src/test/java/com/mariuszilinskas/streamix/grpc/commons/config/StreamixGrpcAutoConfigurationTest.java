@@ -1,0 +1,136 @@
+package com.mariuszilinskas.streamix.grpc.commons.config;
+
+import com.mariuszilinskas.streamix.grpc.commons.client.StreamixGrpcChannelFactory;
+import com.mariuszilinskas.streamix.grpc.commons.interceptor.GrpcApiKeyClientInterceptor;
+import com.mariuszilinskas.streamix.grpc.commons.interceptor.GrpcApiKeyServerInterceptor;
+import com.mariuszilinskas.streamix.grpc.commons.security.GrpcAccessPolicy;
+import com.mariuszilinskas.streamix.observability.grpc.GrpcClientInterceptor;
+import com.mariuszilinskas.streamix.observability.grpc.GrpcServerInterceptor;
+import com.mariuszilinskas.streamix.security.config.StreamixApiKeyAutoConfiguration;
+import io.grpc.Channel;
+import io.grpc.ManagedChannel;
+import io.grpc.MethodDescriptor;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.grpc.client.autoconfigure.GrpcClientProperties;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.grpc.client.ChannelBuilderOptions;
+import org.springframework.grpc.client.GrpcChannelFactory;
+import org.springframework.grpc.client.interceptor.DefaultDeadlineSetupClientInterceptor;
+import org.springframework.grpc.server.GlobalServerInterceptor;
+import org.springframework.grpc.server.GrpcServerFactory;
+
+import static com.mariuszilinskas.streamix.catalog.StreamixService.*;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class StreamixGrpcAutoConfigurationTest {
+
+    private final ApplicationContextRunner context = new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(
+                    GrpcCommonsAutoConfiguration.class,
+                    StreamixGrpcClientAutoConfiguration.class,
+                    StreamixGrpcServerAutoConfiguration.class
+            ));
+
+    @Test
+    void noTransportRequiresNoCredentials() {
+        context.run(app -> assertThat(app)
+                .doesNotHaveBean(StreamixGrpcChannelFactory.class)
+                .doesNotHaveBean(GrpcApiKeyServerInterceptor.class));
+    }
+
+    @Test
+    void legacyWiringDoesNotAcquireAdditionalInterceptors() {
+        context.withBean(GrpcChannelFactory.class, () -> mock(GrpcChannelFactory.class))
+                .withBean(Channel.class, () -> mock(Channel.class))
+                .withBean(GrpcServerFactory.class, () -> mock(GrpcServerFactory.class))
+                .withBean(GrpcApiKeyServerInterceptor.class,
+                        () -> mock(GrpcApiKeyServerInterceptor.class))
+                .run(app -> assertThat(app)
+                        .doesNotHaveBean(StreamixGrpcChannelFactory.class)
+                        .doesNotHaveBean("streamixGrpcServerObservability")
+                        .hasSingleBean(GrpcApiKeyServerInterceptor.class));
+    }
+
+    @Test
+    void clientReusesOneChannelAndInstallsInterceptorsInOrder() {
+        var factory = mock(GrpcChannelFactory.class);
+        var channel = mock(ManagedChannel.class);
+        when(factory.createChannel(eq("users-account"), any())).thenReturn(channel);
+        client(factory, "static://localhost:9110", "account-test").run(app -> {
+            var channels = app.getBean(StreamixGrpcChannelFactory.class);
+            var first = channels.get(USERS_ACCOUNT);
+            assertThat(first).isSameAs(channel);
+            assertThat(channels.get(USERS_ACCOUNT)).isSameAs(first);
+            assertThatThrownBy(() -> channels.get(AUTH_SESSION))
+                    .isInstanceOf(IllegalStateException.class);
+            var options = ArgumentCaptor.forClass(ChannelBuilderOptions.class);
+            verify(factory).createChannel(eq("users-account"), options.capture());
+            var interceptors = options.getValue().interceptors();
+            assertThat(interceptors).hasSize(3);
+            assertThat(interceptors.get(0)).isInstanceOf(GrpcClientInterceptor.class);
+            assertThat(interceptors.get(1)).isInstanceOf(GrpcApiKeyClientInterceptor.class);
+            assertThat(interceptors.get(2))
+                    .isInstanceOf(DefaultDeadlineSetupClientInterceptor.class);
+        });
+    }
+
+    @Test
+    void rejectsMisroutedChannelsAndUnresolvedCredentialsBeforeOpeningChannels() {
+        var factory = mock(GrpcChannelFactory.class);
+        client(factory, "discovery:///auth-session", "account-test")
+                .run(app -> assertThat(app).hasFailed());
+        client(factory, "static://localhost:9110", "${UNSET}")
+                .run(app -> assertThat(app).hasFailed());
+        verifyNoInteractions(factory);
+    }
+
+    private ApplicationContextRunner client(GrpcChannelFactory factory, String uri, String key) {
+        var clients = new GrpcClientProperties();
+        var config = new GrpcClientProperties.Channel();
+        config.setTarget(uri);
+        clients.getChannel().put("users-account", config);
+        return context
+                .withConfiguration(AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class))
+                .withPropertyValues(
+                        "spring.application.name=auth-identity",
+                        "streamix.security.outbound-keys.users-account=" + key,
+                        "spring.profiles.active=test",
+                        "spring.grpc.client.channel.users-account.target=" + uri
+                )
+                .withBean(GrpcClientProperties.class, () -> clients)
+                .withBean(GrpcChannelFactory.class, () -> factory)
+                .withBean(GrpcClientInterceptor.class, GrpcClientInterceptor::new);
+    }
+
+    @Test
+    void requiresPolicyAndInboundKeysButAllowsExplicitGatewayAccess() {
+        var method = mock(MethodDescriptor.class);
+        when(method.getFullMethodName()).thenReturn("test.Example/Read");
+        var policy = GrpcAccessPolicy.builder().allow(method, INFRA_GATEWAY).build();
+        assertThat(policy.callersByMethod().get("test.Example/Read"))
+                .containsExactly("infra-gateway");
+
+        var server = context
+                .withConfiguration(AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class))
+                .withPropertyValues("spring.application.name=auth-identity")
+                .withBean(GrpcServerFactory.class, () -> mock(GrpcServerFactory.class))
+                .withBean(GrpcServerInterceptor.class,
+                        () -> new GrpcServerInterceptor("auth-identity", "test"));
+        String gatewayKey = "streamix.security.inbound-keys.infra-gateway=gateway-test";
+        server.withPropertyValues(gatewayKey).run(app -> assertThat(app).hasFailed());
+        server.withBean(GrpcAccessPolicy.class, () -> policy)
+                .withPropertyValues("streamix.security.outbound-keys.users-account=users-test")
+                .run(app -> assertThat(app).hasFailed());
+        server.withBean(GrpcAccessPolicy.class, () -> policy)
+                .withPropertyValues(gatewayKey)
+                .run(app -> {
+                    assertThat(app).hasSingleBean(GrpcApiKeyServerInterceptor.class);
+                    assertThat(app.getBeansWithAnnotation(GlobalServerInterceptor.class))
+                            .containsOnlyKeys("grpcApiKeyServerInterceptor",
+                                    "streamixGrpcServerObservability");
+                });
+    }
+}

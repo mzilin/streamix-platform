@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.grpc.commons.interceptor;
 
-import com.mariuszilinskas.streamix.security.properties.SecurityProperties;
+import com.mariuszilinskas.streamix.catalog.StreamixService;
 import com.mariuszilinskas.streamix.security.service.OutboundApiKeyService;
 import io.grpc.CallOptions;
 import io.grpc.Channel;
@@ -15,22 +15,16 @@ import static com.mariuszilinskas.streamix.grpc.commons.interceptor.GrpcMetadata
 
 public final class GrpcApiKeyClientInterceptor implements ClientInterceptor {
 
-    private final String targetServiceName;
-    private final String callerServiceName;
+    private final StreamixService targetService;
     private final OutboundApiKeyService outboundApiKeyService;
 
     public GrpcApiKeyClientInterceptor(
-            String targetServiceName,
-            SecurityProperties securityProperties,
+            StreamixService targetService,
             OutboundApiKeyService outboundApiKeyService
     ) {
-        String name = securityProperties.serviceName();
-        if (name == null || name.isBlank()) {
-            throw new IllegalStateException("streamix.security.service-name must be configured");
-        }
-        this.targetServiceName = targetServiceName;
-        this.callerServiceName = name;
+        this.targetService = targetService;
         this.outboundApiKeyService = outboundApiKeyService;
+        outboundApiKeyService.getApiKey(targetService);
     }
 
     @Override
@@ -43,19 +37,16 @@ public final class GrpcApiKeyClientInterceptor implements ClientInterceptor {
         return new ForwardingClientCall.SimpleForwardingClientCall<>(call) {
             @Override
             public void start(Listener<RespT> responseListener, Metadata headers) {
+                String caller = outboundApiKeyService.caller().id();
+                String apiKey = outboundApiKeyService.getApiKey(targetService);
+
                 headers.discardAll(SERVICE_NAME_KEY);
                 headers.discardAll(API_KEY_KEY);
-                headers.put(SERVICE_NAME_KEY, callerServiceName);
-                String key = outboundApiKeyService.getApiKey(targetServiceName);
-                if (key.startsWith("${")) {
-                    throw new IllegalStateException(
-                            "Unresolved outbound API key for " + targetServiceName
-                    );
-                }
-                headers.put(API_KEY_KEY, key);
+                headers.put(SERVICE_NAME_KEY, caller);
+                headers.put(API_KEY_KEY, apiKey);
+
                 super.start(responseListener, headers);
             }
         };
     }
-
 }

@@ -1,6 +1,5 @@
 package com.mariuszilinskas.streamix.grpc.commons.interceptor;
 
-import com.mariuszilinskas.streamix.security.properties.SecurityProperties;
 import com.mariuszilinskas.streamix.security.service.OutboundApiKeyService;
 import com.mariuszilinskas.streamix.web.constant.Headers;
 import io.grpc.CallOptions;
@@ -13,8 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Map;
-
+import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
+import static com.mariuszilinskas.streamix.catalog.StreamixService.USERS_ACCOUNT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,16 +24,12 @@ import static org.mockito.Mockito.when;
 class GrpcApiKeyClientInterceptorTest {
 
     private static final String CALLER_SERVICE = "auth-identity";
-    private static final String TARGET_SERVICE = "users-account";
     private static final String API_KEY = "secret-key";
 
     private static final Metadata.Key<String> SERVICE_NAME_KEY =
             Metadata.Key.of(Headers.SERVICE_NAME_HEADER, Metadata.ASCII_STRING_MARSHALLER);
     private static final Metadata.Key<String> API_KEY_KEY =
             Metadata.Key.of(Headers.API_KEY_HEADER, Metadata.ASCII_STRING_MARSHALLER);
-
-    private final SecurityProperties securityProperties =
-            new SecurityProperties(CALLER_SERVICE, Map.of(), Map.of());
 
     @Mock
     private OutboundApiKeyService outboundApiKeyService;
@@ -49,13 +44,14 @@ class GrpcApiKeyClientInterceptorTest {
     @Test
     @SuppressWarnings("unchecked")
     void addsServiceNameAndApiKeyToOutgoingMetadata() {
-        when(outboundApiKeyService.getApiKey(TARGET_SERVICE)).thenReturn(API_KEY);
+        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenReturn(API_KEY);
+        when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
-        var interceptor = new GrpcApiKeyClientInterceptor(TARGET_SERVICE, securityProperties, outboundApiKeyService);
+        var interceptor = new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
-        ClientCall<Object, Object> call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
+        var call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
 
         Metadata headers = new Metadata();
         call.start(mock(ClientCall.Listener.class), headers);
@@ -67,13 +63,14 @@ class GrpcApiKeyClientInterceptorTest {
     @Test
     @SuppressWarnings("unchecked")
     void replacesExistingMetadataKeys() {
-        when(outboundApiKeyService.getApiKey(TARGET_SERVICE)).thenReturn(API_KEY);
+        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenReturn(API_KEY);
+        when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
-        var interceptor = new GrpcApiKeyClientInterceptor(TARGET_SERVICE, securityProperties, outboundApiKeyService);
+        var interceptor = new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
-        ClientCall<Object, Object> call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
+        var call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
 
         Metadata headers = new Metadata();
         headers.put(SERVICE_NAME_KEY, "stale-service");
@@ -85,35 +82,13 @@ class GrpcApiKeyClientInterceptorTest {
     }
 
     @Test
-    void throwsAtConstructionWhenServiceNameIsNull() {
-        SecurityProperties noName = new SecurityProperties(null, Map.of(), Map.of());
-        assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(TARGET_SERVICE, noName, outboundApiKeyService))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("streamix.security.service-name");
-    }
+    void rejectsMissingTargetKeyBeforeFirstCall() {
+        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT))
+                .thenThrow(new IllegalStateException("Missing USERS key"));
 
-    @Test
-    void throwsAtConstructionWhenServiceNameIsBlank() {
-        SecurityProperties blankName = new SecurityProperties("  ", Map.of(), Map.of());
-        assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(TARGET_SERVICE, blankName, outboundApiKeyService))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("streamix.security.service-name");
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
-    void throwsAtCallTimeWhenOutboundKeyIsMissing() {
-        when(outboundApiKeyService.getApiKey(TARGET_SERVICE))
-                .thenThrow(new IllegalStateException("No outbound API key configured for service: " + TARGET_SERVICE));
-        when(channel.newCall(any(), any())).thenReturn(clientCall);
-
-        var interceptor = new GrpcApiKeyClientInterceptor(TARGET_SERVICE, securityProperties, outboundApiKeyService);
-
-        MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
-        ClientCall<Object, Object> call = interceptor.interceptCall(method, CallOptions.DEFAULT, channel);
-
-        assertThatThrownBy(() -> call.start(mock(ClientCall.Listener.class), new Metadata()))
+        assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(
+                USERS_ACCOUNT, outboundApiKeyService
+        ))
                 .isInstanceOf(IllegalStateException.class);
     }
-
 }
