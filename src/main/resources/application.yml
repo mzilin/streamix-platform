@@ -39,6 +39,9 @@ spring:
     properties:
       hibernate:
         default_schema: streamix_account
+  grpc:
+    server:
+      port: 9110
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -63,6 +66,8 @@ eureka:
       defaultZone: http://localhost:8761/eureka
   instance:
     prefer-ip-address: true
+    metadata-map:
+      "[gRPC_port]": ${spring.grpc.server.port}
 
 # Messaging configuration
 kafka:
@@ -78,8 +83,11 @@ kafka:
 streamix:
   security:
     inbound-keys:
-      gateway: ${GATEWAY_API_KEY}
-      auth-identity: ${AUTH_IDENTITY_API_KEY}
+      infra-gateway: ${GATEWAY_ACCOUNT_API_KEY}
+      auth-identity: ${IDENTITY_ACCOUNT_API_KEY}
+      auth-session: ${SESSION_ACCOUNT_API_KEY}
+    outbound-keys:
+      auth-identity: ${ACCOUNT_IDENTITY_API_KEY}
   cryptography:
     hmac-key: ${HMAC_KEY}
   messaging:
