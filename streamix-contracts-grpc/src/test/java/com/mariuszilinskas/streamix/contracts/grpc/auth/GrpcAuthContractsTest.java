@@ -1,9 +1,9 @@
 package com.mariuszilinskas.streamix.contracts.grpc.auth;
 
 import com.google.protobuf.Descriptors.FieldDescriptor;
-import com.mariuszilinskas.streamix.contracts.grpc.common.UserAuthority;
-import com.mariuszilinskas.streamix.contracts.grpc.common.UserRole;
-import com.mariuszilinskas.streamix.contracts.grpc.common.UserStatus;
+import com.mariuszilinskas.streamix.contracts.grpc.user.UserAuthority;
+import com.mariuszilinskas.streamix.contracts.grpc.user.UserRole;
+import com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
