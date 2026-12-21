@@ -15,6 +15,5 @@ public record LoginRequest(
 ) {
         public LoginRequest {
                 if (email != null) email = email.trim().toLowerCase();
-                if (password != null) password = password.trim();
         }
 }
