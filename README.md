@@ -353,8 +353,9 @@ The client attaches correlation metadata, the local ID and destination key,
 and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000.
 An explicit call deadline takes precedence.
 
-Migrate all stubs in a service together. Existing explicit `Channel` beans disable
-the shared channel factory. An existing `GrpcApiKeyServerInterceptor` leaves server
+Explicit `Channel` beans can coexist with the shared channel factory. Provide a
+`StreamixGrpcChannelFactory` bean to replace the default. An existing
+`GrpcApiKeyServerInterceptor` leaves server
 interceptor wiring with the application. Remove that wiring and per-service
 observability annotations together when adopting `GrpcAccessPolicy`.
 
@@ -366,6 +367,8 @@ DNS remains the default for unqualified addresses. Configure
 `spring.grpc.client.channel.<id>` only for overrides. TLS and other channel settings
 can omit `target` to keep catalog discovery. An explicit `static://host:port` target
 requires the `dev`, `local`, `ci` or `test` profile.
+The factory validates configured catalog targets and credentials at startup.
+Spring creates a channel when a stub requests it and applies the named settings then.
 
 Advertise the gRPC server port in Eureka.
 
