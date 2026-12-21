@@ -4,6 +4,7 @@ import com.mariuszilinskas.streamix.web.exception.DownstreamServiceException;
 import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.EntityLimitExceededException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
+import com.mariuszilinskas.streamix.web.exception.ServiceUnavailableException;
 import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
 import com.mariuszilinskas.streamix.web.response.error.FieldErrorResponse;
 import jakarta.validation.ConstraintViolationException;
@@ -95,6 +96,11 @@ public abstract class CommonExceptionHandler {
     @ExceptionHandler(EntityLimitExceededException.class)
     public ResponseEntity<ErrorResponse> handleEntityLimitExceededException(EntityLimitExceededException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleServiceUnavailable(ServiceUnavailableException ex) {
+        return buildErrorResponse(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     @ExceptionHandler(DownstreamServiceException.class)
