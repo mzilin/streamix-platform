@@ -1,7 +1,5 @@
 package com.mariuszilinskas.streamix.auth.session.controller;
 
-import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
-import com.mariuszilinskas.streamix.auth.session.dto.TokenIssueResponse;
 import com.mariuszilinskas.streamix.auth.session.service.SessionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,8 +9,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
+
 /**
- * Handles token issuance, rotation, and logout endpoints.
+ * Handles token rotation and logout endpoints.
  */
 @RestController
 @RequestMapping()
@@ -20,12 +20,6 @@ import java.util.UUID;
 public class SessionController {
 
     private final SessionService sessionService;
-
-    @PostMapping("/token/issue")
-    public ResponseEntity<TokenIssueResponse> issueTokens(@RequestBody AuthDetails authDetails) {
-        TokenIssueResponse response = sessionService.issueTokens(authDetails);
-        return ResponseEntity.ok(response);
-    }
 
     @PostMapping("/token")
     public ResponseEntity<Void> refreshTokens(
@@ -36,9 +30,9 @@ public class SessionController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/logout/{userId}")
+    @PostMapping("/logout")
     public ResponseEntity<Void> logoutUser(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             HttpServletRequest request,
             HttpServletResponse response
     ) {
