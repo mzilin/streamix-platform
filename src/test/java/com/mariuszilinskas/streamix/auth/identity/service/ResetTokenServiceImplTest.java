@@ -1,167 +1,148 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.exception.ResourceNotFoundException;
+import com.mariuszilinskas.streamix.auth.identity.exception.ResetTokenValidationException;
 import com.mariuszilinskas.streamix.auth.identity.model.ResetToken;
 import com.mariuszilinskas.streamix.auth.identity.repository.ResetTokenRepository;
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class ResetTokenServiceImplTest {
-
-    @Mock
-    private TokenGenerationService tokenGenerationService;
+class ResetTokenServiceImplTest {
 
     @Mock
     private ResetTokenRepository resetTokenRepository;
+    @Mock
+    private TokenGenerationService tokenGenerationService;
 
-    @InjectMocks
     private ResetTokenServiceImpl resetTokenService;
-
-    private final UUID userId = UUID.randomUUID();
-    private final ResetToken resetToken = new ResetToken(userId);
-    private final String token = RandomStringUtils.secure().nextAlphanumeric(20);
-
-    // ------------------------------------
+    private UUID userId;
+    private Instant now;
+    private Instant expiryDate;
+    private String rawToken;
+    private String tokenHash;
 
     @BeforeEach
     void setUp() {
-        resetToken.setToken(token);
-        resetToken.setExpiryDate(Instant.now().plusMillis(IdentityUtils.FIFTEEN_MINUTES_IN_MILLIS));
+        now = Instant.parse("2026-01-01T00:00:00Z");
+        expiryDate = now.plus(IdentityUtils.RESET_TOKEN_TTL);
+        Clock clock = Clock.fixed(now, ZoneOffset.UTC);
+        resetTokenService = new ResetTokenServiceImpl(
+                resetTokenRepository,
+                tokenGenerationService,
+                clock
+        );
+        userId = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        rawToken = "ab".repeat(32);
+        tokenHash = IdentityUtils.sha256Hex(rawToken);
     }
 
-    // ------------------------------------
-
     @Test
-    void testCreateResetToken_NewToken() {
+    void createsATokenAndStoresItsHash() {
         // Arrange
-        ArgumentCaptor<ResetToken> captor = ArgumentCaptor.forClass(ResetToken.class);
-
         when(resetTokenRepository.findByUserId(userId)).thenReturn(Optional.empty());
-        when(tokenGenerationService.generateResetToken()).thenReturn(resetToken.getToken());
-        when(resetTokenRepository.save(captor.capture())).thenReturn(resetToken);
+        when(tokenGenerationService.generateToken()).thenReturn(rawToken);
 
         // Act
-        resetTokenService.createResetToken(userId);
+        String issuedToken = resetTokenService.createResetToken(userId);
 
         // Assert
-        verify(resetTokenRepository, times(1)).findByUserId(userId);
-        verify(resetTokenRepository, times(1)).save(captor.capture());
-
+        var captor = ArgumentCaptor.forClass(ResetToken.class);
+        verify(resetTokenRepository).save(captor.capture());
         ResetToken savedToken = captor.getValue();
+        assertEquals(rawToken, issuedToken);
         assertEquals(userId, savedToken.getUserId());
-        assertEquals(resetToken.getToken(), savedToken.getToken());
-        assertEquals(resetToken.getExpiryDate().toEpochMilli(), savedToken.getExpiryDate().toEpochMilli(), 1000);
+        assertEquals(tokenHash, savedToken.getTokenHash());
+        assertEquals(expiryDate, savedToken.getExpiryDate());
     }
 
     @Test
-    void testCreateResetToken_ExistingToken() {
+    void rotatesAnExistingTokenAndRenewsItsExpiry() {
         // Arrange
-        UUID existingUserId = UUID.randomUUID();
-        resetToken.setUserId(existingUserId);
-        ArgumentCaptor<ResetToken> captor = ArgumentCaptor.forClass(ResetToken.class);
-
-        when(resetTokenRepository.findByUserId(existingUserId)).thenReturn(Optional.of(resetToken));
-        when(tokenGenerationService.generateResetToken()).thenReturn(resetToken.getToken());
-        when(resetTokenRepository.save(captor.capture())).thenReturn(resetToken);
+        var storedToken = new ResetToken(userId, IdentityUtils.sha256Hex("cd".repeat(32)), now);
+        ReflectionTestUtils.setField(storedToken, "id", userId);
+        when(resetTokenRepository.findByUserId(userId)).thenReturn(Optional.of(storedToken));
+        when(tokenGenerationService.generateToken()).thenReturn(rawToken);
 
         // Act
-        resetTokenService.createResetToken(existingUserId);
+        String issuedToken = resetTokenService.createResetToken(userId);
 
         // Assert
-        verify(resetTokenRepository, times(1)).findByUserId(existingUserId);
-        verify(resetTokenRepository, times(1)).save(captor.capture());
-
-        ResetToken savedToken = captor.getValue();
-        assertEquals(existingUserId, savedToken.getUserId());
-        assertEquals(resetToken.getToken(), savedToken.getToken());
-        assertEquals(resetToken.getExpiryDate().toEpochMilli(), savedToken.getExpiryDate().toEpochMilli(), 1000);
+        verify(resetTokenRepository).save(storedToken);
+        assertEquals(rawToken, issuedToken);
+        assertEquals(tokenHash, storedToken.getTokenHash());
+        assertEquals(expiryDate, storedToken.getExpiryDate());
     }
 
-    // ------------------------------------
-
     @Test
-    void testFindResetToken_Success() {
+    void consumesAValidTokenByHash() {
         // Arrange
-        when(resetTokenRepository.findByToken(resetToken.getToken())).thenReturn(Optional.of(resetToken));
+        var storedToken = new ResetToken(userId, tokenHash, expiryDate);
+        when(resetTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.of(storedToken));
 
         // Act
-        ResetToken foundToken = resetTokenService.findResetToken(resetToken.getToken());
+        UUID tokenOwner = resetTokenService.consumeResetToken(rawToken);
 
         // Assert
-        verify(resetTokenRepository, times(1)).findByToken(resetToken.getToken());
-
-        assertEquals(resetToken.getToken(), foundToken.getToken());
-        assertEquals(resetToken.getUserId(), foundToken.getUserId());
-        assertEquals(resetToken.getExpiryDate(), foundToken.getExpiryDate());
+        assertEquals(userId, tokenOwner);
+        verify(resetTokenRepository).delete(storedToken);
     }
 
     @Test
-    void testFindResetToken_NotFound() {
+    void rejectsAnUnknownToken() {
         // Arrange
-        when(resetTokenRepository.findByToken(resetToken.getToken())).thenReturn(Optional.empty());
+        when(resetTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> resetTokenService.findResetToken(resetToken.getToken()));
+        assertThrows(
+                ResetTokenValidationException.class,
+                () -> resetTokenService.consumeResetToken(rawToken)
+        );
 
         // Assert
-        verify(resetTokenRepository, times(1)).findByToken(resetToken.getToken());
+        verify(resetTokenRepository, never()).delete(any(ResetToken.class));
     }
 
-    // ------------------------------------
+    @Test
+    void rejectsATokenAtItsExpiryTime() {
+        // Arrange
+        var expiredToken = new ResetToken(userId, tokenHash, now);
+        when(resetTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.of(expiredToken));
+
+        // Act & Assert
+        assertThrows(
+                ResetTokenValidationException.class,
+                () -> resetTokenService.consumeResetToken(rawToken)
+        );
+
+        // Assert
+        verify(resetTokenRepository, never()).delete(any(ResetToken.class));
+    }
 
     @Test
-    void testDeleteResetToken_Success() {
-        // Arrange
-        doNothing().when(resetTokenRepository).deleteByUserId(userId);
-
+    void deletesUserResetTokens() {
         // Act
         resetTokenService.deleteUserResetTokens(userId);
 
         // Assert
-        verify(resetTokenRepository, times(1)).deleteByUserId(userId);
-
-        when(resetTokenRepository.findByUserId(userId)).thenReturn(Optional.empty());
-        assertFalse(resetTokenRepository.findByUserId(userId).isPresent());
+        verify(resetTokenRepository).deleteByUserId(userId);
     }
-
-    @Test
-    void testDeleteResetToken_NonExistingToken() {
-        // Arrange
-        UUID nonExistentUserId = UUID.randomUUID();
-        doNothing().when(resetTokenRepository).deleteByUserId(nonExistentUserId);
-
-        // Act
-        resetTokenService.deleteUserResetTokens(nonExistentUserId);
-
-        // Assert
-        verify(resetTokenRepository, times(1)).deleteByUserId(nonExistentUserId);
-    }
-
-    // ------------------------------------
-
-    @Test
-    void testDeleteExpiredResetTokens_Success() {
-        // Act
-        resetTokenService.deleteExpiredResetTokens();
-
-        // Assert
-        verify(resetTokenRepository, times(1)).deleteAllByExpiryDateBefore(any(Instant.class));
-    }
-
 }

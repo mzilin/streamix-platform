@@ -1,12 +1,16 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.client.SessionFeignClient;
-import com.mariuszilinskas.streamix.auth.identity.dto.*;
+import com.mariuszilinskas.streamix.auth.identity.client.TokenServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.dto.AuthDetails;
+import com.mariuszilinskas.streamix.auth.identity.dto.LoginRequest;
+import com.mariuszilinskas.streamix.auth.identity.dto.PasswordVerificationRequest;
+import com.mariuszilinskas.streamix.auth.identity.dto.TokenIssueResponse;
+import com.mariuszilinskas.streamix.auth.identity.exception.CredentialsValidationException;
+import com.mariuszilinskas.streamix.auth.identity.exception.UserStatusAccessException;
 import com.mariuszilinskas.streamix.auth.identity.model.UserRole;
 import com.mariuszilinskas.streamix.auth.identity.model.UserStatus;
-import com.mariuszilinskas.streamix.auth.identity.exception.*;
+import com.mariuszilinskas.streamix.masking.service.MaskingService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
-import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,121 +22,116 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class AuthServiceImplTest {
+class AuthServiceImplTest {
 
     @Mock
     private JwtService jwtService;
-
     @Mock
     private PasswordService passwordService;
-
     @Mock
-    private SessionFeignClient sessionFeignClient;
-
+    private TokenServiceGrpcClient tokenServiceGrpcClient;
+    @Mock
+    private MaskingService maskingService;
     @Mock
     private UserService userService;
 
     @InjectMocks
     private AuthServiceImpl authService;
 
-    private final UUID userId = UUID.randomUUID();
-    private HttpServletResponse mockResponse;
+    private LoginRequest loginRequest;
+    private PasswordVerificationRequest passwordRequest;
+    private MockHttpServletResponse response;
     private AuthDetails authDetails;
-
-    // ------------------------------------
 
     @BeforeEach
     void setUp() {
-        mockResponse = new MockHttpServletResponse();
+        UUID userId = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        loginRequest = new LoginRequest("user@example.com", "Password1!");
+        passwordRequest = new PasswordVerificationRequest(userId, loginRequest.password());
+        response = new MockHttpServletResponse();
         authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.ACTIVE);
     }
 
-    // ------------------------------------
-
     @Test
-    void testAuthenticateUser_Success() {
+    void authenticatesAndSetsCookiesAfterPasswordVerification() {
         // Arrange
-        String email = "user@email.com";
-        String password = "Password1!";
-        LoginRequest loginRequest = new LoginRequest(email, password);
-        var passwordRequest = new VerifyPasswordRequest(userId, password);
-        var tokens = new TokenIssueResponse("access_token", "refresh_token");
-
-        when(userService.getUserAuthDetailsWithEmail(email)).thenReturn(authDetails);
-        doNothing().when(passwordService).verifyPassword(passwordRequest);
-        when(sessionFeignClient.issueTokens(authDetails)).thenReturn(tokens);
-        doNothing().when(jwtService).setAuthCookies(mockResponse, tokens.accessToken(), tokens.refreshToken());
+        var tokens = new TokenIssueResponse("access-token", "refresh-token");
+        when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(authDetails);
+        when(tokenServiceGrpcClient.issueTokens(authDetails)).thenReturn(tokens);
 
         // Act
-        authService.authenticateUser(loginRequest, mockResponse);
+        authService.authenticateUser(loginRequest, response);
 
         // Assert
-        verify(userService, times(1)).getUserAuthDetailsWithEmail(email);
-        verify(passwordService, times(1)).verifyPassword(passwordRequest);
-        verify(sessionFeignClient, times(1)).issueTokens(authDetails);
-        verify(jwtService, times(1)).setAuthCookies(mockResponse, tokens.accessToken(), tokens.refreshToken());
+        var order = inOrder(passwordService, tokenServiceGrpcClient, jwtService);
+        order.verify(passwordService).verifyPassword(passwordRequest);
+        order.verify(tokenServiceGrpcClient).issueTokens(authDetails);
+        order.verify(jwtService).setAuthCookies(
+                response,
+                tokens.accessToken(),
+                tokens.refreshToken()
+        );
     }
 
     @Test
-    void testAuthenticateUser_InvalidCredentials() {
+    void rejectsInvalidCredentialsBeforeIssuingTokens() {
         // Arrange
-        String email = "user@email.com";
-        String password = "wrongPassword";
-        LoginRequest loginRequest = new LoginRequest(email, password);
-        var passwordRequest = new VerifyPasswordRequest(userId, password);
-
-        when(userService.getUserAuthDetailsWithEmail(email)).thenReturn(authDetails);
-        doThrow(CredentialsValidationException.class).when(passwordService).verifyPassword(passwordRequest);
+        when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(authDetails);
+        doThrow(CredentialsValidationException.class)
+                .when(passwordService).verifyPassword(passwordRequest);
 
         // Act & Assert
-        assertThrows(CredentialsValidationException.class, () -> authService.authenticateUser(loginRequest, mockResponse));
+        assertThrows(
+                CredentialsValidationException.class,
+                () -> authService.authenticateUser(loginRequest, response)
+        );
 
         // Assert
-        verify(userService, times(1)).getUserAuthDetailsWithEmail(email);
-        verify(passwordService, times(1)).verifyPassword(passwordRequest);
-        verify(sessionFeignClient, never()).issueTokens(any(AuthDetails.class));
-        verify(jwtService, never()).setAuthCookies(any(HttpServletResponse.class), anyString(), anyString());
+        verifyNoInteractions(tokenServiceGrpcClient, jwtService);
     }
 
     @Test
-    void testAuthenticateUser_NonExistingUser() {
+    void rejectsMissingUserAsInvalidCredentials() {
         // Arrange
-        String email = "user@email.com";
-        LoginRequest loginRequest = new LoginRequest(email, "Password1!");
-
-        when(userService.getUserAuthDetailsWithEmail(email)).thenThrow(ResourceNotFoundException.class);
+        when(userService.getUserAuthDetailsWithEmail(loginRequest.email()))
+                .thenThrow(ResourceNotFoundException.class);
 
         // Act & Assert
-        assertThrows(CredentialsValidationException.class, () -> authService.authenticateUser(loginRequest, mockResponse));
+        assertThrows(
+                CredentialsValidationException.class,
+                () -> authService.authenticateUser(loginRequest, response)
+        );
 
         // Assert
-        verify(userService, times(1)).getUserAuthDetailsWithEmail(email);
-        verify(passwordService, never()).verifyPassword(any(VerifyPasswordRequest.class));
-        verify(sessionFeignClient, never()).issueTokens(any(AuthDetails.class));
-        verify(jwtService, never()).setAuthCookies(any(HttpServletResponse.class), anyString(), anyString());
+        verifyNoInteractions(passwordService, tokenServiceGrpcClient, jwtService);
     }
 
     @Test
-    void testAuthenticateUser_UserSuspended() {
+    void rejectsSuspendedUserBeforeVerifyingPassword() {
         // Arrange
-        String email = "user@email.com";
-        LoginRequest loginRequest = new LoginRequest(email, "Password1!");
-        authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.SUSPENDED);
-
-        when(userService.getUserAuthDetailsWithEmail(email)).thenReturn(authDetails);
+        var suspendedUser = new AuthDetails(
+                authDetails.userId(),
+                authDetails.roles(),
+                authDetails.authorities(),
+                UserStatus.SUSPENDED
+        );
+        when(userService.getUserAuthDetailsWithEmail(loginRequest.email()))
+                .thenReturn(suspendedUser);
 
         // Act & Assert
-        assertThrows(UserStatusAccessException.class, () -> authService.authenticateUser(loginRequest, mockResponse));
+        assertThrows(
+                UserStatusAccessException.class,
+                () -> authService.authenticateUser(loginRequest, response)
+        );
 
         // Assert
-        verify(userService, times(1)).getUserAuthDetailsWithEmail(loginRequest.email());
-        verify(passwordService, never()).verifyPassword(any(VerifyPasswordRequest.class));
-        verify(sessionFeignClient, never()).issueTokens(any(AuthDetails.class));
-        verify(jwtService, never()).setAuthCookies(any(HttpServletResponse.class), anyString(), anyString());
+        verifyNoInteractions(passwordService, tokenServiceGrpcClient, jwtService);
     }
-
 }

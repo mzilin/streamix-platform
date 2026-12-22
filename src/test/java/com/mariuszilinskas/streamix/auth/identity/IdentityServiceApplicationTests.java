@@ -1,219 +1,88 @@
 package com.mariuszilinskas.streamix.auth.identity;
 
-import com.mariuszilinskas.streamix.auth.identity.client.UserFeignClient;
-import com.mariuszilinskas.streamix.auth.identity.config.FeignConfig;
-import com.mariuszilinskas.streamix.auth.identity.config.RabbitMQConfig;
-import com.mariuszilinskas.streamix.auth.identity.consumer.RabbitMQConsumer;
+import com.mariuszilinskas.streamix.auth.identity.client.RegistrationServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.TokenServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.UserServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.consumer.KafkaConsumer;
+import com.mariuszilinskas.streamix.auth.identity.controller.AccountController;
 import com.mariuszilinskas.streamix.auth.identity.controller.AuthController;
-import com.mariuszilinskas.streamix.auth.identity.controller.PasscodeController;
 import com.mariuszilinskas.streamix.auth.identity.controller.PasswordController;
-import com.mariuszilinskas.streamix.auth.identity.controller.DataDeletionController;
-import com.mariuszilinskas.streamix.auth.identity.producer.RabbitMQProducer;
-import com.mariuszilinskas.streamix.auth.identity.repository.PasscodeRepository;
 import com.mariuszilinskas.streamix.auth.identity.repository.PasswordRepository;
+import com.mariuszilinskas.streamix.auth.identity.repository.RegistrationRepository;
 import com.mariuszilinskas.streamix.auth.identity.repository.ResetTokenRepository;
-import com.mariuszilinskas.streamix.auth.identity.service.*;
+import com.mariuszilinskas.streamix.auth.identity.repository.VerificationTokenRepository;
+import com.mariuszilinskas.streamix.auth.identity.service.AccountService;
+import com.mariuszilinskas.streamix.auth.identity.service.AuthService;
+import com.mariuszilinskas.streamix.auth.identity.service.DataDeletionService;
+import com.mariuszilinskas.streamix.auth.identity.service.IdentityRabbitMqOutboxService;
+import com.mariuszilinskas.streamix.auth.identity.service.JwtService;
+import com.mariuszilinskas.streamix.auth.identity.service.PasswordService;
+import com.mariuszilinskas.streamix.auth.identity.service.PasswordServiceGrpcService;
+import com.mariuszilinskas.streamix.auth.identity.service.RegistrationSetupService;
+import com.mariuszilinskas.streamix.auth.identity.service.ResetTokenService;
+import com.mariuszilinskas.streamix.auth.identity.service.TokenGenerationService;
+import com.mariuszilinskas.streamix.auth.identity.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.context.ApplicationContext;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
-/**
- * Test class for the Spring application context and bean configuration in the AuthService application.
- */
 @SpringBootTest
 class IdentityServiceApplicationTests {
 
-    // ------------------------ Services ----------------------------
+    private final ApplicationContext context;
 
     @Autowired
-    private AuthServiceImpl authService;
-
-    @Autowired
-    private DataDeletionServiceImpl dataDeletionService;
-
-    @Autowired
-    private JwtServiceImpl jwtService;
-
-    @Autowired
-    private PasscodeServiceImpl passcodeService;
-
-    @Autowired
-    private PasswordServiceImpl passwordService;
-
-    @Autowired
-    private ResetTokenServiceImpl resetTokenService;
-
-    @Autowired
-    private TokenGenerationService tokenGenerationService;
-
-    @Autowired
-    private UserServiceImpl userService;
-
-    // ---------------------- Repositories --------------------------
-
-    @Autowired
-    private PasscodeRepository passcodeRepository;
-
-    @Autowired
-    private PasswordRepository passwordRepository;
-
-    @Autowired
-    private ResetTokenRepository resetTokenRepository;
-
-    // ----------------------- Controllers --------------------------
-
-    @Autowired
-    private AuthController authController;
-
-    @Autowired
-    private DataDeletionController dataDeletionController;
-
-    @Autowired
-    private PasscodeController passcodeController;
-
-    @Autowired
-    private PasswordController passwordController;
-
-    // ------------------------- Other ------------------------------
-
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
-
-    @Autowired
-    private UserFeignClient userFeignClient;
-
-    @Autowired
-    private FeignConfig feignConfig;
-
-    @Autowired
-    private RabbitMQConfig rabbitMQConfig;
-
-    @Autowired
-    private RabbitMQProducer rabbitMQProducer;
-
-    @Autowired
-    private RabbitMQConsumer rabbitMQConsumer;
-
-    // --------------------------------------------------------------
-
-    @Test
-    void contextLoads() {
-    }
-
-    // ------------------------ Services ----------------------------
-
-    @Test
-    void authServiceBeanLoads() {
-        assertNotNull(authService, "Auth Service should have been auto-wired by Spring Context");
+    IdentityServiceApplicationTests(ApplicationContext context) {
+        this.context = context;
     }
 
     @Test
-    void dataDeletionServiceBeanLoads() {
-        assertNotNull(dataDeletionService, "Data Deletion Service should have been auto-wired by Spring Context");
+    void wiresIdentityServices() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(AccountService.class),
+                () -> context.getBean(AuthService.class),
+                () -> context.getBean(DataDeletionService.class),
+                () -> context.getBean(JwtService.class),
+                () -> context.getBean(PasswordService.class),
+                () -> context.getBean(PasswordEncoder.class),
+                () -> context.getBean(RegistrationSetupService.class),
+                () -> context.getBean(ResetTokenService.class),
+                () -> context.getBean(TokenGenerationService.class),
+                () -> context.getBean(UserService.class)
+        );
     }
 
     @Test
-    void jwtServiceBeanLoads() {
-        assertNotNull(jwtService, "Jwt Service should have been auto-wired by Spring Context");
+    void wiresIdentityRepositories() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(PasswordRepository.class),
+                () -> context.getBean(RegistrationRepository.class),
+                () -> context.getBean(ResetTokenRepository.class),
+                () -> context.getBean(VerificationTokenRepository.class)
+        );
     }
 
     @Test
-    void passcodeServiceBeanLoads() {
-        assertNotNull(passcodeService, "Passcode Service should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void passwordServiceBeanLoads() {
-        assertNotNull(passwordService, "Password Service should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void resetTokenServiceBeanLoads() {
-        assertNotNull(resetTokenService, "Reset Token Service should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void tokenGenerationServiceBeanLoads() {
-        assertNotNull(tokenGenerationService, "Token Generation Service should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void userServiceBeanLoads() {
-        assertNotNull(userService, "User Service should have been auto-wired by Spring Context");
-    }
-
-    // ---------------------- Repositories --------------------------
-
-    @Test
-    void passcodeRepositoryBeanLoads() {
-        assertNotNull(passcodeRepository, "Passcode Repository should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void passwordRepositoryBeanLoads() {
-        assertNotNull(passwordRepository, "Password Repository should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void resetTokenRepositoryBeanLoads() {
-        assertNotNull(resetTokenRepository, "Reset Token Repository should have been auto-wired by Spring Context");
-    }
-
-    // ----------------------- Controllers --------------------------
-
-    @Test
-    void authControllerBeanLoads() {
-        assertNotNull(authController, "Auth Controller should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void dataDeletionControllerBeanLoads() {
-        assertNotNull(dataDeletionController, "Data Deletion Controller should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void passcodeControllerBeanLoads() {
-        assertNotNull(passcodeController, "Passcode Controller should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void passwordControllerBeanLoads() {
-        assertNotNull(passwordController, "Password Controller should have been auto-wired by Spring Context");
-    }
-
-    // ------------------------- Other ------------------------------
-
-    @Test
-    void passwordEncoderBeanLoads() {
-        assertNotNull(passwordEncoder, "Password Encoder should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void userFeignClientBeanLoads() {
-        assertNotNull(userFeignClient, "User Feign Client should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void feignConfigBeanLoads() {
-        assertNotNull(feignConfig, "Feign Config should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void rabbitMQConfigBeanLoads() {
-        assertNotNull(rabbitMQConfig, "RabbitMQ Config should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void rabbitMQProducerBeanLoads() {
-        assertNotNull(rabbitMQProducer, "RabbitMQ Producer should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void rabbitMQConsumerBeanLoads() {
-        assertNotNull(rabbitMQConsumer, "RabbitMQ Consumer should have been auto-wired by Spring Context");
+    void wiresIdentityTransports() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(AccountController.class),
+                () -> context.getBean(AuthController.class),
+                () -> context.getBean(PasswordController.class),
+                () -> context.getBean(PasswordServiceGrpcService.class),
+                () -> context.getBean(RegistrationServiceGrpcClient.class),
+                () -> context.getBean(TokenServiceGrpcClient.class),
+                () -> context.getBean(UserServiceGrpcClient.class),
+                () -> context.getBean(IdentityRabbitMqOutboxService.class),
+                () -> context.getBean(KafkaConsumer.class)
+        );
     }
 
 }
