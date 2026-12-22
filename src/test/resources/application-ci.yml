@@ -1,0 +1,44 @@
+# Service discovery configuration
+spring:
+  cloud:
+    config:
+      enabled: false
+  grpc:
+    server:
+      port: 0
+      address: 127.0.0.1
+
+# CI service discovery configuration
+eureka:
+  client:
+    fetch-registry: false
+    register-with-eureka: false
+
+# CI streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: gateway-session-key
+      auth-identity: identity-session-key
+    outbound-keys:
+      users-account: session-account-key
+
+# Security configuration
+jwt:
+  access-token-secret: dummy-secret-key
+  refresh-token-secret: dummy-secret-key
+  environment: ci
+
+# CI observability configuration
+management:
+  tracing:
+    export:
+      enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false

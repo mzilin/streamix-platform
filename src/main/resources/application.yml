@@ -16,6 +16,9 @@ spring:
   config:
     import:
       - optional:configserver:discovery://config-server
+  grpc:
+    server:
+      port: 9101
   data:
     redis:
       host: localhost
@@ -31,6 +34,17 @@ eureka:
       defaultZone: http://localhost:8761/eureka
   instance:
     prefer-ip-address: true
+    metadata-map:
+      "[gRPC_port]": ${spring.grpc.server.port}
+
+# Streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: ${GATEWAY_SESSION_API_KEY}
+      auth-identity: ${IDENTITY_SESSION_API_KEY}
+    outbound-keys:
+      users-account: ${SESSION_ACCOUNT_API_KEY}
 
 # Security configuration
 jwt:
