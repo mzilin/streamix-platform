@@ -1,7 +1,10 @@
 # CI application and infrastructure configuration
 spring:
+  cloud:
+    config:
+      enabled: false
   datasource:
-    url: jdbc:h2:mem:testdb
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;INIT=CREATE SCHEMA IF NOT EXISTS streamix_account
     driver-class-name: org.h2.Driver
     username: sa
     password:
@@ -11,6 +14,13 @@ spring:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: create-drop
+  grpc:
+    server:
+      port: 0
+      address: 127.0.0.1
+  kafka:
+    listener:
+      auto-startup: false
 
 # CI service discovery configuration
 eureka:
@@ -22,11 +32,11 @@ eureka:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: dummy-key
-      auth-identity: dummy-key
-      auth-session: dummy-key
+      infra-gateway: gateway-account-key
+      auth-identity: identity-account-key
+      auth-session: session-account-key
     outbound-keys:
-      auth-identity: dummy-key
+      auth-identity: account-identity-key
   cryptography:
     provider: local
     encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
