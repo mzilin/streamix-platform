@@ -1,14 +1,14 @@
 package com.mariuszilinskas.streamix.users.account;
 
-import com.mariuszilinskas.streamix.users.account.client.IdentityFeignClient;
-import com.mariuszilinskas.streamix.users.account.config.FeignConfig;
-import com.mariuszilinskas.streamix.users.account.config.RabbitMQConfig;
-import com.mariuszilinskas.streamix.users.account.consumer.RabbitMQConsumer;
-import com.mariuszilinskas.streamix.users.account.controller.UserAdminController;
+import com.mariuszilinskas.streamix.users.account.client.IdentityServiceGrpcClient;
+import com.mariuszilinskas.streamix.users.account.config.GrpcConfig;
+import com.mariuszilinskas.streamix.users.account.config.OutboxRelayConfig;
+import com.mariuszilinskas.streamix.users.account.consumer.KafkaConsumer;
+import com.mariuszilinskas.streamix.users.account.controller.admin.UserAdminController;
 import com.mariuszilinskas.streamix.users.account.controller.UserController;
-import com.mariuszilinskas.streamix.users.account.producer.RabbitMQProducer;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
-import com.mariuszilinskas.streamix.users.account.service.UserAdminServiceImp;
+import com.mariuszilinskas.streamix.users.account.service.AccountOutboxService;
+import com.mariuszilinskas.streamix.users.account.service.admin.UserAdminServiceImp;
 import com.mariuszilinskas.streamix.users.account.service.UserServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,19 +38,19 @@ class AccountServiceApplicationTests {
     private UserAdminController userAdminController;
 
     @Autowired
-    private IdentityFeignClient identityFeignClient;
+    private IdentityServiceGrpcClient identityServiceGrpcClient;
 
     @Autowired
-    private FeignConfig feignConfig;
+    private GrpcConfig grpcConfig;
 
     @Autowired
-    private RabbitMQConfig rabbitMQConfig;
+    private OutboxRelayConfig outboxRelayConfig;
 
     @Autowired
-    private RabbitMQProducer rabbitMQProducer;
+    private AccountOutboxService accountOutboxService;
 
     @Autowired
-    private RabbitMQConsumer rabbitMQConsumer;
+    private KafkaConsumer kafkaConsumer;
 
     @Test
     void contextLoads() {
@@ -78,32 +78,41 @@ class AccountServiceApplicationTests {
 
     @Test
     void userAdminControllerBeanLoads() {
-        assertNotNull(userAdminController, "User Admin Controller should have been auto-wired by Spring Context");
+        assertNotNull(
+                userAdminController,
+                "User Admin Controller should have been auto-wired by Spring Context"
+        );
     }
 
     @Test
-    void identityFeignClientBeanLoads() {
-        assertNotNull(identityFeignClient, "Identity Feign Client should have been auto-wired by Spring Context");
+    void identityServiceGrpcClientBeanLoads() {
+        assertNotNull(
+                identityServiceGrpcClient,
+                "Identity gRPC Client should have been auto-wired by Spring Context"
+        );
     }
 
     @Test
-    void feignConfigBeanLoads() {
-        assertNotNull(feignConfig, "Feign Config should have been auto-wired by Spring Context");
+    void grpcConfigBeanLoads() {
+        assertNotNull(grpcConfig, "gRPC Config should have been auto-wired by Spring Context");
     }
 
     @Test
-    void rabbitMQConfigBeanLoads() {
-        assertNotNull(rabbitMQConfig, "RabbitMQ Config should have been auto-wired by Spring Context");
+    void outboxRelayConfigBeanLoads() {
+        assertNotNull(outboxRelayConfig, "Outbox Relay Config should have been auto-wired by Spring Context");
     }
 
     @Test
-    void rabbitMQProducerBeanLoads() {
-        assertNotNull(rabbitMQProducer, "RabbitMQ Producer should have been auto-wired by Spring Context");
+    void accountOutboxServiceBeanLoads() {
+        assertNotNull(
+                accountOutboxService,
+                "Account Outbox Service should have been auto-wired by Spring Context"
+        );
     }
 
     @Test
-    void rabbitMQConsumerBeanLoads() {
-        assertNotNull(rabbitMQConsumer, "RabbitMQ Consumer should have been auto-wired by Spring Context");
+    void kafkaConsumerBeanLoads() {
+        assertNotNull(kafkaConsumer, "Kafka Consumer should have been auto-wired by Spring Context");
     }
 
 }

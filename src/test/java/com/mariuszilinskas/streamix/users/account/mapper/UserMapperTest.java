@@ -1,4 +1,3 @@
-
 package com.mariuszilinskas.streamix.users.account.mapper;
 
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
@@ -34,26 +33,27 @@ public class UserMapperTest {
     @InjectMocks
     private UserMapper userMapper;
 
-    private final UUID userId = UUID.randomUUID();
-
-    private final Set<UserRole> roles = Set.of(UserRole.USER);
-    private final Set<UserAuthority> authorities = Set.of();
+    private UUID userId;
+    private Set<UserRole> roles;
+    private Set<UserAuthority> authorities;
 
     @BeforeEach
     void setUp() {
+        userId = UUID.randomUUID();
+        roles = Set.of(UserRole.USER);
+        authorities = Set.of();
+
         when(user.getId()).thenReturn(userId);
-        when(user.getEncryptedFirstName()).thenReturn("enc:John");
-        when(user.getEncryptedLastName()).thenReturn("enc:Doe");
-        when(user.getEncryptedEmail()).thenReturn("enc:john@example.com");
-        when(user.getCountry()).thenReturn("United Kingdom");
-        when(user.getStatus()).thenReturn(UserStatus.ACTIVE);
-        when(user.getRoles()).thenReturn(roles);
-        when(user.getAuthorities()).thenReturn(authorities);
     }
 
     @Test
     void testToUserResponse_Success() {
         // Arrange
+        when(user.getEncryptedFirstName()).thenReturn("enc:John");
+        when(user.getEncryptedLastName()).thenReturn("enc:Doe");
+        when(user.getEncryptedEmail()).thenReturn("enc:john@example.com");
+        when(user.getCountry()).thenReturn("United Kingdom");
+        when(user.getStatus()).thenReturn(UserStatus.ACTIVE);
         stubDecryption();
 
         // Act
@@ -74,6 +74,7 @@ public class UserMapperTest {
     @Test
     void testToUpdateEmailResponse_Success() {
         // Arrange
+        when(user.getEncryptedEmail()).thenReturn("enc:john@example.com");
         when(user.isEmailVerified()).thenReturn(true);
         stubDecryption();
 
@@ -91,6 +92,11 @@ public class UserMapperTest {
 
     @Test
     void testToAuthDetailsResponse_Success() {
+        // Arrange
+        when(user.getStatus()).thenReturn(UserStatus.ACTIVE);
+        when(user.getRoles()).thenReturn(roles);
+        when(user.getAuthorities()).thenReturn(authorities);
+
         // Act
         AuthDetailsResponse response = userMapper.toAuthDetailsResponse(user);
 
@@ -107,6 +113,8 @@ public class UserMapperTest {
     @Test
     void testToUserResponse_NullEncryptedFields_Success() {
         // Arrange
+        when(user.getCountry()).thenReturn("United Kingdom");
+        when(user.getStatus()).thenReturn(UserStatus.ACTIVE);
         when(user.getEncryptedFirstName()).thenReturn(null);
         when(user.getEncryptedLastName()).thenReturn(null);
         when(user.getEncryptedEmail()).thenReturn(null);

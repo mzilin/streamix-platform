@@ -1,27 +1,40 @@
 package com.mariuszilinskas.streamix.users.account.controller;
 
+import com.mariuszilinskas.streamix.security.config.StreamixApiKeyAutoConfiguration;
+import com.mariuszilinskas.streamix.security.config.StreamixSecurityAutoConfiguration;
+import com.mariuszilinskas.streamix.users.account.controller.admin.UserAdminController;
 import com.mariuszilinskas.streamix.users.account.dto.UserAdminResponse;
-import com.mariuszilinskas.streamix.users.account.enums.UserAuthority;
-import com.mariuszilinskas.streamix.users.account.enums.UserRole;
-import com.mariuszilinskas.streamix.users.account.enums.UserStatus;
-import com.mariuszilinskas.streamix.users.account.exception.ResourceNotFoundException;
+import com.mariuszilinskas.streamix.users.account.model.UserRole;
 import com.mariuszilinskas.streamix.users.account.model.User;
-import com.mariuszilinskas.streamix.users.account.service.UserAdminService;
+import com.mariuszilinskas.streamix.users.account.service.admin.UserAdminService;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
+import static com.mariuszilinskas.streamix.web.constant.Headers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UserAdminController.class)
+@ImportAutoConfiguration({
+        StreamixApiKeyAutoConfiguration.class,
+        StreamixSecurityAutoConfiguration.class,
+        ServletWebSecurityAutoConfiguration.class
+})
 public class UserAdminControllerTest {
 
     @Autowired
@@ -30,13 +43,24 @@ public class UserAdminControllerTest {
     @MockitoBean
     private UserAdminService userAdminService;
 
+    @Value("${streamix.security.inbound-keys.infra-gateway}")
+    private String gatewayApiKey;
+
     private UUID userId;
-    private final UUID nonExistentId = UUID.randomUUID();
+    private UUID nonExistentId;
     private UserAdminResponse userAdminResponse;
+    private HttpHeaders headers;
 
     @BeforeEach
     void setup() {
         userId = UUID.randomUUID();
+        nonExistentId = UUID.randomUUID();
+
+        headers = new HttpHeaders();
+        headers.set(SERVICE_NAME_HEADER, "infra-gateway");
+        headers.set(API_KEY_HEADER, gatewayApiKey);
+        headers.set(USER_ID_HEADER, userId.toString());
+        headers.set(USER_ROLE_HEADER, UserRole.ADMIN.name());
         userAdminResponse = new UserAdminResponse(
                 userId,
                 "John",
@@ -45,9 +69,8 @@ public class UserAdminControllerTest {
                 "UK",
                 true,
                 "ACTIVE",
-                List.of(UserRole.USER),
-                List.of(),
-                null,
+                Set.of(UserRole.USER),
+                Set.of(),
                 null
         );
     }
@@ -58,17 +81,32 @@ public class UserAdminControllerTest {
         when(userAdminService.getUsers()).thenReturn(List.of(userAdminResponse));
 
         // Act & Assert
-        mockMvc.perform(get("/admin/users"))
+        mockMvc.perform(get("/admin/users").headers(headers))
                 .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(userId.toString()))
                 .andExpect(jsonPath("$[0].email").value("john@example.com"));
     }
 
     @Test
+    void testGetUsers_NonAdminForbidden() throws Exception {
+        // Arrange
+        headers.set(USER_ROLE_HEADER, UserRole.USER.name());
+
+        // Act & Assert
+        mockMvc.perform(get("/admin/users").headers(headers))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("Forbidden"));
+    }
+
+    @Test
     void testGrantUserRole_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(post("/admin/{userId}/role/{userRole}", userId, UserRole.ADMIN))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(post("/admin/users/{userId}/role/{userRole}", userId, UserRole.ADMIN)
+                        .headers(headers))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).grantUserRole(userId, UserRole.ADMIN);
     }
@@ -80,15 +118,19 @@ public class UserAdminControllerTest {
                 .when(userAdminService).grantUserRole(nonExistentId, UserRole.ADMIN);
 
         // Act & Assert
-        mockMvc.perform(post("/admin/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/admin/users/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN)
+                        .headers(headers))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not Found"));
     }
 
     @Test
     void testRemoveUserRole_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(delete("/admin/{userId}/role/{userRole}", userId, UserRole.USER))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/admin/users/{userId}/role/{userRole}", userId, UserRole.USER)
+                        .headers(headers))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).removeUserRole(userId, UserRole.USER);
     }
@@ -100,67 +142,31 @@ public class UserAdminControllerTest {
                 .when(userAdminService).removeUserRole(nonExistentId, UserRole.ADMIN);
 
         // Act & Assert
-        mockMvc.perform(delete("/admin/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN))
+        mockMvc.perform(delete("/admin/users/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN)
+                        .headers(headers))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void testGrantUserAuthority_Success() throws Exception {
+    void testSuspendUser_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(post("/admin/{userId}/authority/{authority}", userId, UserAuthority.MANAGE_SETTINGS))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(patch("/admin/users/{userId}/suspend", userId)
+                        .headers(headers))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
-        verify(userAdminService).grantUserAuthority(userId, UserAuthority.MANAGE_SETTINGS);
+        verify(userAdminService).suspendUser(userId);
     }
 
     @Test
-    void testGrantUserAuthority_NotFound() throws Exception {
+    void testSuspendUser_NotFound() throws Exception {
         // Arrange
         doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId))
-                .when(userAdminService).grantUserAuthority(nonExistentId, UserAuthority.MANAGE_SETTINGS);
+                .when(userAdminService).suspendUser(nonExistentId);
 
         // Act & Assert
-        mockMvc.perform(post("/admin/{userId}/authority/{authority}", nonExistentId, UserAuthority.MANAGE_SETTINGS))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void testRemoveUserAuthority_Success() throws Exception {
-        // Act & Assert
-        mockMvc.perform(delete("/admin/{userId}/authority/{authority}", userId, UserAuthority.MANAGE_SETTINGS))
-                .andExpect(status().isNoContent());
-
-        verify(userAdminService).removeUserAuthority(userId, UserAuthority.MANAGE_SETTINGS);
-    }
-
-    @Test
-    void testRemoveUserAuthority_NotFound() throws Exception {
-        // Arrange
-        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId))
-                .when(userAdminService).removeUserAuthority(nonExistentId, UserAuthority.MANAGE_SETTINGS);
-
-        // Act & Assert
-        mockMvc.perform(delete("/admin/{userId}/authority/{authority}", nonExistentId, UserAuthority.MANAGE_SETTINGS))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void testUpdateUserStatus_Success() throws Exception {
-        // Act & Assert
-        mockMvc.perform(patch("/admin/{userId}/status/{status}", userId, UserStatus.SUSPENDED))
-                .andExpect(status().isNoContent());
-
-        verify(userAdminService).updateUserStatus(userId, UserStatus.SUSPENDED);
-    }
-
-    @Test
-    void testUpdateUserStatus_NotFound() throws Exception {
-        // Arrange
-        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId))
-                .when(userAdminService).updateUserStatus(nonExistentId, UserStatus.SUSPENDED);
-
-        // Act & Assert
-        mockMvc.perform(patch("/admin/{userId}/status/{status}", nonExistentId, UserStatus.SUSPENDED))
+        mockMvc.perform(patch("/admin/users/{userId}/suspend", nonExistentId)
+                        .headers(headers))
                 .andExpect(status().isNotFound());
     }
 

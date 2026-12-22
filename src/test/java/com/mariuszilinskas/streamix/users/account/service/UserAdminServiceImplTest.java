@@ -1,20 +1,23 @@
 package com.mariuszilinskas.streamix.users.account.service;
 
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.UserAdminResponse;
-import com.mariuszilinskas.streamix.users.account.enums.UserAuthority;
-import com.mariuszilinskas.streamix.users.account.enums.UserRole;
-import com.mariuszilinskas.streamix.users.account.enums.UserStatus;
+import com.mariuszilinskas.streamix.users.account.mapper.UserAdminMapper;
+import com.mariuszilinskas.streamix.users.account.model.UserAuthority;
+import com.mariuszilinskas.streamix.users.account.model.UserRole;
+import com.mariuszilinskas.streamix.users.account.model.UserStatus;
 import com.mariuszilinskas.streamix.users.account.model.User;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
+import com.mariuszilinskas.streamix.users.account.service.admin.UserAdminServiceImp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,32 +31,50 @@ public class UserAdminServiceImplTest {
     @Mock
     private UserRepository userRepository;
 
-    @InjectMocks
+    @Mock
+    private FieldEncryptionService encryptionService;
+
     private UserAdminServiceImp userAdminService;
 
-    private final UUID userId = UUID.randomUUID();
-    private final User user = new User();
-    private final User user2 = new User();
+    private UUID userId;
+    private Instant createdAt;
+    private User user;
+    private User user2;
 
     @BeforeEach
     void setUp() {
-        user.setId(userId);
-        user.setFirstName("John");
-        user.setLastName("Doe");
-        user.setEmail("john@example.com");
-        user.setCountry("United Kingdom");
-        user.setStatus(UserStatus.ACTIVE);
-        user.setRoles(List.of(UserRole.USER));
-        user.setAuthorities(List.of());
+        userId = UUID.randomUUID();
+        createdAt = Instant.parse("2024-01-01T00:00:00Z");
+        Instant updatedAt = Instant.parse("2024-06-01T00:00:00Z");
 
-        user2.setId(UUID.randomUUID());
-        user2.setFirstName("Jane");
-        user2.setLastName("Doe");
-        user2.setEmail("jane@example.com");
-        user2.setCountry("United Kingdom");
-        user2.setStatus(UserStatus.ACTIVE);
-        user2.setRoles(List.of(UserRole.USER));
-        user2.setAuthorities(List.of());
+        user = new User(
+                userId,
+                UUID.randomUUID(),
+                "enc:John",
+                "enc:Doe",
+                "enc:john@example.com",
+                "john-hash",
+                "United Kingdom",
+                createdAt
+        );
+        user2 = new User(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "enc:Jane",
+                "enc:Doe",
+                "enc:jane@example.com",
+                "jane-hash",
+                "United Kingdom",
+                createdAt
+        );
+
+        userAdminService = new UserAdminServiceImp(
+                userRepository,
+                new UserAdminMapper(encryptionService),
+                Clock.fixed(updatedAt, ZoneOffset.UTC)
+        );
+        user.verifyEmail(createdAt);
+        user2.verifyEmail(createdAt);
     }
 
     @Test
@@ -62,6 +83,8 @@ public class UserAdminServiceImplTest {
         List<User> users = List.of(user, user2);
 
         when(userRepository.findAll()).thenReturn(users);
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring(4));
 
         // Act
         List<UserAdminResponse> response = userAdminService.getUsers();
@@ -70,9 +93,9 @@ public class UserAdminServiceImplTest {
         assertNotNull(response);
         assertEquals(2, response.size());
         assertEquals(user.getId(), response.get(0).id());
-        assertEquals(user.getFirstName(), response.get(0).firstName());
+        assertEquals("John", response.get(0).firstName());
         assertEquals(user2.getId(), response.get(1).id());
-        assertEquals(user2.getFirstName(), response.get(1).firstName());
+        assertEquals("Jane", response.get(1).firstName());
 
         verify(userRepository, times(1)).findAll();
     }
@@ -80,27 +103,22 @@ public class UserAdminServiceImplTest {
     @Test
     void testGrantUserRole_RoleIsNotPresent() {
         // Arrange
-        user.setRoles(new ArrayList<>(List.of(UserRole.USER)));
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
 
         // Act
         userAdminService.grantUserRole(userId, UserRole.ADMIN);
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
 
-        User savedUser = captor.getValue();
-        assertTrue(savedUser.getRoles().contains(UserRole.ADMIN));
+        assertTrue(user.getRoles().contains(UserRole.ADMIN));
+        assertTrue(user.getAuthorities().contains(UserAuthority.MANAGE_SETTINGS));
     }
 
     @Test
     void testGrantUserRole_RoleIsPresent() {
         // Arrange
-        user.setRoles(new ArrayList<>(List.of(UserRole.USER, UserRole.ADMIN)));
+        user.grantRole(UserRole.ADMIN, createdAt);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
@@ -108,33 +126,28 @@ public class UserAdminServiceImplTest {
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, never()).save(user);
+        assertEquals(createdAt, user.getUpdatedAt());
     }
 
     @Test
     void testRemoveUserRole_RoleIsPresent() {
         // Arrange
-        user.setRoles(new ArrayList<>(List.of(UserRole.USER, UserRole.ADMIN)));
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
+        user.grantRole(UserRole.ADMIN, createdAt);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
 
         // Act
         userAdminService.removeUserRole(userId, UserRole.ADMIN);
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
 
-        User savedUser = captor.getValue();
-        assertFalse(savedUser.getRoles().contains(UserRole.ADMIN));
+        assertFalse(user.getRoles().contains(UserRole.ADMIN));
+        assertFalse(user.getAuthorities().contains(UserAuthority.MANAGE_SETTINGS));
     }
 
     @Test
     void testRemoveUserRole_RoleIsNotPresent() {
         // Arrange
-        user.setRoles(new ArrayList<>(List.of(UserRole.USER)));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
@@ -142,115 +155,36 @@ public class UserAdminServiceImplTest {
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, never()).save(user);
-    }
-
-    @Test
-    void testGrantUserAuthority_AuthorityIsNotPresent() {
-        // Arrange
-        user.setAuthorities(List.of());
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
-
-        // Act
-        userAdminService.grantUserAuthority(userId, UserAuthority.MANAGE_SETTINGS);
-
-        // Assert
-        verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
-
-        User savedUser = captor.getValue();
-        assertTrue(savedUser.getAuthorities().contains(UserAuthority.MANAGE_SETTINGS));
-    }
-
-    @Test
-    void testGrantUserAuthority_AuthorityIsPresent() {
-        // Arrange
-        user.setAuthorities(new ArrayList<>(List.of(UserAuthority.MANAGE_SETTINGS)));
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-
-        // Act
-        userAdminService.grantUserAuthority(userId, UserAuthority.MANAGE_SETTINGS);
-
-        // Assert
-        verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, never()).save(user);
-    }
-
-    @Test
-    void testRemoveUserAuthority_AuthorityIsPresent() {
-        // Arrange
-        user.setAuthorities(new ArrayList<>(List.of(UserAuthority.MANAGE_SETTINGS)));
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
-
-        // Act
-        userAdminService.removeUserAuthority(userId, UserAuthority.MANAGE_SETTINGS);
-
-        // Assert
-        verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
-
-        User savedUser = captor.getValue();
-        assertFalse(savedUser.getAuthorities().contains(UserAuthority.MANAGE_SETTINGS));
-    }
-
-    @Test
-    void testRemoveUserAuthority_AuthorityIsNotPresent() {
-        // Arrange
-        user.setAuthorities(List.of());
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-
-        // Act
-        userAdminService.removeUserAuthority(userId, UserAuthority.MANAGE_SETTINGS);
-
-        // Assert
-        verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, never()).save(user);
+        assertEquals(createdAt, user.getUpdatedAt());
     }
 
     @Test
     void testUpdateUserStatus_Suspend() {
         // Arrange
-        user.setStatus(UserStatus.ACTIVE);
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
 
         // Act
-        userAdminService.updateUserStatus(userId, UserStatus.SUSPENDED);
+        userAdminService.suspendUser(userId);
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
 
-        User savedUser = captor.getValue();
-        assertEquals(UserStatus.SUSPENDED, savedUser.getStatus());
+        assertEquals(UserStatus.SUSPENDED, user.getStatus());
     }
 
     @Test
     void testUpdateUserStatus_Reactivate() {
         // Arrange
-        user.setStatus(UserStatus.SUSPENDED);
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
+        user.suspendUser(createdAt);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
 
         // Act
-        userAdminService.updateUserStatus(userId, UserStatus.ACTIVE);
+        userAdminService.activateUser(userId);
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
 
-        User savedUser = captor.getValue();
-        assertEquals(UserStatus.ACTIVE, savedUser.getStatus());
+        assertEquals(UserStatus.ACTIVE, user.getStatus());
     }
 
 }

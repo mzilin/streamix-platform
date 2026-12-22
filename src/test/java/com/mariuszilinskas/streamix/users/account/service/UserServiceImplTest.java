@@ -1,29 +1,27 @@
 package com.mariuszilinskas.streamix.users.account.service;
 
-import com.mariuszilinskas.streamix.users.account.client.IdentityFeignClient;
+import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.users.account.client.IdentityServiceGrpcClient;
 import com.mariuszilinskas.streamix.users.account.dto.*;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import com.mariuszilinskas.streamix.users.account.enums.UserRole;
-import com.mariuszilinskas.streamix.users.account.enums.UserStatus;
-import com.mariuszilinskas.streamix.users.account.exception.EmailExistsException;
+import com.mariuszilinskas.streamix.users.account.dto.request.InternalRegistrationRequest;
 import com.mariuszilinskas.streamix.users.account.exception.PasswordValidationException;
-import com.mariuszilinskas.streamix.users.account.exception.ResourceNotFoundException;
+import com.mariuszilinskas.streamix.users.account.exception.RegistrationConflictException;
+import com.mariuszilinskas.streamix.users.account.mapper.UserMapper;
+import com.mariuszilinskas.streamix.users.account.model.UserStatus;
 import com.mariuszilinskas.streamix.users.account.model.User;
-import com.mariuszilinskas.streamix.users.account.producer.RabbitMQProducer;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
-import com.mariuszilinskas.streamix.users.account.util.TestUtils;
-import feign.FeignException;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.ZonedDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,36 +36,57 @@ public class UserServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
-    private IdentityFeignClient identityFeignClient;
+    private IdentityServiceGrpcClient identityServiceGrpcClient;
 
     @Mock
-    private RabbitMQProducer rabbitMQProducer;
+    private FieldEncryptionService encryptionService;
 
-    @InjectMocks
+    @Mock
+    private DeterministicHashService deterministicHashService;
+
     private UserServiceImpl userService;
 
-    private CreateUserRequest createUserRequest;
-    private final FeignException feignException = TestUtils.createFeignException();
-    private final UUID userId = UUID.randomUUID();
-    private final User user = new User();
+    private UUID userId;
+    private String email;
+    private String emailHash;
+    private Instant createdAt;
+    private InternalRegistrationRequest createUserRequest;
+    private User user;
 
     @BeforeEach
     void setUp() {
-        user.setId(userId);
-        user.setFirstName("John");
-        user.setLastName("Doe");
-        user.setEmail("john@example.com");
-        user.setCountry("United Kingdom");
-        user.setStatus(UserStatus.ACTIVE);
-        user.setRoles(List.of(UserRole.USER));
-        user.setAuthorities(List.of());
+        userId = UUID.randomUUID();
+        email = "john@example.com";
+        emailHash = "john-hash";
+        createdAt = Instant.parse("2024-01-01T00:00:00Z");
+        Instant updatedAt = Instant.parse("2024-06-01T00:00:00Z");
 
-        createUserRequest = new CreateUserRequest(
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getCountry(),
-                "Password123!"
+        createUserRequest = new InternalRegistrationRequest(
+                UUID.randomUUID(),
+                "John",
+                "Doe",
+                email,
+                "United Kingdom"
+        );
+
+        user = new User(
+                userId,
+                UUID.randomUUID(),
+                "enc:John",
+                "enc:Doe",
+                "enc:" + email,
+                emailHash,
+                "United Kingdom",
+                createdAt
+        );
+
+        userService = new UserServiceImpl(
+                userRepository,
+                identityServiceGrpcClient,
+                encryptionService,
+                deterministicHashService,
+                new UserMapper(encryptionService),
+                Clock.fixed(updatedAt, ZoneOffset.UTC)
         );
     }
 
@@ -75,32 +94,29 @@ public class UserServiceImplTest {
     void testCreateUser_Success() {
         // Arrange
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-        var credentialsRequest = new CredentialsRequest(
-                userId, createUserRequest.firstName(), createUserRequest.email(), createUserRequest.password());
-        var profileMessage = new CreateDefaultProfileMessage(userId, user.getFirstName());
-
-        when(userRepository.existsByEmail(createUserRequest.email()))
-                .thenReturn(false);
-        when(userRepository.save(captor.capture())).thenReturn(user);
-        doNothing().when(rabbitMQProducer).sendCreateCredentialsMessage(credentialsRequest);
-        doNothing().when(rabbitMQProducer).sendCreateDefaultProfileMessage(profileMessage);
+        stubEncryption();
+        stubDecryption();
+        when(deterministicHashService.hash(createUserRequest.email())).thenReturn(emailHash);
+        when(userRepository.saveAndFlush(any(User.class))).thenAnswer(
+                invocation -> invocation.getArgument(0)
+        );
 
         // Act
         UserResponse response = userService.createUser(createUserRequest);
 
         // Assert
         assertNotNull(response);
-        assertEquals(user.getId(), response.id());
 
-        verify(userRepository, times(1)).existsByEmail(createUserRequest.email());
-        verify(userRepository, times(1)).save(captor.capture());
-        verify(rabbitMQProducer, times(1)).sendCreateCredentialsMessage(credentialsRequest);
-        verify(rabbitMQProducer, times(1)).sendCreateDefaultProfileMessage(profileMessage);
+        verify(userRepository, times(1)).existsByEmailHash(emailHash);
+        verify(userRepository, times(1)).saveAndFlush(captor.capture());
 
         User savedUser = captor.getValue();
-        assertEquals(createUserRequest.firstName(), savedUser.getFirstName());
-        assertEquals(createUserRequest.lastName(), savedUser.getLastName());
-        assertEquals(createUserRequest.email(), savedUser.getEmail());
+        assertEquals(savedUser.getId(), response.id());
+        assertEquals(createUserRequest.registrationId(), savedUser.getRegistrationId());
+        assertEquals("enc:" + createUserRequest.firstName(), savedUser.getEncryptedFirstName());
+        assertEquals("enc:" + createUserRequest.lastName(), savedUser.getEncryptedLastName());
+        assertEquals("enc:" + createUserRequest.email(), savedUser.getEncryptedEmail());
+        assertEquals(emailHash, savedUser.getEmailHash());
         assertEquals(createUserRequest.country(), savedUser.getCountry());
         assertEquals(UserStatus.PENDING, savedUser.getStatus());
         assertFalse(savedUser.isEmailVerified());
@@ -109,22 +125,22 @@ public class UserServiceImplTest {
     @Test
     void testCreateUser_EmailAlreadyExists() {
         // Arrange
-        when(userRepository.existsByEmail(createUserRequest.email())).thenReturn(true);
+        when(deterministicHashService.hash(createUserRequest.email())).thenReturn(emailHash);
+        when(userRepository.existsByEmailHash(emailHash)).thenReturn(true);
 
-        //Act & Assert
-        assertThrows(EmailExistsException.class, () -> userService.createUser(createUserRequest));
+        // Act & Assert
+        assertThrows(RegistrationConflictException.class, () -> userService.createUser(createUserRequest));
 
-        // Assert
-        verify(userRepository, times(1)).existsByEmail(createUserRequest.email());
-        verify(userRepository, never()).save(any(User.class));
-        verify(rabbitMQProducer, never()).sendCreateCredentialsMessage(any(CredentialsRequest.class));
-        verify(rabbitMQProducer, never()).sendCreateDefaultProfileMessage(any(CreateDefaultProfileMessage.class));
+        verify(userRepository, times(1)).existsByEmailHash(emailHash);
+        verify(userRepository, never()).saveAndFlush(any(User.class));
     }
 
     @Test
     void testGetUser_Success() {
         // Arrange
+        user.verifyEmail(createdAt);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        stubDecryption();
 
         // Act
         UserResponse response = userService.getUser(userId);
@@ -132,9 +148,9 @@ public class UserServiceImplTest {
         // Assert
         assertNotNull(response);
         assertEquals(user.getId(), response.id());
-        assertEquals(user.getFirstName(), response.firstName());
-        assertEquals(user.getLastName(), response.lastName());
-        assertEquals(user.getEmail(), response.email());
+        assertEquals("John", response.firstName());
+        assertEquals("Doe", response.lastName());
+        assertEquals(email, response.email());
         assertEquals(user.getStatus().name(), response.status());
 
         verify(userRepository, times(1)).findById(userId);
@@ -146,7 +162,7 @@ public class UserServiceImplTest {
         UUID nonExistentId = UUID.randomUUID();
         when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
-        // Assert & Act
+        // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> userService.getUser(nonExistentId));
 
         verify(userRepository, times(1)).findById(nonExistentId);
@@ -155,11 +171,11 @@ public class UserServiceImplTest {
     @Test
     void testUpdateUser_Success() {
         // Arrange
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-        UpdateUserRequest request = new UpdateUserRequest("UpdatedFirstName", "UpdatedLastName", "UpdatedCountry");
+        var request = new UpdateUserRequest("UpdatedFirstName", "UpdatedLastName", "UpdatedCountry");
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
+        stubEncryption();
+        stubDecryption();
 
         // Act
         UserResponse response = userService.updateUser(userId, request);
@@ -169,23 +185,21 @@ public class UserServiceImplTest {
         assertEquals(user.getId(), response.id());
 
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
 
-        User savedUser = captor.getValue();
-        assertEquals(request.firstName(), savedUser.getFirstName());
-        assertEquals(request.lastName(), savedUser.getLastName());
-        assertEquals(request.country(), savedUser.getCountry());
+        assertEquals("enc:" + request.firstName(), user.getEncryptedFirstName());
+        assertEquals("enc:" + request.lastName(), user.getEncryptedLastName());
+        assertEquals(request.country(), user.getCountry());
     }
 
     @Test
     void testUpdateUser_NonExistentUser() {
         // Arrange
-        UpdateUserRequest request = new UpdateUserRequest("UpdatedFirstName", "UpdatedLastName", "UpdatedCountry");
+        var request = new UpdateUserRequest("UpdatedFirstName", "UpdatedLastName", "UpdatedCountry");
 
         UUID nonExistentId = UUID.randomUUID();
         when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
-        // Assert & Act
+        // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> userService.updateUser(nonExistentId, request));
 
         // Assert
@@ -196,22 +210,18 @@ public class UserServiceImplTest {
     @Test
     void testUpdateUserEmail_Success() {
         // Arrange
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
         String password = "Password1!";
-        String currentEmail = "current_email@example.com";
         String newEmail = "new_email@example.com";
+        String newEmailHash = "new-email-hash";
 
-        user.setEmail(currentEmail);
+        user.verifyEmail(createdAt);
 
         var emailRequest = new UpdateEmailRequest(newEmail, password);
-        var passwordRequest = new VerifyPasswordRequest(userId, password);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(identityFeignClient.verifyPassword(passwordRequest)).thenReturn(null);
-        when(userRepository.existsByEmail(emailRequest.email())).thenReturn(false);
-        when(userRepository.save(captor.capture())).thenReturn(user);
-        doNothing().when(rabbitMQProducer).sendResetPasscodeMessage(userId);
+        when(deterministicHashService.hash(newEmail)).thenReturn(newEmailHash);
+        stubEncryption();
+        stubDecryption();
 
         // Act
         UpdateEmailResponse response = userService.updateUserEmail(userId, emailRequest);
@@ -223,39 +233,34 @@ public class UserServiceImplTest {
         assertFalse(response.isEmailVerified());
 
         verify(userRepository, times(1)).findById(userId);
-        verify(identityFeignClient, times(1)).verifyPassword(passwordRequest);
-        verify(userRepository, times(1)).existsByEmail(newEmail);
-        verify(userRepository, times(1)).save(captor.capture());
-        verify(rabbitMQProducer, times(1)).sendResetPasscodeMessage(userId);
+        verify(identityServiceGrpcClient, times(1)).verifyPassword(userId, password);
+        verify(userRepository, times(1)).existsByEmailHash(newEmailHash);
 
-        User savedUser = captor.getValue();
-        assertEquals(newEmail, savedUser.getEmail());
+        assertEquals("enc:" + newEmail, user.getEncryptedEmail());
+        assertEquals(newEmailHash, user.getEmailHash());
     }
 
     @Test
     void testUpdateUserEmail_PasswordsDontMatch() {
         // Arrange
         String password = "wrongPassword";
-        String currentEmail = "previous_email@example.com";
         String newEmail = "new_email@example.com";
 
-        user.setEmail(currentEmail);
-
         var emailRequest = new UpdateEmailRequest(newEmail, password);
-        var passwordRequest = new VerifyPasswordRequest(userId, password);
 
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        doThrow(feignException).when(identityFeignClient).verifyPassword(passwordRequest);
+        doThrow(new PasswordValidationException())
+                .when(identityServiceGrpcClient).verifyPassword(userId, password);
 
         // Act & Assert
-        assertThrows(PasswordValidationException.class, () -> userService.updateUserEmail(userId, emailRequest));
+        assertThrows(
+                PasswordValidationException.class,
+                () -> userService.updateUserEmail(userId, emailRequest)
+        );
 
         // Assert
-        verify(userRepository, times(1)).findById(userId);
-        verify(identityFeignClient, times(1)).verifyPassword(passwordRequest);
-        verify(userRepository, never()).existsByEmail(anyString());
-        verify(userRepository, never()).save(any(User.class));
-        verify(rabbitMQProducer, never()).sendResetPasscodeMessage(any(UUID.class));
+        verify(identityServiceGrpcClient, times(1)).verifyPassword(userId, password);
+        verifyNoInteractions(userRepository);
+        assertEquals("enc:" + email, user.getEncryptedEmail());
     }
 
     @Test
@@ -267,15 +272,17 @@ public class UserServiceImplTest {
 
         when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
-        // Assert & Act
-        assertThrows(ResourceNotFoundException.class, () -> userService.updateUserEmail(nonExistentId, emailRequest));
+        // Act & Assert
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> userService.updateUserEmail(nonExistentId, emailRequest)
+        );
 
         // Assert
+        verify(identityServiceGrpcClient).verifyPassword(nonExistentId, emailRequest.password());
         verify(userRepository, times(1)).findById(nonExistentId);
-        verify(identityFeignClient, never()).verifyPassword(any(VerifyPasswordRequest.class));
-        verify(userRepository, never()).existsByEmail(newEmail);
+        verify(userRepository, never()).existsByEmailHash(anyString());
         verify(userRepository, never()).save(any(User.class));
-        verify(rabbitMQProducer, never()).sendResetPasscodeMessage(any(UUID.class));
     }
 
     @Test
@@ -283,41 +290,40 @@ public class UserServiceImplTest {
         // Arrange
         String password = "Password1!";
         String newEmail = "email_in_use@example.com";
+        String newEmailHash = "new-email-hash";
 
         var emailRequest = new UpdateEmailRequest(newEmail, password);
-        var passwordRequest = new VerifyPasswordRequest(userId, password);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(identityFeignClient.verifyPassword(passwordRequest)).thenReturn(null);
-        when(userRepository.existsByEmail(newEmail)).thenReturn(true);
+        when(deterministicHashService.hash(newEmail)).thenReturn(newEmailHash);
+        when(userRepository.existsByEmailHash(newEmailHash)).thenReturn(true);
 
-        // Assert & Act
-        assertThrows(EmailExistsException.class, () -> userService.updateUserEmail(userId, emailRequest));
+        // Act & Assert
+        assertThrows(
+                RegistrationConflictException.class,
+                () -> userService.updateUserEmail(userId, emailRequest)
+        );
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(identityFeignClient, times(1)).verifyPassword(passwordRequest);
-        verify(userRepository, times(1)).existsByEmail(newEmail);
-        verify(userRepository, never()).save(any(User.class));
+        verify(identityServiceGrpcClient, times(1)).verifyPassword(userId, password);
+        verify(userRepository, times(1)).existsByEmailHash(newEmailHash);
+        assertEquals(emailHash, user.getEmailHash());
+        assertEquals("enc:" + email, user.getEncryptedEmail());
     }
 
     @Test
     void testVerifyUserEmail_Success() {
         // Arrange
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(userRepository.save(captor.capture())).thenReturn(user);
 
         // Act
         userService.verifyUser(userId);
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
 
-        User savedUser = captor.getValue();
-        assertTrue(savedUser.isEmailVerified());
+        assertTrue(user.isEmailVerified());
     }
 
     @Test
@@ -326,7 +332,7 @@ public class UserServiceImplTest {
         UUID nonExistentId = UUID.randomUUID();
         when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
-        // Assert & Act
+        // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> userService.verifyUser(nonExistentId));
 
         // Assert
@@ -337,11 +343,11 @@ public class UserServiceImplTest {
     @Test
     void tesGetUserAuthDetailsWithEmail_Success() {
         // Arrange
-        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
-        doNothing().when(rabbitMQProducer).sendUpdateLastActiveMessage(any(UserLastActiveMessage.class));
+        when(deterministicHashService.hash(email)).thenReturn(emailHash);
+        when(userRepository.findByEmailHash(emailHash)).thenReturn(Optional.of(user));
 
         // Act
-        AuthDetailsResponse response = userService.getUserAuthDetailsByEmail(user.getEmail());
+        AuthDetailsResponse response = userService.getUserAuthDetailsByEmail(email);
 
         // Assert
         assertNotNull(response);
@@ -349,8 +355,7 @@ public class UserServiceImplTest {
         assertThat(user.getRoles()).containsExactlyInAnyOrderElementsOf(response.roles());
         assertThat(user.getAuthorities()).containsExactlyInAnyOrderElementsOf(response.authorities());
 
-        verify(userRepository, times(1)).findByEmail(user.getEmail());
-        verify(rabbitMQProducer, times(1)).sendUpdateLastActiveMessage(any(UserLastActiveMessage.class));
+        verify(userRepository, times(1)).findByEmailHash(emailHash);
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -358,13 +363,18 @@ public class UserServiceImplTest {
     void testGetUserAuthDetailsWithEmail_NonExistentUser() {
         // Arrange
         String nonExistentUserEmail = "some@email.com";
-        when(userRepository.findByEmail(nonExistentUserEmail)).thenReturn(Optional.empty());
+        String nonExistentEmailHash = "missing-email-hash";
+        when(deterministicHashService.hash(nonExistentUserEmail)).thenReturn(nonExistentEmailHash);
+        when(userRepository.findByEmailHash(nonExistentEmailHash)).thenReturn(Optional.empty());
 
-        // Assert & Act
-        assertThrows(ResourceNotFoundException.class, () -> userService.getUserAuthDetailsByEmail(nonExistentUserEmail));
+        // Act & Assert
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> userService.getUserAuthDetailsByEmail(nonExistentUserEmail)
+        );
 
         // Assert
-        verify(userRepository, times(1)).findByEmail(nonExistentUserEmail);
+        verify(userRepository, times(1)).findByEmailHash(nonExistentEmailHash);
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -372,7 +382,6 @@ public class UserServiceImplTest {
     void tesGetUserAuthDetailsWithId_Success() {
         // Arrange
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        doNothing().when(rabbitMQProducer).sendUpdateLastActiveMessage(any(UserLastActiveMessage.class));
 
         // Act
         AuthDetailsResponse response = userService.getUserAuthDetailsByUserId(userId);
@@ -384,7 +393,6 @@ public class UserServiceImplTest {
         assertThat(user.getAuthorities()).containsExactlyInAnyOrderElementsOf(response.authorities());
 
         verify(userRepository, times(1)).findById(userId);
-        verify(rabbitMQProducer, times(1)).sendUpdateLastActiveMessage(any(UserLastActiveMessage.class));
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -394,8 +402,11 @@ public class UserServiceImplTest {
         UUID nonExistentUserEId = UUID.randomUUID();
         when(userRepository.findById(nonExistentUserEId)).thenReturn(Optional.empty());
 
-        // Assert & Act
-        assertThrows(ResourceNotFoundException.class, () -> userService.getUserAuthDetailsByUserId(nonExistentUserEId));
+        // Act & Assert
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> userService.getUserAuthDetailsByUserId(nonExistentUserEId)
+        );
 
         // Assert
         verify(userRepository, times(1)).findById(nonExistentUserEId);
@@ -403,98 +414,20 @@ public class UserServiceImplTest {
     }
 
     @Test
-    void testUpdateLastActiveInDb_Success() {
-        // Arrange
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-
-        // Act
-        userService.updateLastActiveInDb(userId, ZonedDateTime.now());
-
-        // Assert
-        verify(userRepository, times(1)).findById(userId);
-        verify(userRepository, times(1)).save(captor.capture());
-
-        User savedUser = captor.getValue();
-        ZonedDateTime now = ZonedDateTime.now();
-        ZonedDateTime savedUserLastActive = savedUser.getLastActive();
-        long secondsDifference = Math.abs(ChronoUnit.SECONDS.between(now, savedUserLastActive));
-        assertTrue(secondsDifference <= 1); // 1 second tolerance
-    }
-
-    @Test
-    void testUpdateLastActiveInDb_NotFound() {
-        // Arrange
-        UUID nonExistentId = UUID.randomUUID();
-        when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
-
-        // Assert & Act
-        assertThrows(ResourceNotFoundException.class, () -> userService.updateLastActiveInDb(nonExistentId, ZonedDateTime.now()));
-
-        // Assert
-        verify(userRepository, times(1)).findById(nonExistentId);
-        verify(userRepository, never()).save(any(User.class));
-    }
-
-    @Test
     void testDeleteUser_Success() {
-        // Arrange
-        String password = "Password1!";
-        var deleteRequest = new DeleteUserRequest(password);
-        var passwordRequest = new VerifyPasswordRequest(userId, password);
-
-        when(identityFeignClient.verifyPassword(passwordRequest)).thenReturn(null);
-        doNothing().when(userRepository).deleteById(userId);
-        doNothing().when(rabbitMQProducer).sendDeleteUserDataMessage(userId);
-
-        // Act
-        userService.deleteUser(userId, deleteRequest);
-
-        // Assert
-        verify(identityFeignClient, times(1)).verifyPassword(passwordRequest);
+        // Act & Assert
+        userService.deleteUser(userId);
         verify(userRepository, times(1)).deleteById(userId);
-        verify(rabbitMQProducer, times(1)).sendDeleteUserDataMessage(userId);
     }
 
-    @Test
-    void testDeleteUser_WrongPassword() {
-        // Arrange
-        String password = "Password1!";
-        var deleteRequest = new DeleteUserRequest(password);
-        var passwordRequest = new VerifyPasswordRequest(userId, password);
-
-        doThrow(feignException).when(identityFeignClient).verifyPassword(passwordRequest);
-
-        // Act & Assert
-        assertThrows(PasswordValidationException.class, () -> userService.deleteUser(userId, deleteRequest));
-
-        // Assert
-        verify(identityFeignClient, times(1)).verifyPassword(passwordRequest);
-        verify(userRepository, never()).deleteById(any(UUID.class));
-        verify(rabbitMQProducer, never()).sendDeleteUserDataMessage(any(UUID.class));
+    private void stubEncryption() {
+        when(encryptionService.encrypt(anyString()))
+                .thenAnswer(invocation -> "enc:" + invocation.<String>getArgument(0));
     }
 
-    @Test
-    void testDeleteUser_NonExistentUser() {
-        // Arrange
-        UUID nonExtentUserId = UUID.randomUUID();
-        String password = "Password1!";
-        var deleteRequest = new DeleteUserRequest(password);
-        var passwordRequest = new VerifyPasswordRequest(nonExtentUserId, password);
-
-        doThrow(feignException).when(identityFeignClient).verifyPassword(passwordRequest);
-
-        // Act & Assert
-        assertThrows(PasswordValidationException.class, () -> userService.deleteUser(nonExtentUserId, deleteRequest));
-
-        // Assert
-        verify(identityFeignClient, times(1)).verifyPassword(passwordRequest);
-        verify(userRepository, never()).deleteById(any(UUID.class));
-        verify(rabbitMQProducer, never()).sendDeleteUserDataMessage(any(UUID.class));
+    private void stubDecryption() {
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring("enc:".length()));
     }
-
-
-
-
 
 }

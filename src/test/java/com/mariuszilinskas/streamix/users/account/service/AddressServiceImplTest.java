@@ -4,6 +4,7 @@ package com.mariuszilinskas.streamix.users.account.service;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
 import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
+import com.mariuszilinskas.streamix.users.account.mapper.AddressMapper;
 import com.mariuszilinskas.streamix.users.account.model.Address;
 import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import com.mariuszilinskas.streamix.users.account.repository.AddressRepository;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -38,7 +38,6 @@ public class AddressServiceImplTest {
     @Mock
     private Clock clock;
 
-    @InjectMocks
     private AddressServiceImpl addressService;
 
     private UpdateAddressRequest createRequest;
@@ -55,12 +54,19 @@ public class AddressServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        addressService = new AddressServiceImpl(
+                addressRepository,
+                encryptionService,
+                new AddressMapper(encryptionService),
+                clock
+        );
+
         address = createAddress(
                 addressId,
                 userId,
                 AddressType.BILLING,
+                "enc:1 Flat",
                 "enc:1 Street",
-                null,
                 "enc:London",
                 "Camden",
                 "United Kingdom",
@@ -106,6 +112,7 @@ public class AddressServiceImplTest {
         ArgumentCaptor<Address> captor = ArgumentCaptor.forClass(Address.class);
 
         stubEncryption();
+        stubDecryption();
 
         when(clock.instant()).thenReturn(createdAt);
         when(addressRepository.existsByUserIdAndAddressType(userId, createRequest.addressType())).thenReturn(false);
@@ -187,7 +194,7 @@ public class AddressServiceImplTest {
 
         verify(addressRepository, times(1)).findAllByUserId(userId);
 
-        verify(encryptionService, times(2)).decrypt("enc:1 Street");
+        verify(encryptionService, times(1)).decrypt("enc:1 Street");
         verify(encryptionService, times(1)).decrypt("enc:5 Street");
         verify(encryptionService, times(2)).decrypt("enc:London");
     }
