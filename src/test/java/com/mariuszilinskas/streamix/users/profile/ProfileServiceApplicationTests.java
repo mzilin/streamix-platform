@@ -1,79 +1,61 @@
 package com.mariuszilinskas.streamix.users.profile;
 
 import com.mariuszilinskas.streamix.users.profile.config.AwsS3Config;
-import com.mariuszilinskas.streamix.users.profile.controller.admin.AvatarAdminController;
+import com.mariuszilinskas.streamix.users.profile.consumer.KafkaConsumer;
+import com.mariuszilinskas.streamix.users.profile.controller.AvatarController;
 import com.mariuszilinskas.streamix.users.profile.controller.ProfileController;
+import com.mariuszilinskas.streamix.users.profile.controller.admin.AvatarAdminController;
 import com.mariuszilinskas.streamix.users.profile.repository.AvatarRepository;
 import com.mariuszilinskas.streamix.users.profile.repository.ProfileRepository;
-import com.mariuszilinskas.streamix.users.profile.service.AwsS3ServiceImpl;
-import com.mariuszilinskas.streamix.users.profile.service.AvatarServiceImpl;
+import com.mariuszilinskas.streamix.users.profile.service.AvatarService;
+import com.mariuszilinskas.streamix.users.profile.service.ProfileService;
+import com.mariuszilinskas.streamix.users.profile.service.S3Service;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 @SpringBootTest
 class ProfileServiceApplicationTests {
 
-    @Autowired
-    private AwsS3ServiceImpl awsS3Service;
+    private final ApplicationContext context;
 
     @Autowired
-    private AvatarServiceImpl avatarService;
-
-    @Autowired
-    private AvatarRepository avatarRepository;
-
-    @Autowired
-    private ProfileRepository profileRepository;
-
-    @Autowired
-    private AvatarAdminController avatarAdminController;
-
-    @Autowired
-    private ProfileController profileController;
-
-    @Autowired
-    private AwsS3Config awsS3Config;
-
-    @Test
-    void contextLoads() {
+    ProfileServiceApplicationTests(ApplicationContext context) {
+        this.context = context;
     }
 
     @Test
-    void awsS3ServiceBeanLoads() {
-        assertNotNull(awsS3Service, "AWS S3 Service should have been auto-wired by Spring Context");
+    void wiresProfileServices() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(AvatarService.class),
+                () -> context.getBean(ProfileService.class),
+                () -> context.getBean(S3Service.class),
+                () -> context.getBean(AwsS3Config.class)
+        );
     }
 
     @Test
-    void avatarServiceBeanLoads() {
-        assertNotNull(avatarService, "Avatar Service should have been auto-wired by Spring Context");
+    void wiresProfileRepositories() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(AvatarRepository.class),
+                () -> context.getBean(ProfileRepository.class)
+        );
     }
 
     @Test
-    void avatarRepositoryBeanLoads() {
-        assertNotNull(avatarRepository, "Avatar Repository should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void userProfileRepositoryBeanLoads() {
-        assertNotNull(profileRepository, "User Profile Repository should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void avatarAdminControllerBeanLoads() {
-        assertNotNull(avatarAdminController, "Avatar Admin Controller should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void userProfileControllerBeanLoads() {
-        assertNotNull(profileController, "User Profile Controller should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void awsS3ConfigBeanLoads() {
-        assertNotNull(awsS3Config, "AWS S3 Config should have been auto-wired by Spring Context");
+    void wiresProfileTransports() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(AvatarAdminController.class),
+                () -> context.getBean(AvatarController.class),
+                () -> context.getBean(ProfileController.class),
+                () -> context.getBean(KafkaConsumer.class)
+        );
     }
 
 }
