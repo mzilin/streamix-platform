@@ -1,81 +1,55 @@
 package com.mariuszilinskas.streamix.auth.session;
 
+import com.mariuszilinskas.streamix.auth.session.client.UserServiceGrpcClient;
 import com.mariuszilinskas.streamix.auth.session.controller.SessionController;
-import com.mariuszilinskas.streamix.auth.session.service.*;
+import com.mariuszilinskas.streamix.auth.session.service.JwtService;
+import com.mariuszilinskas.streamix.auth.session.service.RefreshTokenService;
+import com.mariuszilinskas.streamix.auth.session.service.SessionService;
+import com.mariuszilinskas.streamix.auth.session.service.TokenServiceGrpcService;
+import com.mariuszilinskas.streamix.auth.session.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 @SpringBootTest
 class SessionServiceApplicationTests {
 
-    // ------------------------ Services ----------------------------
+    private final ApplicationContext context;
 
     @Autowired
-    private SessionServiceImpl authService;
-
-    @Autowired
-    private JwtServiceImpl jwtService;
-
-    @Autowired
-    private RefreshTokenServiceImpl refreshTokenService;
-
-    @Autowired
-    private UserServiceImpl userService;
-
-    // ---------------------- Redis ---------------------------------
-
-    @Autowired
-    private StringRedisTemplate redisTemplate;
-
-    // ----------------------- Controllers --------------------------
-
-    @Autowired
-    private SessionController sessionController;
-
-    // --------------------------------------------------------------
-
-    @Test
-    void contextLoads() {
-    }
-
-    // ------------------------ Services ----------------------------
-
-    @Test
-    void authServiceBeanLoads() {
-        assertNotNull(authService, "Auth Service should have been auto-wired by Spring Context");
+    SessionServiceApplicationTests(ApplicationContext context) {
+        this.context = context;
     }
 
     @Test
-    void jwtServiceBeanLoads() {
-        assertNotNull(jwtService, "Jwt Service should have been auto-wired by Spring Context");
+    void wiresSessionServices() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(JwtService.class),
+                () -> context.getBean(RefreshTokenService.class),
+                () -> context.getBean(SessionService.class),
+                () -> context.getBean(UserService.class)
+        );
     }
 
     @Test
-    void refreshTokenServiceBeanLoads() {
-        assertNotNull(refreshTokenService, "Refresh Token Service should have been auto-wired by Spring Context");
+    void wiresSessionRedis() {
+        // Act & Assert
+        context.getBean(StringRedisTemplate.class);
     }
 
     @Test
-    void userServiceBeanLoads() {
-        assertNotNull(userService, "User Service should have been auto-wired by Spring Context");
-    }
-
-    // ---------------------- Redis ---------------------------------
-
-    @Test
-    void redisTemplateBeanLoads() {
-        assertNotNull(redisTemplate, "Redis Template should have been auto-wired by Spring Context");
-    }
-
-    // ----------------------- Controllers --------------------------
-
-    @Test
-    void authControllerBeanLoads() {
-        assertNotNull(sessionController, "Auth Controller should have been auto-wired by Spring Context");
+    void wiresSessionTransports() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(SessionController.class),
+                () -> context.getBean(TokenServiceGrpcService.class),
+                () -> context.getBean(UserServiceGrpcClient.class)
+        );
     }
 
 }
