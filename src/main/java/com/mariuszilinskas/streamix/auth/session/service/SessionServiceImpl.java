@@ -30,10 +30,14 @@ public class SessionServiceImpl implements SessionService {
     @Override
     public TokenIssueResponse issueTokens(AuthDetails authDetails) {
         log.info("Issuing tokens for User [userId: {}]", authDetails.userId());
+
+        checkUserSuspended(authDetails.status());
+
         UUID tokenId = UUID.randomUUID();
-        refreshTokenService.createRefreshToken(tokenId, authDetails.userId());
         String accessToken = jwtService.generateAccessToken(authDetails);
         String refreshToken = jwtService.generateRefreshToken(tokenId, authDetails);
+
+        refreshTokenService.createRefreshToken(tokenId, authDetails.userId());
         return new TokenIssueResponse(accessToken, refreshToken);
     }
 
