@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.auth.session.service;
 
-import com.mariuszilinskas.streamix.auth.session.client.UserServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.session.client.UserGrpcClient;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,18 +13,18 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
-    private final UserServiceGrpcClient userServiceGrpcClient;
+    private final UserGrpcClient userGrpcClient;
 
     @Override
     public AuthDetails getUserAuthDetailsWithEmail(String email) {
         log.info("Getting User Auth Details by email");
-        return userServiceGrpcClient.getAuthDetailsByEmail(email);
+        return userGrpcClient.getAuthDetailsByEmail(email);
     }
 
     @Override
     public AuthDetails getUserAuthDetailsWithId(UUID userId) {
         log.info("Getting User Auth Details [userId: '{}']", userId);
-        return userServiceGrpcClient.getAuthDetailsByUserId(userId);
+        return userGrpcClient.getAuthDetailsByUserId(userId);
     }
 
 }

@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.auth.session.service;
 
-import com.mariuszilinskas.streamix.auth.session.client.UserServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.session.client.UserGrpcClient;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.session.exception.UserRetrievalException;
 import com.mariuszilinskas.streamix.auth.session.model.UserRole;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 public class UserServiceImplTest {
 
     @Mock
-    private UserServiceGrpcClient userServiceGrpcClient;
+    private UserGrpcClient userGrpcClient;
 
     @InjectMocks
     private UserServiceImpl userDetailsService;
@@ -43,25 +43,25 @@ public class UserServiceImplTest {
     @Test
     void testGetUserAuthDetailsWithEmail_Success() {
         // Arrange
-        when(userServiceGrpcClient.getAuthDetailsByEmail(email)).thenReturn(authDetails);
+        when(userGrpcClient.getAuthDetailsByEmail(email)).thenReturn(authDetails);
 
         // Act
         userDetailsService.getUserAuthDetailsWithEmail(email);
 
         // Assert
-        verify(userServiceGrpcClient, times(1)).getAuthDetailsByEmail(email);
+        verify(userGrpcClient, times(1)).getAuthDetailsByEmail(email);
     }
 
     @Test
     void testGetUserAuthDetailsWithEmail_GrpcException() {
         // Arrange
-        doThrow(new UserRetrievalException()).when(userServiceGrpcClient).getAuthDetailsByEmail(email);
+        doThrow(new UserRetrievalException()).when(userGrpcClient).getAuthDetailsByEmail(email);
 
         // Act & Assert
         assertThrows(UserRetrievalException.class, () -> userDetailsService.getUserAuthDetailsWithEmail(email));
 
         // Assert
-        verify(userServiceGrpcClient, times(1)).getAuthDetailsByEmail(email);
+        verify(userGrpcClient, times(1)).getAuthDetailsByEmail(email);
     }
 
     // ------------------------------------
@@ -69,25 +69,25 @@ public class UserServiceImplTest {
     @Test
     void testGetUserAuthDetailsWithId_Success() {
         // Arrange
-        when(userServiceGrpcClient.getAuthDetailsByUserId(userId)).thenReturn(authDetails);
+        when(userGrpcClient.getAuthDetailsByUserId(userId)).thenReturn(authDetails);
 
         // Act
         userDetailsService.getUserAuthDetailsWithId(userId);
 
         // Assert
-        verify(userServiceGrpcClient, times(1)).getAuthDetailsByUserId(userId);
+        verify(userGrpcClient, times(1)).getAuthDetailsByUserId(userId);
     }
 
     @Test
     void testGetUserAuthDetailsWithId_GrpcException() {
         // Arrange
-        doThrow(new UserRetrievalException()).when(userServiceGrpcClient).getAuthDetailsByUserId(userId);
+        doThrow(new UserRetrievalException()).when(userGrpcClient).getAuthDetailsByUserId(userId);
 
         // Act & Assert
         assertThrows(UserRetrievalException.class, () -> userDetailsService.getUserAuthDetailsWithId(userId));
 
         // Assert
-        verify(userServiceGrpcClient, times(1)).getAuthDetailsByUserId(userId);
+        verify(userGrpcClient, times(1)).getAuthDetailsByUserId(userId);
     }
 
     // ------------------------------------
