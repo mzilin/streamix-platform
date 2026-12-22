@@ -1,21 +1,21 @@
 package com.mariuszilinskas.streamix.users.account;
 
-import com.mariuszilinskas.streamix.users.account.client.IdentityServiceGrpcClient;
+import com.mariuszilinskas.streamix.users.account.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.users.account.config.GrpcConfig;
 import com.mariuszilinskas.streamix.users.account.config.OutboxRelayConfig;
 import com.mariuszilinskas.streamix.users.account.consumer.KafkaConsumer;
 import com.mariuszilinskas.streamix.users.account.controller.AddressController;
 import com.mariuszilinskas.streamix.users.account.controller.UserController;
 import com.mariuszilinskas.streamix.users.account.controller.admin.UserAdminController;
+import com.mariuszilinskas.streamix.users.account.grpc.RegistrationGrpcService;
+import com.mariuszilinskas.streamix.users.account.grpc.UserGrpcService;
 import com.mariuszilinskas.streamix.users.account.repository.AddressRepository;
 import com.mariuszilinskas.streamix.users.account.repository.OutboxEventRepository;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
 import com.mariuszilinskas.streamix.users.account.service.AccountOutboxService;
 import com.mariuszilinskas.streamix.users.account.service.AddressService;
 import com.mariuszilinskas.streamix.users.account.service.RegistrationService;
-import com.mariuszilinskas.streamix.users.account.service.RegistrationServiceGrpcService;
 import com.mariuszilinskas.streamix.users.account.service.UserService;
-import com.mariuszilinskas.streamix.users.account.service.UserServiceGrpcService;
 import com.mariuszilinskas.streamix.users.account.service.admin.UserAdminService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,9 +62,9 @@ class AccountServiceApplicationTests {
                 () -> context.getBean(AddressController.class),
                 () -> context.getBean(UserAdminController.class),
                 () -> context.getBean(UserController.class),
-                () -> context.getBean(RegistrationServiceGrpcService.class),
-                () -> context.getBean(UserServiceGrpcService.class),
-                () -> context.getBean(IdentityServiceGrpcClient.class),
+                () -> context.getBean(RegistrationGrpcService.class),
+                () -> context.getBean(UserGrpcService.class),
+                () -> context.getBean(PasswordGrpcClient.class),
                 () -> context.getBean(AccountOutboxService.class),
                 () -> context.getBean(KafkaConsumer.class)
         );
