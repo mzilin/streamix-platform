@@ -1,11 +1,11 @@
 package com.mariuszilinskas.streamix.auth.session;
 
-import com.mariuszilinskas.streamix.auth.session.client.UserServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.session.client.UserGrpcClient;
 import com.mariuszilinskas.streamix.auth.session.controller.SessionController;
+import com.mariuszilinskas.streamix.auth.session.grpc.TokenGrpcService;
 import com.mariuszilinskas.streamix.auth.session.service.JwtService;
 import com.mariuszilinskas.streamix.auth.session.service.RefreshTokenService;
 import com.mariuszilinskas.streamix.auth.session.service.SessionService;
-import com.mariuszilinskas.streamix.auth.session.service.TokenServiceGrpcService;
 import com.mariuszilinskas.streamix.auth.session.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,8 +47,8 @@ class SessionServiceApplicationTests {
         // Act & Assert
         assertAll(
                 () -> context.getBean(SessionController.class),
-                () -> context.getBean(TokenServiceGrpcService.class),
-                () -> context.getBean(UserServiceGrpcClient.class)
+                () -> context.getBean(TokenGrpcService.class),
+                () -> context.getBean(UserGrpcClient.class)
         );
     }
 
