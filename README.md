@@ -110,7 +110,7 @@ Ensure you have the following installed on your machine:
 
 3. Build the project and run tests:
     ```bash
-    ./gradlew clean build
+    SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
     ```
 
 4. Start the service:
@@ -151,12 +151,13 @@ TBC
 
 This project uses a combination of **unit tests** and **integration tests** to ensure reliability, correctness and maintainability.
 
-To execute all tests, run:
+Run the build and tests with the same command used in CI.
+
 ```bash
-./gradlew test
+SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
 ```
 
-This setup ensures that changes can be safely verified and that the codebase remains robust, maintainable and well-documented.
+The `ci` Spring profile is already configured in [`src/test/resources/application-ci.yml`](src/test/resources/application-ci.yml).
 
 
 ## Endpoints
