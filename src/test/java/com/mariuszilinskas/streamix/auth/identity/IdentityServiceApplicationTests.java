@@ -1,12 +1,13 @@
 package com.mariuszilinskas.streamix.auth.identity;
 
-import com.mariuszilinskas.streamix.auth.identity.client.RegistrationServiceGrpcClient;
-import com.mariuszilinskas.streamix.auth.identity.client.TokenServiceGrpcClient;
-import com.mariuszilinskas.streamix.auth.identity.client.UserServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.RegistrationGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.TokenGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.UserGrpcClient;
 import com.mariuszilinskas.streamix.auth.identity.consumer.KafkaConsumer;
 import com.mariuszilinskas.streamix.auth.identity.controller.AccountController;
 import com.mariuszilinskas.streamix.auth.identity.controller.AuthController;
 import com.mariuszilinskas.streamix.auth.identity.controller.PasswordController;
+import com.mariuszilinskas.streamix.auth.identity.grpc.PasswordGrpcService;
 import com.mariuszilinskas.streamix.auth.identity.repository.PasswordRepository;
 import com.mariuszilinskas.streamix.auth.identity.repository.RegistrationRepository;
 import com.mariuszilinskas.streamix.auth.identity.repository.ResetTokenRepository;
@@ -17,7 +18,6 @@ import com.mariuszilinskas.streamix.auth.identity.service.DataDeletionService;
 import com.mariuszilinskas.streamix.auth.identity.service.IdentityRabbitMqOutboxService;
 import com.mariuszilinskas.streamix.auth.identity.service.JwtService;
 import com.mariuszilinskas.streamix.auth.identity.service.PasswordService;
-import com.mariuszilinskas.streamix.auth.identity.service.PasswordServiceGrpcService;
 import com.mariuszilinskas.streamix.auth.identity.service.RegistrationSetupService;
 import com.mariuszilinskas.streamix.auth.identity.service.ResetTokenService;
 import com.mariuszilinskas.streamix.auth.identity.service.TokenGenerationService;
@@ -27,7 +27,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 
@@ -76,10 +75,10 @@ class IdentityServiceApplicationTests {
                 () -> context.getBean(AccountController.class),
                 () -> context.getBean(AuthController.class),
                 () -> context.getBean(PasswordController.class),
-                () -> context.getBean(PasswordServiceGrpcService.class),
-                () -> context.getBean(RegistrationServiceGrpcClient.class),
-                () -> context.getBean(TokenServiceGrpcClient.class),
-                () -> context.getBean(UserServiceGrpcClient.class),
+                () -> context.getBean(PasswordGrpcService.class),
+                () -> context.getBean(RegistrationGrpcClient.class),
+                () -> context.getBean(TokenGrpcClient.class),
+                () -> context.getBean(UserGrpcClient.class),
                 () -> context.getBean(IdentityRabbitMqOutboxService.class),
                 () -> context.getBean(KafkaConsumer.class)
         );
