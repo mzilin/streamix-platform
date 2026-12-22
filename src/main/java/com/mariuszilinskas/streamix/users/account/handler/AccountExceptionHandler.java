@@ -6,6 +6,7 @@ import com.mariuszilinskas.streamix.users.account.exception.*;
 import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -28,6 +29,11 @@ public class AccountExceptionHandler extends CommonExceptionHandler {
     @ExceptionHandler(PasswordValidationException.class)
     public ResponseEntity<ErrorResponse> handlePasswordCheckException(PasswordValidationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException() {
+        return buildErrorResponse("Access denied.", HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(RegistrationConflictException.class)
