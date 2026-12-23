@@ -32,6 +32,7 @@ For a complete system overview and links to all microservices, please refer to t
   * [Publish to Maven Local](#publish-to-maven-local)
   * [Publish to GitHub Packages](#publish-to-github-packages)
   * [Publish to AWS CodeArtifact](#publish-to-aws-codeartifact)
+* [Formatting](#formatting)
 * [Testing](#testing)
 * [License](#license)
 * [Contact](#contact)
@@ -1031,6 +1032,16 @@ repositories {
 ```
 
 
+## Formatting
+
+The Streamix formatting plugins resolve from Maven Local first, then GitHub Packages.
+For GitHub Packages, set `gpr.user` and `gpr.key` in `~/.gradle/gradle.properties`
+or export `GITHUB_ACTOR` and `GITHUB_TOKEN` with read access to `streamix-gradle-plugins`.
+
+From the repository root, run `./gradlew spotlessApply` to format Java sources and Gradle
+scripts across all modules, or `./gradlew spotlessCheck` to check without editing files.
+For one module, use a task such as `./gradlew :streamix-security:spotlessCheck`.
+
 ## Testing
 
 Each subproject has its own test suite. To run all tests:
@@ -1063,15 +1074,16 @@ JaCoCo coverage reports are generated automatically after each test run at:
 ```
 
 
-## License
+## Licence
 
-This project is private and proprietary. Unauthorised copying, modification, distribution or use of this software, via any medium, is strictly prohibited without explicit written permission from the owner.
+This project is proprietary. All rights reserved. See the [LICENSE](LICENSE) file for details.
 
 
 ## Contact
 
-For any questions or clarifications about the project, please [reach out](https://www.mariuszilinskas.com/contact) to the project owner.
+For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
 
 
-------
+---
+
 ###### © 2024–present Marius Zilinskas. All rights reserved.
