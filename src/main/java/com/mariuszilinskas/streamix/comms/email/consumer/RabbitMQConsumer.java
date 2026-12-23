@@ -1,9 +1,9 @@
 package com.mariuszilinskas.streamix.comms.email.consumer;
 
 import com.mariuszilinskas.streamix.comms.email.service.EmailService;
-import com.mariuszilinskas.streamix.events.rabbitmq.PasswordResetEmailRequested;
-import com.mariuszilinskas.streamix.events.rabbitmq.VerificationEmailRequested;
-import com.mariuszilinskas.streamix.events.rabbitmq.WelcomeEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitHandler;

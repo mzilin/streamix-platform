@@ -1,4 +1,3 @@
-
 package com.mariuszilinskas.streamix.comms.email.service;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
@@ -15,9 +14,9 @@ import com.mariuszilinskas.streamix.comms.email.model.EmailTemplate;
 import com.mariuszilinskas.streamix.comms.email.properties.EmailProperties;
 import com.mariuszilinskas.streamix.comms.email.repository.EmailLogRepository;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
-import com.mariuszilinskas.streamix.events.rabbitmq.PasswordResetEmailRequested;
-import com.mariuszilinskas.streamix.events.rabbitmq.VerificationEmailRequested;
-import com.mariuszilinskas.streamix.events.rabbitmq.WelcomeEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
