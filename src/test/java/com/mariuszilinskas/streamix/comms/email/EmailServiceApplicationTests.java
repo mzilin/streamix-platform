@@ -3,50 +3,45 @@ package com.mariuszilinskas.streamix.comms.email;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.mariuszilinskas.streamix.comms.email.config.AwsSesConfig;
 import com.mariuszilinskas.streamix.comms.email.consumer.RabbitMQConsumer;
+import com.mariuszilinskas.streamix.comms.email.repository.EmailLogRepository;
 import com.mariuszilinskas.streamix.comms.email.service.EmailService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 @SpringBootTest
 class EmailServiceApplicationTests {
 
-	@Autowired
-	private AmazonSimpleEmailService sesClient;
+    private final ApplicationContext context;
 
-	@Autowired
-	private EmailService emailService;
+    @Autowired
+    EmailServiceApplicationTests(ApplicationContext context) {
+        this.context = context;
+    }
 
-	@Autowired
-	private AwsSesConfig awsSesConfig;
+    @Test
+    void wiresEmailService() {
+        // Act & Assert
+        context.getBean(EmailService.class);
+    }
 
-	@Autowired
-	private RabbitMQConsumer rabbitMQConsumer;
+    @Test
+    void wiresEmailRepository() {
+        // Act & Assert
+        context.getBean(EmailLogRepository.class);
+    }
 
-	@Test
-	void contextLoads() {
-	}
-
-	@Test
-	void sesClientBeanLoads() {
-		assertNotNull(sesClient, "AWS SES Client should have been auto-wired by Spring Context");
-	}
-
-	@Test
-	void emailServiceBeanLoads() {
-		assertNotNull(emailService, "Email Service should have been auto-wired by Spring Context");
-	}
-
-	@Test
-	void awsSesConfigBeanLoads() {
-		assertNotNull(awsSesConfig, "AWS SES Config should have been auto-wired by Spring Context");
-	}
-
-	@Test
-	void rabbitMQConsumerBeanLoads() {
-		assertNotNull(rabbitMQConsumer, "RabbitMQ Consumer should have been auto-wired by Spring Context");
-	}
+    @Test
+    void wiresEmailTransports() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(AwsSesConfig.class),
+                () -> context.getBean(AmazonSimpleEmailService.class),
+                () -> context.getBean(RabbitMQConsumer.class)
+        );
+    }
 
 }
