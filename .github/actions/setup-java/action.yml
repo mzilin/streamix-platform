@@ -1,0 +1,11 @@
+name: Set up Java
+description: Install Temurin 21 and cache Gradle dependencies
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '21'
+        cache: gradle

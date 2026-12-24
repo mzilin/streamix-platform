@@ -1,0 +1,84 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      libraries: ${{ steps.select.outputs.libraries }}
+      services: ${{ steps.select.outputs.services }}
+      platform: ${{ steps.select.outputs.platform }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test build selection
+        run: python3 -B -m unittest discover -s .github/scripts -p test_select_builds.py
+
+      - name: Select Gradle projects
+        id: select
+        run: python3 .github/scripts/select-builds.py
+
+  libraries:
+    needs: changes
+    if: needs.changes.outputs.libraries == 'true'
+    uses: ./.github/workflows/build-libraries.yml
+
+  services:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    uses: ./.github/workflows/build-services.yml
+    with:
+      projects: ${{ needs.changes.outputs.services }}
+
+  platform:
+    needs: changes
+    if: needs.changes.outputs.platform != '[]'
+    uses: ./.github/workflows/build-platform.yml
+    with:
+      projects: ${{ needs.changes.outputs.platform }}
+
+  status:
+    name: Build Status
+    if: always()
+    needs: [changes, libraries, services, platform]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check all selected builds
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          jobs = json.loads(os.environ["JOBS"])
+          if jobs["changes"]["result"] != "success":
+              raise SystemExit("Build selection did not succeed")
+
+          selection = jobs["changes"]["outputs"]
+          for job in ("libraries", "services", "platform"):
+              expected = "success" if json.loads(selection[job]) else "skipped"
+              actual = jobs[job]["result"]
+              if actual != expected:
+                  raise SystemExit(f"{job} was {actual}, expected {expected}")
+              print(f"{job} was {actual}")
+          PY
