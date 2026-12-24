@@ -1,7 +1,5 @@
 rootProject.name = 'streamix-libraries'
 
-// When adding a module, add its name to the package options
-// in .github/workflows/publish.yml.
 include 'streamix-contracts-grpc'
 include 'streamix-contracts-kafka'
 include 'streamix-contracts-rabbitmq'
