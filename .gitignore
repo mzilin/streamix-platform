@@ -1,0 +1,64 @@
+### Gradle ###
+.gradle/
+build/
+!**/src/**/build/
+!**/gradle/wrapper/gradle-wrapper.jar
+
+### Java ###
+*.class
+*.hprof
+hs_err_pid*
+replay_pid*
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/**/out/
+
+### Eclipse / Spring Tool Suite ###
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+bin/
+!**/src/**/bin/
+
+### NetBeans ###
+**/nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### Operating systems ###
+.DS_Store
+Thumbs.db
+
+### Environment ###
+.env
+.env.*
+!.env.example
+env.properties
+
+### Logs ###
+*.log
+
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+!*.example.tfvars.json
+crash.log
+crash.*.log
