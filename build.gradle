@@ -6,36 +6,4 @@ repositories {
     mavenCentral()
 }
 
-def formatterProperties = file('gradle/formatting/eclipse-formatter.properties').getText('UTF-8')
-
-spotless {
-    java {
-        target(
-                'services/**/src/*/java/**/*.java',
-                'platform/**/src/*/java/**/*.java',
-                'libraries/**/src/*/java/**/*.java'
-        )
-        targetExclude('**/build/**', '**/.gradle/**')
-
-        removeUnusedImports()
-        importOrder('', 'java', 'javax', '\\#')
-        eclipse().configProperties(formatterProperties)
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-
-    groovyGradle {
-        target(
-                'build.gradle',
-                'settings.gradle',
-                'services/**/*.gradle',
-                'platform/**/*.gradle',
-                'libraries/**/*.gradle'
-        )
-        targetExclude('**/build/**', '**/.gradle/**')
-
-        greclipse().configProperties(formatterProperties)
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-}
+apply from: 'gradle/formatting/spotless.gradle'
