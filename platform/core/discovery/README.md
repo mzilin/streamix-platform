@@ -116,7 +116,7 @@ This project uses **GitHub Actions** to automate the build, test and deployment 
 Branch protections and **GitHub Secrets** are used to manage credentials and safeguard the CI/CD pipelines.
 
 
-## Licence
+## License
 
 This project is proprietary. All rights reserved. See the [LICENSE](../../../LICENSE) file for details.
 
