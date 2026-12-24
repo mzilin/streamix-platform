@@ -1072,7 +1072,7 @@ JaCoCo coverage reports are generated automatically after each test run at:
 ```
 
 
-## Licence
+## License
 
 This project is proprietary. All rights reserved. See the [LICENSE](../LICENSE) file for details.
 
