@@ -3,10 +3,10 @@
 -
 
 ## Type of Change
-- [ ] New feature / improvement
+- [ ] New feature/improvement
 - [ ] Bug fix
 - [ ] Refactoring
-- [ ] Infrastructure / configuration
+- [ ] Infrastructure/configuration
 - [ ] Documentation
 - [ ] Breaking change
 
