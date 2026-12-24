@@ -28,7 +28,7 @@ eureka:
 streamix:
   security:
     inbound-keys:
-      gateway: gateway-profile-key
+      infra-gateway: gateway-profile-key
 
 # CI AWS configuration
 aws:
