@@ -118,7 +118,7 @@ Branch protections and **GitHub Secrets** are used to manage credentials and saf
 
 ## Licence
 
-This project is proprietary. All rights reserved. See the [LICENSE](LICENSE) file for details.
+This project is proprietary. All rights reserved. See the [LICENSE](../../../LICENSE) file for details.
 
 
 ## Contact
