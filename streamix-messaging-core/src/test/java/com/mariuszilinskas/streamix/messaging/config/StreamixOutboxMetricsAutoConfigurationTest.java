@@ -18,6 +18,7 @@ class StreamixOutboxMetricsAutoConfigurationTest {
 
     @Test
     void registersOutboxMetrics_whenMicrometerIsPresent() {
+        // Act & Assert
         contextRunner
                 .withBean(SimpleMeterRegistry.class)
                 .run(context -> assertThat(context).hasSingleBean(OutboxMetrics.class));
@@ -25,11 +26,13 @@ class StreamixOutboxMetricsAutoConfigurationTest {
 
     @Test
     void doesNotRegisterOutboxMetrics_whenMicrometerIsAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean(OutboxMetrics.class));
     }
 
     @Test
     void allowsCustomOutboxMetricsToTakePrecedence() {
+        // Act & Assert
         contextRunner
                 .withBean(SimpleMeterRegistry.class)
                 .withBean(OutboxMetrics.class, () -> new OutboxMetrics(new SimpleMeterRegistry()))

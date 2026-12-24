@@ -15,6 +15,7 @@ class StreamixKafkaObservabilityAutoConfigurationTest {
 
     @Test
     void registersConsumerInterceptor() {
+        // Act & Assert
         contextRunner.run(context ->
                 assertThat(context).hasSingleBean(KafkaConsumerInterceptor.class)
         );
@@ -22,6 +23,7 @@ class StreamixKafkaObservabilityAutoConfigurationTest {
 
     @Test
     void doesNotRegisterConsumerInterceptorWhenUserProvidesOne() {
+        // Act & Assert
         contextRunner
                 .withBean(KafkaConsumerInterceptor.class, () -> new KafkaConsumerInterceptor("svc", "test"))
                 .run(context -> assertThat(context).hasSingleBean(KafkaConsumerInterceptor.class));

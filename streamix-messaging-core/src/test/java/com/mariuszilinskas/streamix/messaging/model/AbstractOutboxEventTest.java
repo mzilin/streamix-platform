@@ -30,7 +30,10 @@ class AbstractOutboxEventTest {
 
     @Test
     void kafkaEvent_setsFieldsCorrectly() throws Exception {
+        // Act
         TestOutboxEvent event = kafkaEvent();
+
+        // Assert
         assertThat(event.getAggregateId()).isEqualTo(AGGREGATE_ID);
         assertThat(event.getEventType()).isEqualTo("UserRegistered");
         assertThat(event.getDestination()).isEqualTo(OutboxDestination.KAFKA);
@@ -43,7 +46,10 @@ class AbstractOutboxEventTest {
 
     @Test
     void rabbitEvent_setsFieldsCorrectly() throws Exception {
+        // Act
         TestOutboxEvent event = rabbitEvent();
+
+        // Assert
         assertThat(event.getAggregateId()).isEqualTo(AGGREGATE_ID);
         assertThat(event.getDestination()).isEqualTo(OutboxDestination.RABBITMQ);
         assertThat(event.getExchangeName()).isEqualTo("events.exchange");
@@ -55,14 +61,20 @@ class AbstractOutboxEventTest {
 
     @Test
     void constructor_setsAttemptsZeroAndNextAttemptAtCreatedAt() throws Exception {
+        // Act
         TestOutboxEvent event = kafkaEvent();
+
+        // Assert
         assertThat(event.getAttempts()).isZero();
         assertThat(event.getNextAttemptAt()).isEqualTo(NOW);
     }
 
     @Test
     void operationalFields_areNullAfterConstruction() throws Exception {
+        // Act
         TestOutboxEvent event = kafkaEvent();
+
+        // Assert
         assertThat(event.getPublishedAt()).isNull();
         assertThat(event.getFailedAt()).isNull();
         assertThat(event.getLastError()).isNull();
@@ -75,31 +87,40 @@ class AbstractOutboxEventTest {
 
     @Test
     void constructor_storesDefensiveCopyOfPayloadBytes() throws Exception {
+        // Arrange
         byte[] original = {1, 2, 3};
+
+        // Act
         TestOutboxEvent event = new TestOutboxEvent(AGGREGATE_ID, "UserRegistered", "user.topic",
                 original, MAPPER.readTree("{}"), null, NOW);
 
         original[0] = (byte) 0xFF;
 
+        // Assert
         assertThat(event.getPayloadBytes()[0]).isEqualTo((byte) 0x01);
     }
 
     @Test
     void getPayloadBytes_returnsDefensiveCopy() throws Exception {
+        // Arrange
         TestOutboxEvent event = kafkaEvent();
 
+        // Act
         byte[] retrieved = event.getPayloadBytes();
         retrieved[0] = (byte) 0xFF;
 
+        // Assert
         assertThat(event.getPayloadBytes()[0]).isEqualTo((byte) 0x01);
     }
 
     @Test
     void getPayloadJson_returnsDefensiveCopy() throws Exception {
+        // Arrange
         JsonNode original = MAPPER.readTree("{\"key\": \"value\"}");
         TestOutboxEvent event = new TestOutboxEvent(AGGREGATE_ID, "UserRegistered", "user.topic",
                 new byte[]{1}, original, null, NOW);
 
+        // Act & Assert
         assertThat(event.getPayloadJson()).isEqualTo(original);
         assertThat(event.getPayloadJson()).isNotSameAs(event.getPayloadJson());
     }

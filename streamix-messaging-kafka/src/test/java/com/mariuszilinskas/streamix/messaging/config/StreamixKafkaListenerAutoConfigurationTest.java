@@ -23,12 +23,14 @@ class StreamixKafkaListenerAutoConfigurationTest {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void registersDltKafkaTemplate_whenKafkaTemplatePresent() {
+        // Arrange
         KafkaTemplate<Object, Object> mockKafkaTemplate = mock(KafkaTemplate.class);
         ProducerFactory<Object, Object> mockProducerFactory = mock(ProducerFactory.class);
         ProducerFactory<Object, byte[]> mockDltFactory = mock(ProducerFactory.class);
         when(mockKafkaTemplate.getProducerFactory()).thenReturn(mockProducerFactory);
         when(mockProducerFactory.copyWithConfigurationOverride(any())).thenReturn((ProducerFactory) mockDltFactory);
 
+        // Act & Assert
         contextRunner
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mockKafkaTemplate)
                 .run(context -> assertThat(context).hasBean("dltKafkaTemplate"));
@@ -36,13 +38,17 @@ class StreamixKafkaListenerAutoConfigurationTest {
 
     @Test
     void doesNotRegisterDltKafkaTemplate_whenKafkaTemplateAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean("dltKafkaTemplate"));
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void allowsCustomDltKafkaTemplateToTakePrecedence() {
+        // Arrange
         KafkaTemplate<?, byte[]> custom = mock(KafkaTemplate.class);
+
+        // Act & Assert
         contextRunner
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> custom)
@@ -55,6 +61,7 @@ class StreamixKafkaListenerAutoConfigurationTest {
     @Test
     @SuppressWarnings("unchecked")
     void registersErrorHandler_whenKafkaTemplatesPresent() {
+        // Act & Assert
         contextRunner
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
@@ -63,12 +70,14 @@ class StreamixKafkaListenerAutoConfigurationTest {
 
     @Test
     void doesNotRegisterErrorHandler_whenKafkaTemplatesAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean(DefaultErrorHandler.class));
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void registersListenerContainerFactory_whenConsumerFactoryAndErrorHandlerPresent() {
+        // Act & Assert
         contextRunner
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
@@ -78,6 +87,7 @@ class StreamixKafkaListenerAutoConfigurationTest {
 
     @Test
     void doesNotRegisterListenerContainerFactory_whenConsumerFactoryAbsent() {
+        // Act & Assert
         contextRunner.run(context ->
                 assertThat(context).doesNotHaveBean(ConcurrentKafkaListenerContainerFactory.class)
         );
@@ -86,7 +96,10 @@ class StreamixKafkaListenerAutoConfigurationTest {
     @Test
     @SuppressWarnings("unchecked")
     void allowsCustomErrorHandlerToTakePrecedence() {
+        // Arrange
         DefaultErrorHandler custom = mock(DefaultErrorHandler.class);
+
+        // Act & Assert
         contextRunner
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
@@ -100,7 +113,10 @@ class StreamixKafkaListenerAutoConfigurationTest {
     @Test
     @SuppressWarnings("unchecked")
     void allowsCustomListenerContainerFactoryToTakePrecedence() {
+        // Arrange
         ConcurrentKafkaListenerContainerFactory<?, ?> custom = mock(ConcurrentKafkaListenerContainerFactory.class);
+
+        // Act & Assert
         contextRunner
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
@@ -115,6 +131,7 @@ class StreamixKafkaListenerAutoConfigurationTest {
     @Test
     @SuppressWarnings("unchecked")
     void skipsAllBeans_whenListenerDisabledViaProperty() {
+        // Act & Assert
         contextRunner
                 .withPropertyValues("streamix.messaging.kafka.listener.enabled=false")
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))

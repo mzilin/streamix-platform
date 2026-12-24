@@ -58,20 +58,24 @@ class KafkaOutboxPublisherTest {
 
     @Test
     void publish_brokerAcknowledges_completesNormally() throws Exception {
+        // Arrange
         @SuppressWarnings("unchecked")
         CompletableFuture<SendResult<String, byte[]>> future =
                 CompletableFuture.completedFuture(mock(SendResult.class));
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
+        // Act & Assert
         assertThatNoException().isThrownBy(() -> publisher.publish(event()));
     }
 
     @Test
     void publish_brokerFails_throwsOutboxPublicationException() {
+        // Arrange
         CompletableFuture<SendResult<String, byte[]>> future = new CompletableFuture<>();
         future.completeExceptionally(new RuntimeException("broker unavailable"));
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
+        // Act & Assert
         assertThatThrownBy(() -> publisher.publish(event()))
                 .isInstanceOf(OutboxPublicationException.class)
                 .hasMessageContaining("broker unavailable");
@@ -79,19 +83,23 @@ class KafkaOutboxPublisherTest {
 
     @Test
     void publish_usesTopicAndAggregateIdAsKey() throws Exception {
+        // Arrange
         TestOutboxEvent event = event();
         @SuppressWarnings("unchecked")
         CompletableFuture<SendResult<String, byte[]>> future =
                 CompletableFuture.completedFuture(mock(SendResult.class));
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
+        // Act
         publisher.publish(event);
 
+        // Assert
         verify(kafkaTemplate).send(eq(event.getTopic()), eq(event.getAggregateId().toString()), eq(event.getPayloadBytes()));
     }
 
     @Test
     void publish_sendsRawBytesUnchanged() throws Exception {
+        // Arrange
         TestOutboxEvent event = event();
         byte[] originalPayload = event.getPayloadBytes();
         @SuppressWarnings("unchecked")
@@ -99,17 +107,21 @@ class KafkaOutboxPublisherTest {
                 CompletableFuture.completedFuture(mock(SendResult.class));
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
+        // Act
         publisher.publish(event);
 
+        // Assert
         verify(kafkaTemplate).send(anyString(), anyString(), eq(originalPayload));
     }
 
     @Test
     void publish_timesOut_throwsOutboxPublicationException() {
+        // Arrange
         KafkaOutboxPublisher shortTimeoutPublisher = new KafkaOutboxPublisher(kafkaTemplate, 1L);
         CompletableFuture<SendResult<String, byte[]>> future = new CompletableFuture<>();
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
+        // Act & Assert
         assertThatThrownBy(() -> shortTimeoutPublisher.publish(event()))
                 .isInstanceOf(OutboxPublicationException.class)
                 .hasMessageContaining("timed out");
@@ -117,10 +129,12 @@ class KafkaOutboxPublisherTest {
 
     @Test
     void publish_interrupted_throwsOutboxPublicationException() {
+        // Arrange
         CompletableFuture<SendResult<String, byte[]>> future = new CompletableFuture<>();
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
         Thread.currentThread().interrupt();
 
+        // Act & Assert
         try {
             assertThatThrownBy(() -> publisher.publish(event()))
                     .isInstanceOf(OutboxPublicationException.class);

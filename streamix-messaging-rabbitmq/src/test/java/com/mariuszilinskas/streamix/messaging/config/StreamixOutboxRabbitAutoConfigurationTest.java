@@ -20,6 +20,7 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void registersOutboxRabbitTemplate_whenConnectionFactoryPresent() {
+        // Act & Assert
         contextRunner
                 .withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
                 .run(context -> assertThat(context).hasBean("outboxRabbitTemplate"));
@@ -27,11 +28,13 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void doesNotRegisterOutboxRabbitTemplate_whenConnectionFactoryAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean("outboxRabbitTemplate"));
     }
 
     @Test
     void registersRabbitMqOutboxPublisher_whenOutboxRabbitTemplatePresent() {
+        // Act & Assert
         contextRunner
                 .withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
                 .run(context -> assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class));
@@ -39,11 +42,13 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void doesNotRegisterRabbitMqOutboxPublisher_whenConnectionFactoryAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean(RabbitMqOutboxPublisher.class));
     }
 
     @Test
     void usesConfiguredTimeout() {
+        // Act & Assert
         contextRunner
                 .withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
                 .withPropertyValues("streamix.outbox.relay.rabbitmq.confirm-timeout-ms=3000")
@@ -52,7 +57,10 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void allowsCustomOutboxRabbitTemplateToTakePrecedence() {
+        // Arrange
         RabbitTemplate customTemplate = mock(RabbitTemplate.class);
+
+        // Act & Assert
         contextRunner
                 .withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
                 .withBean("outboxRabbitTemplate", RabbitTemplate.class, () -> customTemplate)
@@ -65,7 +73,10 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void allowsCustomRabbitMqOutboxPublisherToTakePrecedence() {
+        // Arrange
         RabbitMqOutboxPublisher custom = mock(RabbitMqOutboxPublisher.class);
+
+        // Act & Assert
         contextRunner
                 .withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
                 .withBean(RabbitMqOutboxPublisher.class, () -> custom)
@@ -77,6 +88,7 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void doesNotRegisterSharedRabbitTemplateCustomizer() {
+        // Act & Assert
         contextRunner
                 .withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
                 .run(context -> assertThat(context).doesNotHaveBean(
@@ -86,6 +98,7 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void registersRabbitPublisherConfigurationCheck_whenConnectionFactoryPresent() {
+        // Act & Assert
         contextRunner
                 .withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
                 .run(context -> assertThat(context).hasBean("rabbitPublisherConfigurationCheck"));
@@ -93,6 +106,7 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
     @Test
     void doesNotRegisterRabbitPublisherConfigurationCheck_whenConnectionFactoryAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean("rabbitPublisherConfigurationCheck"));
     }
 

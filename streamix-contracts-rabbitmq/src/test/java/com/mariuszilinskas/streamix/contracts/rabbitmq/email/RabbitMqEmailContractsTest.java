@@ -15,6 +15,7 @@ class RabbitMqEmailContractsTest {
 
     @Test
     void shouldSerializeAndDeserializeVerificationEmailRequested() throws Exception {
+        // Arrange
         VerificationEmailRequested request = new VerificationEmailRequested(
                 UUID.randomUUID(),
                 "encrypted-first-name",
@@ -22,8 +23,10 @@ class RabbitMqEmailContractsTest {
                 "encrypted-verification-token"
         );
 
+        // Act
         JsonNode json = objectMapper.valueToTree(request);
 
+        // Assert
         assertEquals(request.userId().toString(), json.get("userId").asText());
         assertEquals(request.firstName(), json.get("firstName").asText());
         assertEquals(request.email(), json.get("email").asText());
@@ -33,40 +36,48 @@ class RabbitMqEmailContractsTest {
         );
         assertFalse(json.has("type"));
 
+        // Act
         VerificationEmailRequested result = objectMapper.treeToValue(
                 json,
                 VerificationEmailRequested.class
         );
 
+        // Assert
         assertEquals(request, result);
     }
 
     @Test
     void shouldSerializeAndDeserializeWelcomeEmailRequested() throws Exception {
+        // Arrange
         WelcomeEmailRequested request = new WelcomeEmailRequested(
                 UUID.randomUUID(),
                 "encrypted-first-name",
                 "encrypted-email"
         );
 
+        // Act
         JsonNode json = objectMapper.valueToTree(request);
 
+        // Assert
         assertEquals(request.userId().toString(), json.get("userId").asText());
         assertEquals(request.firstName(), json.get("firstName").asText());
         assertEquals(request.email(), json.get("email").asText());
         assertEquals(3, json.size());
         assertFalse(json.has("type"));
 
+        // Act
         WelcomeEmailRequested result = objectMapper.treeToValue(
                 json,
                 WelcomeEmailRequested.class
         );
 
+        // Assert
         assertEquals(request, result);
     }
 
     @Test
     void shouldSerializeAndDeserializePasswordResetEmailRequested() throws Exception {
+        // Arrange
         PasswordResetEmailRequested request = new PasswordResetEmailRequested(
                 UUID.randomUUID(),
                 "encrypted-first-name",
@@ -74,19 +85,23 @@ class RabbitMqEmailContractsTest {
                 "encrypted-reset-token"
         );
 
+        // Act
         JsonNode json = objectMapper.valueToTree(request);
 
+        // Assert
         assertEquals(request.userId().toString(), json.get("userId").asText());
         assertEquals(request.firstName(), json.get("firstName").asText());
         assertEquals(request.email(), json.get("email").asText());
         assertEquals(request.resetToken(), json.get("resetToken").asText());
         assertFalse(json.has("type"));
 
+        // Act
         PasswordResetEmailRequested result = objectMapper.treeToValue(
                 json,
                 PasswordResetEmailRequested.class
         );
 
+        // Assert
         assertEquals(request, result);
     }
 

@@ -1,9 +1,9 @@
 package com.mariuszilinskas.streamix.contracts.grpc.auth;
 
 import com.google.protobuf.Descriptors.FieldDescriptor;
-import com.mariuszilinskas.streamix.contracts.grpc.common.UserAuthority;
-import com.mariuszilinskas.streamix.contracts.grpc.common.UserRole;
-import com.mariuszilinskas.streamix.contracts.grpc.common.UserStatus;
+import com.mariuszilinskas.streamix.contracts.grpc.user.UserAuthority;
+import com.mariuszilinskas.streamix.contracts.grpc.user.UserRole;
+import com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,20 +16,26 @@ class GrpcAuthContractsTest {
 
     @Test
     void shouldHaveCorrectFieldsForVerifyPasswordRequest() {
+        // Act
         List<String> fields = VerifyPasswordRequest.getDescriptor().getFields()
                 .stream().map(FieldDescriptor::getName).toList();
+
+        // Assert
         assertEquals(List.of("user_id", "password"), fields);
     }
 
     @Test
     void shouldSerializeAndDeserializeVerifyPasswordRequest() throws Exception {
+        // Arrange
         VerifyPasswordRequest request = VerifyPasswordRequest.newBuilder()
                 .setUserId("user-uuid-123")
                 .setPassword("hashed-password")
                 .build();
 
+        // Act
         VerifyPasswordRequest result = VerifyPasswordRequest.parseFrom(request.toByteArray());
 
+        // Assert
         assertEquals(request.getUserId(), result.getUserId());
         assertEquals(request.getPassword(), result.getPassword());
     }
@@ -38,13 +44,17 @@ class GrpcAuthContractsTest {
 
     @Test
     void shouldHaveCorrectFieldsForIssueTokensRequest() {
+        // Act
         List<String> fields = IssueTokensRequest.getDescriptor().getFields()
                 .stream().map(FieldDescriptor::getName).toList();
+
+        // Assert
         assertEquals(List.of("user_id", "roles", "authorities", "status"), fields);
     }
 
     @Test
     void shouldSerializeAndDeserializeIssueTokensRequest() throws Exception {
+        // Arrange
         IssueTokensRequest request = IssueTokensRequest.newBuilder()
                 .setUserId("user-uuid-123")
                 .addRoles(UserRole.USER_ROLE_USER)
@@ -52,8 +62,10 @@ class GrpcAuthContractsTest {
                 .setStatus(UserStatus.USER_STATUS_ACTIVE)
                 .build();
 
+        // Act
         IssueTokensRequest result = IssueTokensRequest.parseFrom(request.toByteArray());
 
+        // Assert
         assertEquals(request.getUserId(), result.getUserId());
         assertEquals(request.getRolesList(), result.getRolesList());
         assertEquals(request.getAuthoritiesList(), result.getAuthoritiesList());
@@ -64,20 +76,26 @@ class GrpcAuthContractsTest {
 
     @Test
     void shouldHaveCorrectFieldsForIssueTokensResponse() {
+        // Act
         List<String> fields = IssueTokensResponse.getDescriptor().getFields()
                 .stream().map(FieldDescriptor::getName).toList();
+
+        // Assert
         assertEquals(List.of("access_token", "refresh_token"), fields);
     }
 
     @Test
     void shouldSerializeAndDeserializeIssueTokensResponse() throws Exception {
+        // Arrange
         IssueTokensResponse response = IssueTokensResponse.newBuilder()
                 .setAccessToken("access-token-value")
                 .setRefreshToken("refresh-token-value")
                 .build();
 
+        // Act
         IssueTokensResponse result = IssueTokensResponse.parseFrom(response.toByteArray());
 
+        // Assert
         assertEquals(response.getAccessToken(), result.getAccessToken());
         assertEquals(response.getRefreshToken(), result.getRefreshToken());
     }

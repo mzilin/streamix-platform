@@ -1,13 +1,17 @@
 rootProject.name = 'streamix-libraries'
 
+// When adding a module, add its name to the package options
+// in .github/workflows/publish.yml.
 include 'streamix-contracts-grpc'
 include 'streamix-contracts-kafka'
 include 'streamix-contracts-rabbitmq'
 include 'streamix-cryptography'
 include 'streamix-data-masking'
+include 'streamix-grpc-commons'
 include 'streamix-messaging-core'
 include 'streamix-messaging-kafka'
 include 'streamix-messaging-rabbitmq'
 include 'streamix-observability'
 include 'streamix-security'
+include 'streamix-service-catalog'
 include 'streamix-web-commons'

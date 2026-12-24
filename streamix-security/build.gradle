@@ -1,5 +1,8 @@
+version = '1.0.1'
+
 dependencies {
     // Streamix
+    api project(':streamix-service-catalog')
     implementation project(':streamix-web-commons')
 
     // Spring Boot

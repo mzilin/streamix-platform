@@ -5,7 +5,7 @@
 ![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
 
 
-This repository contains shared Java libraries used across all **Streamix** (Video Streaming Platform) microservices. Each library is published as a standalone Maven artifact to Maven Local (for local development), GitHub Packages, or AWS CodeArtifact (for CI/CD and shared environments).
+This repository contains shared Java libraries used across all **Streamix** (Video Streaming Platform) microservices. Each library has its own version and can be published independently to Maven Local (for local development), GitHub Packages or AWS CodeArtifact.
 
 For a complete system overview and links to all microservices, please refer to the [Microservices Hub Repository](https://github.com/mzilin/streamix-microservices-hub).
 
@@ -20,6 +20,8 @@ For a complete system overview and links to all microservices, please refer to t
   * [streamix-contracts-rabbitmq](#streamix-contracts-rabbitmq)
   * [streamix-cryptography](#streamix-cryptography)
   * [streamix-data-masking](#streamix-data-masking)
+  * [streamix-service-catalog](#streamix-service-catalog)
+  * [streamix-grpc-commons](#streamix-grpc-commons)
   * [streamix-messaging-core](#streamix-messaging-core)
   * [streamix-messaging-kafka](#streamix-messaging-kafka)
   * [streamix-messaging-rabbitmq](#streamix-messaging-rabbitmq)
@@ -30,6 +32,7 @@ For a complete system overview and links to all microservices, please refer to t
   * [Publish to Maven Local](#publish-to-maven-local)
   * [Publish to GitHub Packages](#publish-to-github-packages)
   * [Publish to AWS CodeArtifact](#publish-to-aws-codeartifact)
+* [Formatting](#formatting)
 * [Testing](#testing)
 * [License](#license)
 * [Contact](#contact)
@@ -74,7 +77,7 @@ No auto-configuration. The library exposes generated Java classes only; channel 
 | `PasswordService`     | `VerifyPassword`                                                | `streamix-auth-identity`  | `streamix-users-account`                          |
 | `TokenService`        | `IssueTokens`                                                   | `streamix-auth-session`   | `streamix-auth-identity`                          |
 
-Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `com.mariuszilinskas.streamix.contracts.grpc.common` and imported by any service-level message that references them.
+Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `com.mariuszilinskas.streamix.contracts.grpc.user` and imported by any service-level message that references them.
 
 #### Usage
 
@@ -285,6 +288,100 @@ logger.info("Received: {}", request.getLoggable());
 #### Overriding a bean
 
 The default `MaskingServiceImpl` bean is guarded with `@ConditionalOnMissingBean`. Register your own `MaskingService` bean to replace it.
+
+---
+
+### streamix-service-catalog
+
+The catalog is a Java library with no runtime dependencies. `StreamixService`
+provides the discovery ID and `StreamixCluster` for each service.
+`StreamixService.fromId("users-account")` performs an exact lookup. Use the declared
+ID for discovery. Enum names identify route targets in gateway configuration.
+
+HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never
+creates a route or grants permission. Publish new entries before using them in consumers.
+
+### streamix-grpc-commons
+
+Use `streamix-grpc-commons` with the Spring Boot gRPC starters for the transports
+the application needs. The module exposes `streamix-service-catalog` and uses the
+shared security and observability libraries. Generated stubs belong to
+`streamix-contracts-grpc`.
+
+#### Configuration
+
+Identity accepts credentials from Gateway and Account. It calls Account and
+Session. Each entry may use a separate secret or reuse an existing one.
+
+```yaml
+spring:
+  application:
+    name: auth-identity
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: ${AUTH_CLUSTER_KEY}
+      users-account: ${AUTH_CLUSTER_KEY}
+    outbound-keys:
+      users-account: ${USERS_CLUSTER_KEY}
+      auth-session: ${AUTH_CLUSTER_KEY}
+```
+
+Declare the service's own policy and stub beans in its configuration.
+
+```java
+@Bean
+GrpcAccessPolicy grpcAccessPolicy() {
+    return GrpcAccessPolicy.builder()
+            .allow(PasswordServiceGrpc.getVerifyPasswordMethod(), StreamixService.USERS_ACCOUNT)
+            .build();
+}
+
+@Bean
+UserServiceGrpc.UserServiceBlockingStub userServiceStub(StreamixGrpcChannelFactory channels) {
+    return UserServiceGrpc.newBlockingStub(channels.get(StreamixService.USERS_ACCOUNT));
+}
+```
+
+Use plain `@GrpcService`. The global interceptor validates the caller's inbound
+key and checks the claimed caller against the method allowlist before populating
+logging context. Unlisted methods are denied. Any catalog entry, including the
+gateway, can be explicitly allowed. Missing policies and required keys fail startup.
+
+The factory derives `discovery:///users-account` from `StreamixService.USERS_ACCOUNT`
+and reuses one Spring-managed channel per destination. No client YAML is required.
+The client attaches correlation metadata, the local ID and destination key,
+and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000.
+An explicit call deadline takes precedence.
+
+Explicit `Channel` beans can coexist with the shared channel factory. Provide a
+`StreamixGrpcChannelFactory` bean to replace the default. An existing
+`GrpcApiKeyServerInterceptor` leaves server
+interceptor wiring with the application. Remove that wiring and per-service
+observability annotations together when adopting `GrpcAccessPolicy`.
+
+#### Discovery resolver
+
+With a Spring Cloud `DiscoveryClient` bean, the provider registers for the lifetime
+of the application context. The shared factory initialises the provider before creating channels.
+DNS remains the default for unqualified addresses. Configure
+`spring.grpc.client.channel.<id>` only for overrides. TLS and other channel settings
+can omit `target` to keep catalog discovery. An explicit `static://host:port` target
+requires the `dev`, `local`, `ci` or `test` profile.
+The factory validates configured catalog targets and credentials at startup.
+Spring creates a channel when a stub requests it and applies the named settings then.
+
+Advertise the gRPC server port in Eureka.
+
+```yaml
+eureka:
+  instance:
+    metadata-map:
+      "[gRPC_port]": ${spring.grpc.server.port}
+```
+
+Instances without a valid gRPC port are skipped. If none qualify, calls fail
+with `UNAVAILABLE`. Static addresses and plaintext are for local development only.
 
 ---
 
@@ -660,65 +757,41 @@ Shared library that enforces API key authentication for inbound requests and pro
 implementation 'com.mariuszilinskas.streamix:streamix-security'
 ```
 
-No `@EnableXxx` annotation is required. Both beans are registered automatically on startup.
-
-#### What activates automatically
-
-| Bean                      | Purpose                                                                        |
-|---------------------------|--------------------------------------------------------------------------------|
-| `ApiKeyFilter`            | Validates the `X-API-Key` header on every inbound HTTP request                 |
-| `RoleAuthenticationFilter` | Reads `X-User-Id` and `X-User-Role` headers and sets the Spring Security context |
-| `SecurityFilterChain`     | Configures stateless security with API key and role filters applied in order   |
-| `OutboundApiKeyService`   | Attaches the correct `X-API-Key` header to outbound HTTP requests              |
-
-#### Configuration
+`StreamixApiKeyAutoConfiguration` resolves `spring.application.name` against
+the catalog. Configure `inbound-keys` by caller ID and `outbound-keys` by
+destination ID. Use exact catalog IDs. The sender's entry for the destination
+must match the receiver's entry for the sender. Outbound-only applications such
+as the gateway can omit inbound keys.
 
 ```yaml
-security:
-  inbound-keys:
-    gateway: ${GATEWAY_API_KEY}       # named inbound clients
-  outbound-keys:
-    service-b: ${SERVICE_B_API_KEY}   # named outbound services
+spring:
+  application:
+    name: users-profile
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: ${USERS_CLUSTER_KEY}
 ```
 
-Each key in `inbound-keys` represents a named caller (e.g. `gateway`). `ApiKeyFilter` accepts a request if its `X-API-Key` header value matches any configured inbound key. Requests with a missing or unrecognised key are rejected with `401 Unauthorized`.
-
-#### Usage
-
-Inject `OutboundApiKeyService` and use either method:
-
-| Method                                      | Purpose                                           |
-|---------------------------------------------|---------------------------------------------------|
-| `apply(String serviceName, HttpHeaders headers)` | Looks up the key and sets the `X-API-Key` header |
-| `getApiKey(String serviceName)`             | Returns the raw key for custom header handling    |
-
-Both methods throw `IllegalStateException` if no key is configured for the given service name.
+The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`.
+For example, an HTTP client calling Account can use the following request customiser.
 
 ```java
-@Service
-public class UserServiceClient {
-
-    private final RestClient restClient;
-    private final OutboundApiKeyService apiKeyService;
-
-    public UserServiceClient(RestClient restClient, OutboundApiKeyService apiKeyService) {
-        this.restClient = restClient;
-        this.apiKeyService = apiKeyService;
-    }
-
-    public UserResponse getUser(String userId) {
-        return restClient.get()
-                .uri("/users/{id}", userId)
-                .headers(headers -> apiKeyService.apply("user-service", headers))
-                .retrieve()
-                .body(UserResponse.class);
-    }
-}
+.headers(headers -> keys.apply(StreamixService.USERS_ACCOUNT, headers))
 ```
 
-#### Overriding a bean
+`apply` replaces both `X-Service-Name` and `X-API-Key`. `getApiKey(target)` uses the
+same destination lookup for gRPC. Both methods also accept an exact catalog ID.
+No fallback is made to another key.
 
-`ApiKeyFilter`, `RoleAuthenticationFilter`, and `SecurityFilterChain` are each guarded with `@ConditionalOnMissingBean` on their concrete type. The default `OutboundApiKeyService` implementation (`OutboundApiKeyServiceImpl`) is guarded with `@ConditionalOnMissingBean` on its concrete type. Register your own bean of the same type to replace any of the defaults.
+Servlet applications receive `HttpApiKeyFilter`, `RoleAuthenticationFilter` and
+a stateless `SecurityFilterChain`. Reactive applications keep their own web security.
+The servlet filter returns HTTP 401 for missing, duplicate or incorrect credentials
+and for callers without an inbound entry. gRPC also requires method permission.
+
+Receivers compare keys in constant time. Callers sharing a secret can claim each
+other's IDs wherever that secret is accepted. Rotate with all holders. Never log
+keys or put them in discovery metadata.
 
 ---
 
@@ -805,13 +878,16 @@ private String password;
 
 ## Publishing Packages
 
-All packages share the version defined in the root `build.gradle`:
+Each module declares its own version in its `build.gradle`:
 
 ```groovy
 version = '1.0.1'
 ```
 
-All packages are published together when running from the repository root, or individually by targeting a specific subproject.
+For a release, update and commit the versions of only the modules you intend to publish.
+
+Internal project dependencies use their own module versions. Publishing one module does
+not publish its dependencies.
 
 ---
 
@@ -819,18 +895,20 @@ All packages are published together when running from the repository root, or in
 
 Maven Local publishes artifacts to `~/.m2/repository/` on your machine. It is used for local development and testing before pushing to a shared registry. Re-publishing overwrites the existing artifact at the same version — no version bump is needed during development.
 
-**Publish all packages:**
+**1. Publish all packages**
 ```bash
 ./gradlew publishToMavenLocal
 ```
 
-**Publish a single package:**
+**2. Publish a single package**
 ```bash
 ./gradlew :streamix-contracts-grpc:publishToMavenLocal
 ./gradlew :streamix-contracts-kafka:publishToMavenLocal
 ./gradlew :streamix-contracts-rabbitmq:publishToMavenLocal
 ./gradlew :streamix-cryptography:publishToMavenLocal
 ./gradlew :streamix-data-masking:publishToMavenLocal
+./gradlew :streamix-service-catalog:publishToMavenLocal
+./gradlew :streamix-grpc-commons:publishToMavenLocal
 ./gradlew :streamix-messaging-core:publishToMavenLocal
 ./gradlew :streamix-messaging-kafka:publishToMavenLocal
 ./gradlew :streamix-messaging-rabbitmq:publishToMavenLocal
@@ -854,26 +932,33 @@ repositories {
 
 ### Publish to GitHub Packages
 
-GitHub Packages is used as the primary shared artifact registry. Publishing requires a GitHub personal access token with `write:packages` scope, provided as environment variables.
+In **Actions → Publish → Run workflow**, select the release branch or tag and choose
+the package. Gradle uses the version in each selected module's `build.gradle` at that
+revision. Choose `all` only when every module is ready for publication.
 
-**1. Export credentials:**
+For command-line publication, set `GITHUB_ACTOR` and `GITHUB_TOKEN` with package write
+access. To publish one module, run only its command from the list below.
+
+**1. Export credentials**
 ```bash
 export GITHUB_ACTOR=<your-github-username>
 export GITHUB_TOKEN=<your-github-token>
 ```
 
-**2. Publish all packages:**
+**2. Publish all packages**
 ```bash
 ./gradlew publishMavenJavaPublicationToGitHubPackagesRepository
 ```
 
-**3. Publish a single package:**
+**3. Publish a single package**
 ```bash
 ./gradlew :streamix-contracts-grpc:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-contracts-kafka:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-contracts-rabbitmq:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-cryptography:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-data-masking:publishMavenJavaPublicationToGitHubPackagesRepository
+./gradlew :streamix-service-catalog:publishMavenJavaPublicationToGitHubPackagesRepository
+./gradlew :streamix-grpc-commons:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-messaging-core:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-messaging-kafka:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-messaging-rabbitmq:publishMavenJavaPublicationToGitHubPackagesRepository
@@ -903,7 +988,7 @@ repositories {
 
 ### Publish to AWS CodeArtifact
 
-AWS CodeArtifact is used as the shared artifact registry for CI/CD pipelines and deployed environments. Publishing requires a valid CodeArtifact token and repository URL, provided as environment variables.
+Publishing requires a valid CodeArtifact token and repository URL, provided as environment variables.
 
 **1. Authenticate with CodeArtifact and export credentials:**
 ```bash
@@ -920,13 +1005,15 @@ export CODE_ARTIFACT_TOKEN=$(aws codeartifact get-authorization-token \
 ./gradlew publish
 ```
 
-**3. Publish a single package:**
+**3. Publish a single package**
 ```bash
 ./gradlew :streamix-contracts-grpc:publish
 ./gradlew :streamix-contracts-kafka:publish
 ./gradlew :streamix-contracts-rabbitmq:publish
 ./gradlew :streamix-cryptography:publish
 ./gradlew :streamix-data-masking:publish
+./gradlew :streamix-service-catalog:publish
+./gradlew :streamix-grpc-commons:publish
 ./gradlew :streamix-messaging-core:publish
 ./gradlew :streamix-messaging-kafka:publish
 ./gradlew :streamix-messaging-rabbitmq:publish
@@ -969,6 +1056,8 @@ To run tests for a specific package:
 ./gradlew :streamix-contracts-rabbitmq:test
 ./gradlew :streamix-cryptography:test
 ./gradlew :streamix-data-masking:test
+./gradlew :streamix-service-catalog:test
+./gradlew :streamix-grpc-commons:test
 ./gradlew :streamix-messaging-core:test
 ./gradlew :streamix-messaging-kafka:test
 ./gradlew :streamix-messaging-rabbitmq:test
@@ -983,15 +1072,16 @@ JaCoCo coverage reports are generated automatically after each test run at:
 ```
 
 
-## License
+## Licence
 
-This project is private and proprietary. Unauthorised copying, modification, distribution or use of this software, via any medium, is strictly prohibited without explicit written permission from the owner.
+This project is proprietary. All rights reserved. See the [LICENSE](LICENSE) file for details.
 
 
 ## Contact
 
-For any questions or clarifications about the project, please [reach out](https://www.mariuszilinskas.com/contact) to the project owner.
+For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
 
 
-------
+---
+
 ###### © 2024–present Marius Zilinskas. All rights reserved.

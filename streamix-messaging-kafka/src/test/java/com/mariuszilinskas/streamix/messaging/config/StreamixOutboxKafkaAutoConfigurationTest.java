@@ -21,6 +21,7 @@ class StreamixOutboxKafkaAutoConfigurationTest {
     @Test
     @SuppressWarnings("unchecked")
     void registersKafkaOutboxPublisher_whenOutboxKafkaTemplatePresent() {
+        // Act & Assert
         contextRunner
                 .withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .run(context -> assertThat(context).hasSingleBean(KafkaOutboxPublisher.class));
@@ -28,13 +29,17 @@ class StreamixOutboxKafkaAutoConfigurationTest {
 
     @Test
     void doesNotRegisterKafkaOutboxPublisher_whenOutboxKafkaTemplateAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean(KafkaOutboxPublisher.class));
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void allowsCustomKafkaOutboxPublisherToTakePrecedence() {
+        // Arrange
         KafkaOutboxPublisher custom = mock(KafkaOutboxPublisher.class);
+
+        // Act & Assert
         contextRunner
                 .withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean(KafkaOutboxPublisher.class, () -> custom)
@@ -46,6 +51,7 @@ class StreamixOutboxKafkaAutoConfigurationTest {
 
     @Test
     void registersOutboxKafkaTemplate_whenKafkaPropertiesPresent() {
+        // Act & Assert
         contextRunner
                 .withBean(KafkaProperties.class, KafkaProperties::new)
                 .run(context -> assertThat(context).hasBean("outboxKafkaTemplate"));
@@ -53,13 +59,17 @@ class StreamixOutboxKafkaAutoConfigurationTest {
 
     @Test
     void doesNotRegisterOutboxKafkaTemplate_whenKafkaPropertiesAbsent() {
+        // Act & Assert
         contextRunner.run(context -> assertThat(context).doesNotHaveBean("outboxKafkaTemplate"));
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void allowsCustomOutboxKafkaTemplateToTakePrecedence() {
+        // Arrange
         KafkaTemplate<String, byte[]> custom = mock(KafkaTemplate.class);
+
+        // Act & Assert
         contextRunner
                 .withBean(KafkaProperties.class, KafkaProperties::new)
                 .withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> custom)
@@ -71,6 +81,7 @@ class StreamixOutboxKafkaAutoConfigurationTest {
 
     @Test
     void usesConfiguredPublishTimeout() {
+        // Act & Assert
         contextRunner
                 .withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withPropertyValues("streamix.outbox.relay.kafka.publish-timeout-ms=3000")

@@ -4,14 +4,24 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: 'Package to publish (leave blank or "all" to publish all)'
-        required: false
-        default: 'all'
-        type: string
-      version:
-        description: 'Version to publish (blank = build.gradle version)'
-        required: false
-        type: string
+        description: 'Select a package to publish'
+        required: true
+        type: choice
+        options:
+          - all
+          - streamix-contracts-grpc
+          - streamix-contracts-kafka
+          - streamix-contracts-rabbitmq
+          - streamix-cryptography
+          - streamix-data-masking
+          - streamix-grpc-commons
+          - streamix-messaging-core
+          - streamix-messaging-kafka
+          - streamix-messaging-rabbitmq
+          - streamix-observability
+          - streamix-security
+          - streamix-service-catalog
+          - streamix-web-commons
 
 permissions:
   contents: read
@@ -38,15 +48,11 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE: ${{ inputs.package }}
         run: |
-          if [ "${{ inputs.package }}" = "all" ]; then
-            TASK="publish"
+          task=publishMavenJavaPublicationToGitHubPackagesRepository
+          if [[ "$PACKAGE" == "all" ]]; then
+            ./gradlew "$task" --no-daemon
           else
-            TASK=":${{ inputs.package }}:publish"
-          fi
-
-          if [ -n "${{ inputs.version }}" ]; then
-            ./gradlew $TASK -PreleaseVersion=${{ inputs.version }} --no-daemon
-          else
-            ./gradlew $TASK --no-daemon
+            ./gradlew ":${PACKAGE:?}:${task}" --no-daemon
           fi

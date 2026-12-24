@@ -4,11 +4,9 @@ plugins {
 }
 
 group = 'com.mariuszilinskas.streamix'
-version = project.hasProperty('releaseVersion') ? project.releaseVersion : '1.0.1'
 
 allprojects {
     group = rootProject.group
-    version = rootProject.version
 
     repositories {
         mavenCentral()

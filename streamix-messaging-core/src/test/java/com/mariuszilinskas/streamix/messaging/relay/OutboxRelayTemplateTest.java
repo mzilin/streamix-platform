@@ -74,13 +74,16 @@ class OutboxRelayTemplateTest {
 
     @Test
     void relay_successfulPublication_marksEventPublished() throws Exception {
+        // Arrange
         TestOutboxEvent event = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
         doNothing().when(kafkaPublisher).publish(event);
 
+        // Act
         relay.relay();
 
+        // Assert
         verify(repository).markPublished(eq(event.getId()), eq(FIXED_NOW), any(UUID.class));
         verify(repository, never()).scheduleRetry(any(), anyInt(), any(), any(), any(UUID.class));
         verify(repository, never()).markFailed(any(), any(), any(), anyInt(), any(UUID.class));
@@ -88,27 +91,33 @@ class OutboxRelayTemplateTest {
 
     @Test
     void relay_publisherThrows_schedulesRetry() throws Exception {
+        // Arrange
         TestOutboxEvent event = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
         doThrow(new RuntimeException("broker down")).when(kafkaPublisher).publish(event);
 
+        // Act
         relay.relay();
 
+        // Assert
         verify(repository).scheduleRetry(eq(event.getId()), eq(1), any(Instant.class), anyString(), any(UUID.class));
         verify(repository, never()).markPublished(any(), any(), any(UUID.class));
     }
 
     @Test
     void relay_exhaustedMaxAttempts_marksEventFailed() throws Exception {
+        // Arrange
         TestOutboxEvent event = pendingKafkaEvent();
         when(event.getAttempts()).thenReturn(properties.maxAttempts() - 1);
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
         doThrow(new RuntimeException("still failing")).when(kafkaPublisher).publish(event);
 
+        // Act
         relay.relay();
 
+        // Assert
         verify(repository).markFailed(
                 eq(event.getId()), eq(FIXED_NOW), anyString(), eq(properties.maxAttempts()), any(UUID.class)
         );
@@ -117,6 +126,7 @@ class OutboxRelayTemplateTest {
 
     @Test
     void relay_oneFailureDoesNotBlockOtherEvents() throws Exception {
+        // Arrange
         TestOutboxEvent failing = pendingKafkaEvent();
         TestOutboxEvent succeeding = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class)))
@@ -125,38 +135,47 @@ class OutboxRelayTemplateTest {
         doThrow(new RuntimeException("oops")).when(kafkaPublisher).publish(failing);
         doNothing().when(kafkaPublisher).publish(succeeding);
 
+        // Act
         relay.relay();
 
+        // Assert
         verify(repository).scheduleRetry(eq(failing.getId()), anyInt(), any(), any(), any(UUID.class));
         verify(repository).markPublished(eq(succeeding.getId()), any(), any(UUID.class));
     }
 
     @Test
     void relay_noEligibleEvents_doesNothing() throws Exception {
+        // Arrange
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of());
 
+        // Act
         relay.relay();
 
+        // Assert
         verify(repository, never()).claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class));
         verify(kafkaPublisher, never()).publish(any());
     }
 
     @Test
     void relay_noPublisherForDestination_schedulesRetry() {
+        // Arrange
         TestOutboxEvent event = pendingKafkaEvent();
         when(event.getDestination()).thenReturn(OutboxDestination.RABBITMQ);
         when(kafkaPublisher.supports(OutboxDestination.RABBITMQ)).thenReturn(false);
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
 
+        // Act
         relay.relay();
 
+        // Assert
         verify(repository).scheduleRetry(eq(event.getId()), anyInt(), any(), anyString(), any(UUID.class));
         verify(repository, never()).markPublished(any(), any(), any(UUID.class));
     }
 
     @Test
     void relay_eventNotMarkedPublishedBeforeBrokerConfirmation() throws Exception {
+        // Arrange
         TestOutboxEvent event = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
@@ -166,18 +185,22 @@ class OutboxRelayTemplateTest {
             return null;
         }).when(kafkaPublisher).publish(event);
 
+        // Act & Assert
         assertThatCode(() -> relay.relay()).doesNotThrowAnyException();
     }
 
     @Test
     void relay_retryScheduledWithExponentialBackoff() throws Exception {
+        // Arrange
         TestOutboxEvent event = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
         doThrow(new RuntimeException("fail")).when(kafkaPublisher).publish(event);
 
+        // Act
         relay.relay();
 
+        // Assert
         // attempt 1: delay = 5000ms base, so nextAttemptAt = FIXED_NOW + 5s
         Instant expectedNext = FIXED_NOW.plusMillis(5_000L);
         verify(repository).scheduleRetry(eq(event.getId()), eq(1), eq(expectedNext), anyString(), any(UUID.class));
@@ -185,14 +208,17 @@ class OutboxRelayTemplateTest {
 
     @Test
     void relay_eachEventClaimedWithUniqueToken() {
+        // Arrange
         TestOutboxEvent event1 = pendingKafkaEvent();
         TestOutboxEvent event2 = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class)))
                 .thenReturn(List.of(event1, event2));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
 
+        // Act
         relay.relay();
 
+        // Assert
         // claimEvent called once per event, each with a UUID token
         verify(repository, times(2)).claimEvent(any(UUID.class), anyString(), any(), any(), any(UUID.class));
     }
@@ -200,6 +226,7 @@ class OutboxRelayTemplateTest {
     @Test
     @SuppressWarnings("unchecked")
     void relay_staleToken_doesNotRecordMetrics() throws Exception {
+        // Arrange
         OutboxMetrics localMetrics = mock(OutboxMetrics.class);
         OutboxRelayTemplate<TestOutboxEvent> relayWithLocalMetrics = relayWith(localMetrics);
 
@@ -209,25 +236,31 @@ class OutboxRelayTemplateTest {
         doNothing().when(kafkaPublisher).publish(event);
         when(repository.markPublished(any(), any(), any(UUID.class))).thenReturn(0); // stale token
 
+        // Act
         relayWithLocalMetrics.relay();
 
+        // Assert
         verify(localMetrics, never()).recordPublished(any());
     }
 
     @Test
     void relay_unclaimedEvent_isNotProcessed() throws Exception {
+        // Arrange
         TestOutboxEvent event = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(0);
 
+        // Act
         relay.relay();
 
+        // Assert
         verify(kafkaPublisher, never()).publish(any());
         verify(repository, never()).markPublished(any(), any(), any(UUID.class));
     }
 
     @Test
     void relay_successfulPublication_recordsPublishedMetric() throws Exception {
+        // Arrange
         OutboxRelayTemplate<TestOutboxEvent> relayWithMetrics = relayWith(metrics);
         TestOutboxEvent event = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
@@ -235,13 +268,16 @@ class OutboxRelayTemplateTest {
         doNothing().when(kafkaPublisher).publish(event);
         when(repository.markPublished(any(), any(), any(UUID.class))).thenReturn(1);
 
+        // Act
         relayWithMetrics.relay();
 
+        // Assert
         verify(metrics).recordPublished(OutboxDestination.KAFKA);
     }
 
     @Test
     void relay_publisherThrows_recordsRetriedMetric() throws Exception {
+        // Arrange
         OutboxRelayTemplate<TestOutboxEvent> relayWithMetrics = relayWith(metrics);
         TestOutboxEvent event = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event));
@@ -249,13 +285,16 @@ class OutboxRelayTemplateTest {
         doThrow(new RuntimeException("broker down")).when(kafkaPublisher).publish(event);
         when(repository.scheduleRetry(any(), anyInt(), any(), any(), any(UUID.class))).thenReturn(1);
 
+        // Act
         relayWithMetrics.relay();
 
+        // Assert
         verify(metrics).recordRetried(OutboxDestination.KAFKA);
     }
 
     @Test
     void relay_exhaustedMaxAttempts_recordsFailedMetric() throws Exception {
+        // Arrange
         OutboxRelayTemplate<TestOutboxEvent> relayWithMetrics = relayWith(metrics);
         TestOutboxEvent event = pendingKafkaEvent();
         when(event.getAttempts()).thenReturn(properties.maxAttempts() - 1);
@@ -264,8 +303,10 @@ class OutboxRelayTemplateTest {
         doThrow(new RuntimeException("still failing")).when(kafkaPublisher).publish(event);
         when(repository.markFailed(any(), any(), any(), anyInt(), any(UUID.class))).thenReturn(1);
 
+        // Act
         relayWithMetrics.relay();
 
+        // Assert
         verify(metrics).recordFailed(OutboxDestination.KAFKA);
     }
 

@@ -1,3 +1,5 @@
+version = '1.0.1'
+
 dependencies {
     // Spring Boot
     api 'org.springframework.boot:spring-boot-starter-web'

@@ -33,6 +33,7 @@ class RabbitMqConsumerInterceptorTest {
 
     @Test
     void extractsCorrelationIdAndUserIdFromMessageHeaders() throws Throwable {
+        // Arrange
         String correlationId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
         MessageProperties props = new MessageProperties();
         props.setHeader(Headers.CORRELATION_ID_HEADER, correlationId);
@@ -48,14 +49,17 @@ class RabbitMqConsumerInterceptorTest {
             return null;
         });
 
+        // Act
         interceptor.invoke(invocation);
 
+        // Assert
         assertThat(capturedCorrelation.get()).isEqualTo(correlationId);
         assertThat(capturedUser.get()).isEqualTo("user-5");
     }
 
     @Test
     void generatesCorrelationIdWhenHeaderMissing() throws Throwable {
+        // Arrange
         Message message = new Message(new byte[0], new MessageProperties());
         AtomicReference<String> capturedCorrelation = new AtomicReference<>();
 
@@ -65,21 +69,26 @@ class RabbitMqConsumerInterceptorTest {
             return null;
         });
 
+        // Act
         interceptor.invoke(invocation);
 
+        // Assert
         assertThat(capturedCorrelation.get()).isNotNull();
         assertThat(LogContextManager.isValidCorrelationId(capturedCorrelation.get())).isTrue();
     }
 
     @Test
     void clearsMdcAfterInvocation() throws Throwable {
+        // Arrange
         MDC.put("pre-existing", "value");
         Message message = new Message(new byte[0], new MessageProperties());
         when(invocation.getArguments()).thenReturn(new Object[]{message});
         when(invocation.proceed()).thenReturn(null);
 
+        // Act
         interceptor.invoke(invocation);
 
+        // Assert
         assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isNull();
         assertThat(MDC.get(LogContext.MDC_USER_ID)).isNull();
         assertThat(MDC.get("pre-existing")).isEqualTo("value");
@@ -87,16 +96,19 @@ class RabbitMqConsumerInterceptorTest {
 
     @Test
     void restoresMdcEvenOnException() throws Throwable {
+        // Arrange
         MDC.put("pre-existing", "value");
         Message message = new Message(new byte[0], new MessageProperties());
         when(invocation.getArguments()).thenReturn(new Object[]{message});
         when(invocation.proceed()).thenThrow(new RuntimeException("test error"));
 
+        // Act
         try {
             interceptor.invoke(invocation);
         } catch (RuntimeException ignored) {
         }
 
+        // Assert
         assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isNull();
         assertThat(MDC.get("pre-existing")).isEqualTo("value");
     }

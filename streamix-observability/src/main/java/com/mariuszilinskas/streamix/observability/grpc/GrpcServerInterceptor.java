@@ -8,6 +8,7 @@ import io.grpc.Metadata;
 import io.grpc.ServerCall;
 import io.grpc.ServerCallHandler;
 import io.grpc.ServerInterceptor;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.MDC;
 
@@ -15,15 +16,11 @@ import java.util.Map;
 
 import static com.mariuszilinskas.streamix.observability.grpc.GrpcMetadataKeys.*;
 
+@RequiredArgsConstructor
 public final class GrpcServerInterceptor implements ServerInterceptor {
 
     private final String serviceName;
     private final String environment;
-
-    public GrpcServerInterceptor(String serviceName, String environment) {
-        this.serviceName = serviceName;
-        this.environment = environment;
-    }
 
     @Override
     public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
@@ -31,16 +28,11 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
             Metadata inboundHeaders,
             ServerCallHandler<ReqT, RespT> next
     ) {
-        String correlationId = LogContextManager.resolveCorrelationId(inboundHeaders.get(CORRELATION_ID_KEY));
+        String correlationId = LogContextManager.resolveCorrelationId(
+                inboundHeaders.get(CORRELATION_ID_KEY)
+        );
         String userId = inboundHeaders.get(USER_ID_KEY);
-
-        Map<String, String> previousContext = MDC.getCopyOfContextMap();
-        LogContextManager.put(LogContext.MDC_CORRELATION_ID, correlationId);
-        LogContextManager.put(LogContext.MDC_USER_ID, userId);
-        LogContextManager.put(LogContext.MDC_SERVICE, serviceName);
-        LogContextManager.put(LogContext.MDC_ENVIRONMENT, environment);
-
-        ServerCall<ReqT, RespT> wrappedCall = new ForwardingServerCall.SimpleForwardingServerCall<>(call) {
+        var wrappedCall = new ForwardingServerCall.SimpleForwardingServerCall<>(call) {
             @Override
             public void sendHeaders(Metadata responseHeaders) {
                 responseHeaders.put(CORRELATION_ID_KEY, correlationId);
@@ -48,27 +40,60 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
             }
         };
 
-        ServerCall.Listener<ReqT> listener = next.startCall(wrappedCall, inboundHeaders);
+        // gRPC may dispatch successive callbacks for one call on different pool threads.
+        ServerCall.Listener<ReqT> listener;
+        var previous = MDC.getCopyOfContextMap();
+        try {
+            populateLogContext(correlationId, userId);
+            listener = next.startCall(wrappedCall, inboundHeaders);
+        } finally {
+            restoreContext(previous);
+        }
 
         return new ForwardingServerCallListener.SimpleForwardingServerCallListener<>(listener) {
+            private void invoke(Runnable action) {
+                var saved = MDC.getCopyOfContextMap();
+                try {
+                    populateLogContext(correlationId, userId);
+                    action.run();
+                } finally {
+                    restoreContext(saved);
+                }
+            }
+
+            @Override
+            public void onMessage(ReqT message) {
+                invoke(() -> super.onMessage(message));
+            }
+
+            @Override
+            public void onHalfClose() {
+                invoke(super::onHalfClose);
+            }
+
+            @Override
+            public void onReady() {
+                invoke(super::onReady);
+            }
+
             @Override
             public void onComplete() {
-                try {
-                    super.onComplete();
-                } finally {
-                    restoreContext(previousContext);
-                }
+                invoke(super::onComplete);
             }
 
             @Override
             public void onCancel() {
-                try {
-                    super.onCancel();
-                } finally {
-                    restoreContext(previousContext);
-                }
+                invoke(super::onCancel);
             }
         };
+    }
+
+    private void populateLogContext(String correlationId, @Nullable String userId) {
+        LogContextManager.put(LogContext.MDC_CORRELATION_ID, correlationId);
+        MDC.remove(LogContext.MDC_USER_ID);
+        LogContextManager.put(LogContext.MDC_USER_ID, userId);
+        LogContextManager.put(LogContext.MDC_SERVICE, serviceName);
+        LogContextManager.put(LogContext.MDC_ENVIRONMENT, environment);
     }
 
     private static void restoreContext(@Nullable Map<String, String> previousContext) {
