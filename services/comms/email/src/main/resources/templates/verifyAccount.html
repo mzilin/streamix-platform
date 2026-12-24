@@ -1,0 +1,8 @@
+<body th:insert="~{base :: body}">
+<div th:fragment="content">
+    <p>Dear <span th:text="${firstName}"></span>,</p>
+    <p>Please verify your account by clicking the link below:</p>
+    <a th:href="@{${verificationUrl}}">Verify Account</a>
+    <p>This link will only be valid for 24 hours.</p>
+</div>
+</body>
