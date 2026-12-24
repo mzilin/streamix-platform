@@ -221,15 +221,16 @@ Branch protections and **GitHub Secrets** are used to manage credentials and saf
 TBC
 
 
-## License
+## Licence
 
-This project is private and proprietary. Unauthorised copying, modification, distribution or use of this software, via any medium, is strictly prohibited without explicit written permission from the owner.
+This project is proprietary. All rights reserved. See the [LICENSE](LICENSE) file for details.
 
 
 ## Contact
 
-For any questions or clarifications about the project, please [reach out](https://www.mariuszilinskas.com/contact) to the project owner.
+For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
 
 
-------
+---
+
 ###### © 2024–present Marius Zilinskas. All rights reserved.
