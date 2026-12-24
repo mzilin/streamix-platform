@@ -1,0 +1,58 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: 'Select a package to publish'
+        required: true
+        type: choice
+        options:
+          - all
+          - streamix-contracts-grpc
+          - streamix-contracts-kafka
+          - streamix-contracts-rabbitmq
+          - streamix-cryptography
+          - streamix-data-masking
+          - streamix-grpc-commons
+          - streamix-messaging-core
+          - streamix-messaging-kafka
+          - streamix-messaging-rabbitmq
+          - streamix-observability
+          - streamix-security
+          - streamix-service-catalog
+          - streamix-web-commons
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    name: "Publish to GitHub Packages"
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java with Gradle cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          task=publishMavenJavaPublicationToGitHubPackagesRepository
+          if [[ "$PACKAGE" == "all" ]]; then
+            ./gradlew "$task" --no-daemon
+          else
+            ./gradlew ":${PACKAGE:?}:${task}" --no-daemon
+          fi
