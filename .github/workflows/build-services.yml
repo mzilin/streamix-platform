@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       projects:
-        description: JSON array of selected service directories
+        description: JSON array of selected services with their paths and check names
         required: true
         type: string
 
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.project }}
+    name: ${{ matrix.project.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -28,7 +28,7 @@ jobs:
       - uses: ./.github/actions/setup-java
 
       - name: Compile and Test
-        working-directory: ${{ matrix.project }}
+        working-directory: ${{ matrix.project.path }}
         env:
           SPRING_PROFILES_ACTIVE: ci
         run: ./gradlew build --no-daemon --include-build "$GITHUB_WORKSPACE/libraries"

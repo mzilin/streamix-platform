@@ -17,7 +17,6 @@ SHARED_BUILD_CI_FILES = {
 BUILD_WORKFLOW_GROUPS = {
     ".github/workflows/build-services.yml": "services",
     ".github/workflows/build-platform.yml": "platform",
-    ".github/workflows/build-libraries.yml": "libraries",
 }
 
 
@@ -51,11 +50,15 @@ def select(projects, paths):
                 if project in projects and parts[3].lower() != "readme.md":
                     selected.add(project)
 
-    outputs = {"libraries": full_build or "libraries" in selected_groups}
+    outputs = {"libraries": full_build}
     for group in APPLICATIONS:
         candidates = projects if full_build or group in selected_groups else selected
         outputs[group] = sorted(p for p in candidates if p.startswith(group + "/"))
     return outputs
+
+
+def build_matrix(projects):
+    return [{"path": path, "name": path.split("/", 1)[1].replace("/", "-")} for path in projects]
 
 
 if __name__ == "__main__":
@@ -63,6 +66,8 @@ if __name__ == "__main__":
     if paths is None and os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch":
         print("::warning::Diff unavailable. Running all builds.")
     selection = select(discover_projects(), paths)
+    for group in APPLICATIONS:
+        selection[f"{group}_matrix"] = build_matrix(selection[group])
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         for name, value in selection.items():
             print(f"{name}={json.dumps(value)}", file=output)

@@ -55,7 +55,15 @@ class BuildSelectionTest(unittest.TestCase):
     def test_reusable_build_workflows_select_only_their_group(self):
         self.assert_selection([".github/workflows/build-services.yml"], services=[PROFILE])
         self.assert_selection([".github/workflows/build-platform.yml"], platform=[DISCOVERY])
-        self.assert_selection([".github/workflows/build-libraries.yml"], libraries=True)
+
+    def test_build_matrix_uses_short_check_names_and_preserves_paths(self):
+        self.assertEqual(
+            selector["build_matrix"]([PROFILE, DISCOVERY]),
+            [
+                {"path": PROFILE, "name": "accounts-profile"},
+                {"path": DISCOVERY, "name": "core-discovery"},
+            ],
+        )
 
     def test_reusable_workflow_and_project_changes_combine(self):
         workflow = ".github/workflows/build-platform.yml"

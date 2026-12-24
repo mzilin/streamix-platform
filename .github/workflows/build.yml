@@ -23,6 +23,8 @@ jobs:
       libraries: ${{ steps.select.outputs.libraries }}
       services: ${{ steps.select.outputs.services }}
       platform: ${{ steps.select.outputs.platform }}
+      services_matrix: ${{ steps.select.outputs.services_matrix }}
+      platform_matrix: ${{ steps.select.outputs.platform_matrix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,26 +39,39 @@ jobs:
         run: python3 .github/scripts/select-builds.py
 
   libraries:
+    name: Build Libraries
     needs: changes
     if: needs.changes.outputs.libraries == 'true'
-    uses: ./.github/workflows/build-libraries.yml
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-java
+
+      - name: Compile and Test
+        working-directory: libraries
+        run: ./gradlew build --no-daemon
 
   services:
+    name: Build Services
     needs: changes
     if: needs.changes.outputs.services != '[]'
     uses: ./.github/workflows/build-services.yml
     with:
-      projects: ${{ needs.changes.outputs.services }}
+      projects: ${{ needs.changes.outputs.services_matrix }}
 
   platform:
+    name: Build Platform
     needs: changes
     if: needs.changes.outputs.platform != '[]'
     uses: ./.github/workflows/build-platform.yml
     with:
-      projects: ${{ needs.changes.outputs.platform }}
+      projects: ${{ needs.changes.outputs.platform_matrix }}
 
   status:
-    name: Build and Test
+    name: Build Status
     if: always()
     needs: [changes, libraries, services, platform]
     runs-on: ubuntu-latest
