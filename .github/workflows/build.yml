@@ -56,7 +56,7 @@ jobs:
       projects: ${{ needs.changes.outputs.platform }}
 
   status:
-    name: Build Status
+    name: Build and Test
     if: always()
     needs: [changes, libraries, services, platform]
     runs-on: ubuntu-latest
