@@ -123,7 +123,7 @@ Ensure you have the following installed on your machine:
 
 3. Build the project and run tests:
     ```bash
-    ./gradlew clean build
+    SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
     ```
 
 4. Start the service:
@@ -159,7 +159,7 @@ This microservice requires the following environment variables to be configured:
 
 | Variable          | Description                                              |
 |-------------------|----------------------------------------------------------|
-| `GATEWAY_API_KEY` | API key used to authenticate requests from the API Gateway. |
+| `GATEWAY_PROFILE_API_KEY` | Inbound API key for `infra-gateway` in the bundled configuration. |
 | `AWS_ACCESS_KEY`  | AWS access key ID for authenticating with AWS services.  |
 | `AWS_SECRET_KEY`  | AWS secret access key for authenticating with AWS services. |
 
@@ -221,15 +221,16 @@ Branch protections and **GitHub Secrets** are used to manage credentials and saf
 TBC
 
 
-## License
+## Licence
 
-This project is private and proprietary. Unauthorised copying, modification, distribution or use of this software, via any medium, is strictly prohibited without explicit written permission from the owner.
+This project is proprietary. All rights reserved. See the [LICENSE](LICENSE) file for details.
 
 
 ## Contact
 
-For any questions or clarifications about the project, please [reach out](https://www.mariuszilinskas.com/contact) to the project owner.
+For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
 
 
-------
+---
+
 ###### © 2024–present Marius Zilinskas. All rights reserved.
