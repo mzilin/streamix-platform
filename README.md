@@ -5,7 +5,7 @@
 ![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
 
 
-This repository contains shared Java libraries used across all **Streamix** (Video Streaming Platform) microservices. Each library is published as a standalone Maven artifact to Maven Local (for local development), GitHub Packages, or AWS CodeArtifact (for CI/CD and shared environments).
+This repository contains shared Java libraries used across all **Streamix** (Video Streaming Platform) microservices. Each library has its own version and can be published independently to Maven Local (for local development), GitHub Packages or AWS CodeArtifact.
 
 For a complete system overview and links to all microservices, please refer to the [Microservices Hub Repository](https://github.com/mzilin/streamix-microservices-hub).
 
@@ -878,13 +878,16 @@ private String password;
 
 ## Publishing Packages
 
-All packages share the version defined in the root `build.gradle`:
+Each module declares its own version in its `build.gradle`:
 
 ```groovy
 version = '1.0.1'
 ```
 
-All packages are published together when running from the repository root, or individually by targeting a specific subproject.
+For a release, update and commit the versions of only the modules you intend to publish.
+
+Internal project dependencies use their own module versions. Publishing one module does
+not publish its dependencies.
 
 ---
 
@@ -892,12 +895,12 @@ All packages are published together when running from the repository root, or in
 
 Maven Local publishes artifacts to `~/.m2/repository/` on your machine. It is used for local development and testing before pushing to a shared registry. Re-publishing overwrites the existing artifact at the same version — no version bump is needed during development.
 
-**Publish all packages:**
+**1. Publish all packages**
 ```bash
 ./gradlew publishToMavenLocal
 ```
 
-**Publish a single package:**
+**2. Publish a single package**
 ```bash
 ./gradlew :streamix-contracts-grpc:publishToMavenLocal
 ./gradlew :streamix-contracts-kafka:publishToMavenLocal
@@ -929,20 +932,25 @@ repositories {
 
 ### Publish to GitHub Packages
 
-GitHub Packages is used as the primary shared artifact registry. Publishing requires a GitHub personal access token with `write:packages` scope, provided as environment variables.
+In **Actions → Publish → Run workflow**, select the release branch or tag and choose
+the package. Gradle uses the version in each selected module's `build.gradle` at that
+revision. Choose `all` only when every module is ready for publication.
 
-**1. Export credentials:**
+For command-line publication, set `GITHUB_ACTOR` and `GITHUB_TOKEN` with package write
+access. To publish one module, run only its command from the list below.
+
+**1. Export credentials**
 ```bash
 export GITHUB_ACTOR=<your-github-username>
 export GITHUB_TOKEN=<your-github-token>
 ```
 
-**2. Publish all packages:**
+**2. Publish all packages**
 ```bash
 ./gradlew publishMavenJavaPublicationToGitHubPackagesRepository
 ```
 
-**3. Publish a single package:**
+**3. Publish a single package**
 ```bash
 ./gradlew :streamix-contracts-grpc:publishMavenJavaPublicationToGitHubPackagesRepository
 ./gradlew :streamix-contracts-kafka:publishMavenJavaPublicationToGitHubPackagesRepository
@@ -980,7 +988,7 @@ repositories {
 
 ### Publish to AWS CodeArtifact
 
-AWS CodeArtifact is used as the shared artifact registry for CI/CD pipelines and deployed environments. Publishing requires a valid CodeArtifact token and repository URL, provided as environment variables.
+Publishing requires a valid CodeArtifact token and repository URL, provided as environment variables.
 
 **1. Authenticate with CodeArtifact and export credentials:**
 ```bash
@@ -997,7 +1005,7 @@ export CODE_ARTIFACT_TOKEN=$(aws codeartifact get-authorization-token \
 ./gradlew publish
 ```
 
-**3. Publish a single package:**
+**3. Publish a single package**
 ```bash
 ./gradlew :streamix-contracts-grpc:publish
 ./gradlew :streamix-contracts-kafka:publish
@@ -1031,16 +1039,6 @@ repositories {
 }
 ```
 
-
-## Formatting
-
-The Streamix formatting plugins resolve from Maven Local first, then GitHub Packages.
-For GitHub Packages, set `gpr.user` and `gpr.key` in `~/.gradle/gradle.properties`
-or export `GITHUB_ACTOR` and `GITHUB_TOKEN` with read access to `streamix-gradle-plugins`.
-
-From the repository root, run `./gradlew spotlessApply` to format Java sources and Gradle
-scripts across all modules, or `./gradlew spotlessCheck` to check without editing files.
-For one module, use a task such as `./gradlew :streamix-security:spotlessCheck`.
 
 ## Testing
 
