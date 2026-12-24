@@ -1,0 +1,20 @@
+version = '1.0.1'
+
+dependencies {
+    // Streamix
+    api project(':streamix-service-catalog')
+    implementation project(':streamix-web-commons')
+
+    // Spring Boot
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    api 'org.springframework.boot:spring-boot-starter-security'
+
+    // Configuration
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
+    // Testing
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

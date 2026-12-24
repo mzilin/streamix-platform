@@ -1,0 +1,22 @@
+syntax = "proto3";
+package streamix.auth;
+option java_multiple_files = true;
+option java_package = "com.mariuszilinskas.streamix.contracts.grpc.auth";
+
+import "user/user.proto";
+
+service TokenService {
+  rpc IssueTokens (IssueTokensRequest) returns (IssueTokensResponse);
+}
+
+message IssueTokensRequest {
+  string user_id = 1;
+  repeated streamix.user.UserRole roles = 2;
+  repeated streamix.user.UserAuthority authorities = 3;
+  streamix.user.UserStatus status = 4;
+}
+
+message IssueTokensResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
