@@ -1,0 +1,47 @@
+# CI application and infrastructure configuration
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;INIT=CREATE SCHEMA IF NOT EXISTS streamix_profile
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  flyway:
+    enabled: false
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+  kafka:
+    listener:
+      auto-startup: false
+
+# CI service discovery configuration
+eureka:
+  client:
+    fetch-registry: false
+    register-with-eureka: false
+
+# CI streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: gateway-profile-key
+
+# CI AWS configuration
+aws:
+  access-key: dummy-key
+  secret-key: dummy-secret
+
+# CI observability configuration
+management:
+  tracing:
+    export:
+      enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false
