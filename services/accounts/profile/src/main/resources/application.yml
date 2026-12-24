@@ -1,0 +1,125 @@
+# Server configuration
+server:
+  port: 8111
+
+# Application metadata
+info:
+  app:
+    environment: ${spring.profiles.active:default}
+    name: ${spring.application.name}
+    description: Streamix Profile Service
+
+# Spring application and infrastructure configuration
+spring:
+  application:
+    name: users-profile
+  datasource:
+    url: jdbc:postgresql://localhost:5433/streamixdb
+    driver-class-name: org.postgresql.Driver
+    username: streamix
+    password: streamix
+  flyway:
+    enabled: true
+    schemas:
+      - streamix_profile
+    default-schema: streamix_profile
+    create-schemas: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    out-of-order: false
+    encoding: UTF-8
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: streamix_profile
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        "[schema.registry.url]": http://localhost:8081
+        "[specific.avro.reader]": true
+ 
+# Service discovery configuration
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+
+# Messaging configuration
+kafka:
+  topics:
+    user-deleted: streamix.user.deleted
+  groups:
+    user-deletion: streamix.users-profile.user-deletion
+
+# Streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: ${GATEWAY_PROFILE_API_KEY}
+  messaging:
+    kafka:
+      listener:
+        enabled: true
+
+# AWS configuration
+aws:
+  access-key: ${AWS_ACCESS_KEY}
+  secret-key: ${AWS_SECRET_KEY}
+  s3:
+    region: eu-west-2
+    avatar-bucket-name: streamix-user-avatars-dev
+
+# Actuator and observability configuration
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: info, health, prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+  opentelemetry:
+    resource-attributes:
+      service.namespace: streamix
+      deployment.environment: ${spring.profiles.active:default}
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+  tracing:
+    sampling:
+      probability: 1.0
+
+# Application logging configuration
+logging:
+  level:
+    root: INFO
+    com.mariuszilinskas.streamix: INFO
+    com.netflix: WARN
+    org.apache.kafka: WARN
+    org.springframework.amqp: WARN
+    com.rabbitmq: WARN
+    org.springframework.web.servlet: WARN
