@@ -1,0 +1,36 @@
+# CI service discovery configuration
+eureka:
+  client:
+    fetch-registry: false
+    register-with-eureka: false
+
+# CI security configuration
+streamix:
+  security:
+    access-token-secret: dummy-secret-key
+    outbound-keys:
+      auth-identity: gateway-auth-key
+      auth-session: dummy-auth-key
+      users-account: dummy-users-key
+      users-profile: dummy-users-key
+      users-watchlist: dummy-users-key
+      media-catalog: dummy-media-key
+      discovery-search: dummy-discovery-key
+      streaming-playback: dummy-streaming-key
+      streaming-watch-history: dummy-streaming-key
+      billing-payments: dummy-billing-key
+      billing-subscriptions: dummy-billing-key
+
+# CI observability configuration
+management:
+  tracing:
+    export:
+      enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false

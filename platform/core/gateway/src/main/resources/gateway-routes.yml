@@ -1,0 +1,62 @@
+app:
+  routes:
+    - path: auth
+      service: AUTH_IDENTITY
+
+    - path: accounts
+      service: AUTH_IDENTITY
+
+    - path: sessions
+      service: AUTH_SESSION
+
+    - path: users
+      service: USERS_ACCOUNT
+
+    - path: profiles
+      service: USERS_PROFILE
+
+    - path: watchlist
+      service: USERS_WATCHLIST
+
+    - path: media
+      service: MEDIA_CATALOG
+
+    - path: search
+      service: DISCOVERY_SEARCH
+
+    - path: playback
+      service: STREAMING_PLAYBACK
+
+    - path: watch-history
+      service: STREAMING_WATCH_HISTORY
+
+    - path: payments
+      service: BILLING_PAYMENTS
+
+    - path: subscriptions
+      service: BILLING_SUBSCRIPTIONS
+
+  security:
+    public-get-paths:
+      - /
+      - /actuator/health
+      - /api/v1/accounts/verification/{token}
+
+    public-post-paths:
+      - /api/v1/auth/login
+      - /api/v1/sessions/token
+      - /api/v1/sessions/logout/{userId}
+      - /api/v1/accounts
+      - /api/v1/accounts/
+
+    public-put-paths:
+      - /api/v1/auth/passwords/recovery-requests
+      - /api/v1/auth/passwords/resets
+
+    any-method-paths: []
+
+    # TODO: add validations to security package and into the service
+    admin-paths:
+      - /api/v1/account/admin/**
+      - /api/v1/profile/admin/avatars/**
+      - /api/v1/catalog/admin/**
