@@ -1,0 +1,19 @@
+# Local development configuration
+spring:
+  config:
+    import:
+      - optional:file:../env/dev.properties
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+
+# Local streamix libraries configuration
+streamix:
+  cryptography:
+    provider: local
+    encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

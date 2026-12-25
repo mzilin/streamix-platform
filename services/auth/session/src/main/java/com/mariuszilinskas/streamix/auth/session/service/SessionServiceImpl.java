@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.EnumSet;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -31,7 +30,7 @@ public class SessionServiceImpl implements SessionService {
     public TokenIssueResponse issueTokens(AuthDetails authDetails) {
         log.info("Issuing tokens for User [userId: {}]", authDetails.userId());
 
-        checkUserSuspended(authDetails.status());
+        checkCredentialAccess(authDetails.status());
 
         UUID tokenId = UUID.randomUUID();
         String accessToken = jwtService.generateAccessToken(authDetails);
@@ -55,7 +54,7 @@ public class SessionServiceImpl implements SessionService {
         UUID userId = jwtService.extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME);
 
         AuthDetails authDetails = fetchAuthDetails(() -> userService.getUserAuthDetailsWithId(userId));
-        checkUserSuspended(authDetails.status());
+        checkCredentialAccess(authDetails.status());
 
         UUID oldTokenId = jwtService.extractRefreshTokenId(refreshToken);
         UUID newTokenId = UUID.randomUUID();
@@ -85,9 +84,8 @@ public class SessionServiceImpl implements SessionService {
         }
     }
 
-    // Denies access when the user's account is suspended, locked, or inactive.
-    private static void checkUserSuspended(UserStatus status) {
-        if (EnumSet.of(UserStatus.SUSPENDED, UserStatus.LOCKED, UserStatus.INACTIVE).contains(status)) {
+    private static void checkCredentialAccess(UserStatus status) {
+        if (status == UserStatus.INACTIVE || status == UserStatus.LOCKED || status == UserStatus.SUSPENDED) {
             throw new UserStatusAccessException(status.toString());
         }
     }
