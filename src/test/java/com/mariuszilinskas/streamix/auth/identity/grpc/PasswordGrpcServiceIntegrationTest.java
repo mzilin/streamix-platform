@@ -17,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.grpc.server.lifecycle.GrpcServerLifecycle;
@@ -35,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
 })
 class PasswordGrpcServiceIntegrationTest {
 
+    @Value("${streamix.security.inbound-keys.users-account}")
+    private String accountApiKey;
+
     @MockitoBean
     private DiscoveryClient discovery;
 
@@ -50,7 +54,7 @@ class PasswordGrpcServiceIntegrationTest {
     ) {
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort())
                 .usePlaintext().build();
-        stub = PasswordServiceGrpc.newBlockingStub(caller("users-account", "auth-test"));
+        stub = PasswordServiceGrpc.newBlockingStub(caller("users-account", accountApiKey));
 
         UUID id = UUID.randomUUID();
         String password = "test-only Password1!";
@@ -84,6 +88,7 @@ class PasswordGrpcServiceIntegrationTest {
                 () -> verification.verifyPassword(invalid)
         );
         assertEquals(Status.Code.UNAUTHENTICATED, error.getStatus().getCode());
+        assertEquals("Invalid credentials", error.getStatus().getDescription());
     }
 
     private Channel caller(String name, String key) {

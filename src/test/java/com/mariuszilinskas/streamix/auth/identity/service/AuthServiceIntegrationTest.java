@@ -20,6 +20,7 @@ import io.grpc.stub.StreamObserver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.client.DefaultServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
@@ -41,6 +42,12 @@ import static org.mockito.Mockito.*;
                 + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"
 })
 class AuthServiceIntegrationTest {
+
+    @Value("${streamix.security.outbound-keys.users-account}")
+    private String accountApiKey;
+
+    @Value("${streamix.security.outbound-keys.auth-session}")
+    private String sessionApiKey;
 
     @MockitoBean
     private DiscoveryClient discovery;
@@ -89,10 +96,10 @@ class AuthServiceIntegrationTest {
                 out.onCompleted();
             }
         };
-        var account = serve("users-account", "users-test", users,
+        var account = serve("users-account", accountApiKey, users,
                 UserServiceGrpc.getGetAuthDetailsByEmailMethod().getFullMethodName());
         try {
-            var session = serve("auth-session", "auth-test", tokens,
+            var session = serve("auth-session", sessionApiKey, tokens,
                     TokenServiceGrpc.getIssueTokensMethod().getFullMethodName());
             try {
                 var response = new MockHttpServletResponse();

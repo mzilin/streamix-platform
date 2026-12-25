@@ -40,6 +40,8 @@ class AuthServiceImplTest {
     @Mock
     private TokenGrpcClient tokenGrpcClient;
     @Mock
+    private MaskingService maskingService;
+    @Mock
     private UserService userService;
 
     @InjectMocks
