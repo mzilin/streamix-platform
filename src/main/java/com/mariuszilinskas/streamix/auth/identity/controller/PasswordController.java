@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
+
 /**
  * Handles password recovery, reset, and update operations.
  */
@@ -28,6 +30,7 @@ public class PasswordController {
     }
 
     @PutMapping("/resets")
+    // TODO: this needs to be a link
     public ResponseEntity<Void> resetPassword(
             @Valid @RequestBody PasswordResetRequest request
     ){
@@ -35,9 +38,9 @@ public class PasswordController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{userId}")
+    @PutMapping
     public ResponseEntity<Void> updatePassword(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @Valid @RequestBody PasswordUpdateRequest request
     ){
         passwordService.updatePassword(userId, request);
