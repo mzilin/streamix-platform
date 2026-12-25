@@ -1,5 +1,7 @@
 package com.mariuszilinskas.streamix.users.account;
 
+import com.mariuszilinskas.streamix.contracts.grpc.auth.PasswordServiceGrpc;
+import com.mariuszilinskas.streamix.grpc.commons.client.StreamixGrpcChannelFactory;
 import com.mariuszilinskas.streamix.users.account.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.users.account.config.GrpcConfig;
 import com.mariuszilinskas.streamix.users.account.config.OutboxRelayConfig;
@@ -22,7 +24,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
+import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 @SpringBootTest
 class AccountServiceApplicationTests {
@@ -68,6 +72,16 @@ class AccountServiceApplicationTests {
                 () -> context.getBean(AccountOutboxService.class),
                 () -> context.getBean(KafkaConsumer.class)
         );
+    }
+
+    @Test
+    void wiresIdentityStubWithTheSharedChannel() {
+        // Arrange
+        var channels = context.getBean(StreamixGrpcChannelFactory.class);
+        var passwords = context.getBean(PasswordServiceGrpc.PasswordServiceBlockingStub.class);
+
+        // Act & Assert
+        assertSame(channels.get(AUTH_IDENTITY), passwords.getChannel());
     }
 
     @Test
