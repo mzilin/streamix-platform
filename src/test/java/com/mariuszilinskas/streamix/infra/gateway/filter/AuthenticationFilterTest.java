@@ -44,7 +44,8 @@ public class AuthenticationFilterTest {
     void setUp() {
         AppProperties.SecurityPaths security = new AppProperties.SecurityPaths(
                 List.of("/", "/actuator/health"),
-                List.of("/actuator/refresh", "/api/v1/auth/login", "/api/v1/session/logout/**"),
+                List.of("/actuator/refresh", "/api/v1/auth/login", "/api/v1/sessions/logout/**"),
+                List.of(),
                 List.of(),
                 List.of("/api/v1/account/admin/**")
         );

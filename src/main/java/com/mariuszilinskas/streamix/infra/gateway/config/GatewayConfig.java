@@ -1,9 +1,10 @@
 package com.mariuszilinskas.streamix.infra.gateway.config;
 
+import com.mariuszilinskas.streamix.catalog.StreamixService;
 import com.mariuszilinskas.streamix.infra.gateway.properties.AppProperties;
 import com.mariuszilinskas.streamix.infra.gateway.properties.AppProperties.RouteDefinition;
 import com.mariuszilinskas.streamix.infra.gateway.properties.FrontendProperties;
-import com.mariuszilinskas.streamix.infra.gateway.properties.SecurityProperties;
+import com.mariuszilinskas.streamix.security.service.OutboundApiKeyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.route.RouteLocator;
@@ -14,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
 import reactor.core.publisher.Mono;
 
 import static com.mariuszilinskas.streamix.infra.gateway.constants.GatewayConstants.*;
-import static com.mariuszilinskas.streamix.web.constant.Headers.*;
+import static com.mariuszilinskas.streamix.web.constant.Headers.RESPONSE_TIME_HEADER;
 
 /**
  * Configures gateway routes, path rewriting and API key injection.
@@ -24,13 +25,14 @@ import static com.mariuszilinskas.streamix.web.constant.Headers.*;
 public class GatewayConfig {
 
     private final AppProperties appProperties;
-    private final SecurityProperties securityProperties;
+    private final OutboundApiKeyService keys;
     private final FrontendProperties frontendProperties;
-
-    private static final String GATEWAY_SERVICE_NAME = "infra-gateway";
 
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
+        if (keys.caller() != StreamixService.INFRA_GATEWAY) {
+            throw new IllegalStateException("Unexpected gateway application name");
+        }
         var routes = builder.routes();
 
         registerRootRoute(routes);
@@ -50,36 +52,33 @@ public class GatewayConfig {
 
     private void registerServiceRoute(RouteLocatorBuilder.Builder routes, RouteDefinition route) {
         String prefix = API_PREFIX + "/" + route.path();
-        String pathPattern = prefix + "/(?<segment>.*)";
-        String apiKey = getClusterApiKey(route.cluster());
-        String serviceUri = "lb://" + route.cluster() + "-" + route.service();
+        String pathPattern = prefix + "(?:/(?<segment>.*))?$";
+        // Reject incomplete route configuration before accepting traffic.
+        keys.getApiKey(route.service());
+        String serviceUri = "lb://" + route.service().id();
 
         routes.route(builder -> builder
                 .path(prefix + "/**")
-                .filters(filters -> applyServiceFilters(filters, pathPattern, apiKey))
+                .filters(filters -> applyServiceFilters(filters, pathPattern, route.service()))
                 .uri(serviceUri));
-    }
-
-    private String getClusterApiKey(String cluster) {
-        String apiKey = securityProperties.clusterKeys().get(cluster);
-
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("Missing API key for cluster: " + cluster);
-        }
-
-        return apiKey;
     }
 
     private GatewayFilterSpec applyServiceFilters(
             GatewayFilterSpec filters,
             String pathPattern,
-            String apiKey
+            StreamixService target
     ) {
         return filters
                 .rewritePath(pathPattern, "/${segment}")
-                .setRequestHeader(API_KEY_HEADER, apiKey)
-                .setRequestHeader(SERVICE_NAME_HEADER, GATEWAY_SERVICE_NAME)
+                .filter(serviceCredentials(target))
                 .filter(responseTimeFilter());
+    }
+
+    // Keep the key out of route filter descriptions exposed by actuator.
+    private GatewayFilter serviceCredentials(StreamixService target) {
+        return (exchange, chain) -> chain.filter(exchange.mutate()
+                .request(request -> request.headers(headers -> keys.apply(target, headers)))
+                .build());
     }
 
     private GatewayFilter responseTimeFilter() {

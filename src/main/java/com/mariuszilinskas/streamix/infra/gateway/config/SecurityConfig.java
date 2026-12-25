@@ -45,7 +45,8 @@ public class SecurityConfig {
 
         authorization
                 .pathMatchers(HttpMethod.GET, toArray(security.publicGetPaths())).permitAll()
-                .pathMatchers(HttpMethod.POST, toArray(security.publicPostPaths())).permitAll();
+                .pathMatchers(HttpMethod.POST, toArray(security.publicPostPaths())).permitAll()
+                .pathMatchers(HttpMethod.PUT, toArray(security.publicPutPaths())).permitAll();
 
         if (!security.anyMethodPaths().isEmpty()) {
             authorization.pathMatchers(toArray(security.anyMethodPaths())).permitAll();

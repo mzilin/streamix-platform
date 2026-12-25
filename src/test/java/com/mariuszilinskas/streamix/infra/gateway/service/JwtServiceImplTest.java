@@ -45,7 +45,7 @@ public class JwtServiceImplTest {
 
     @BeforeEach
     void setup() {
-        SecurityProperties securityProperties = new SecurityProperties(TEST_SECRET_KEY, Map.of());
+        SecurityProperties securityProperties = new SecurityProperties(TEST_SECRET_KEY);
         jwtService = new JwtServiceImpl(securityProperties);
 
         cookies = new LinkedMultiValueMap<>();
