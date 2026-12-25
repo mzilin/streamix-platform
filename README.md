@@ -37,6 +37,21 @@ The **API Gateway** is a core component of the **Video Streaming Platform**. It 
 By consolidating these concerns, the API Gateway simplifies client interactions and enhances the maintainability and scalability of the overall platform.
 
 
+## Route configuration
+
+[Gateway routes](src/main/resources/gateway-routes.yml) bind each public path prefix to
+a `StreamixService` entry. For example, both `auth` and `accounts` route to
+`AUTH_IDENTITY`. The catalog supplies `auth-identity` for discovery and for the
+`streamix.security.outbound-keys` lookup. External route overrides use the same
+two fields, `path` and `service`.
+
+The gateway requires `spring.application.name=infra-gateway`. Configure an outbound
+key for each destination. The receiver's `inbound-keys.infra-gateway` must match.
+The bundled configuration reuses environment variables across several destinations.
+Each mapping can change independently if the receiver changes with it.
+`OutboundApiKeyService` overwrites incoming service credentials. Public routes
+require no inbound service keys on the gateway.
+
 ## Technology Stack
 
 This service is built using a modern, cloud-native Java stack, optimised for reactive, scalable microservices:
@@ -65,6 +80,8 @@ This project relies on a set of key libraries and frameworks that support its co
   - **Netflix Eureka Client**: Integrates with the Eureka Server for service registration and discovery.
 
 - **Streamix Platform**
+  - **streamix-security** resolves the caller ID and destination key.
+  - **streamix-service-catalog** supplies service IDs and destination clusters.
   - **streamix-observability**: Shared observability configuration for logging, tracing and metrics.
   - **streamix-web-commons**: Shared web utilities and common response handling across services.
 
@@ -111,7 +128,7 @@ Ensure you have the following installed on your machine:
 
 3. Build the project and run tests:
     ```bash
-    ./gradlew clean build
+    SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
     ```
 
 4. Start the service:
@@ -148,8 +165,11 @@ The following environment variables must be set before running the service:
 | Variable               | Description                                  |
 |------------------------|----------------------------------------------|
 | `ACCESS_TOKEN_SECRET`  | Secret key used to verify JWT access tokens  |
-| `AUTH_CLUSTER_KEY`     | API key for the Auth cluster                 |
-| `USERS_CLUSTER_KEY`    | API key for the Users cluster                |
+| `GATEWAY_IDENTITY_API_KEY` | API key for calls to Identity |
+| `GATEWAY_SESSION_API_KEY` | API key for calls to Session |
+| `GATEWAY_ACCOUNT_API_KEY` | API key for calls to Account |
+| `GATEWAY_PROFILE_API_KEY` | API key for calls to Profile |
+| `USERS_CLUSTER_KEY` | API key for calls to Watchlist |
 | `MEDIA_CLUSTER_KEY`    | API key for the Media cluster                |
 | `DISCOVERY_CLUSTER_KEY`| API key for the Discovery cluster            |
 | `STREAMING_CLUSTER_KEY`| API key for the Streaming cluster            |
@@ -186,13 +206,14 @@ TBC
 
 ## License
 
-This project is private and proprietary. Unauthorised copying, modification, distribution or use of this software, via any medium, is strictly prohibited without explicit written permission from the owner.
+This project is proprietary. All rights reserved. See the [LICENSE](../../../LICENSE) file for details.
 
 
 ## Contact
 
-For any questions or clarifications about the project, please [reach out](https://www.mariuszilinskas.com/contact) to the project owner.
+For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
 
 
-------
+---
+
 ###### © 2024–present Marius Zilinskas. All rights reserved.
