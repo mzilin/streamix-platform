@@ -105,9 +105,9 @@ compileTestJava {
 }
 
 test {
-	useJUnitPlatform()
-	systemProperty "spring.profiles.active", System.getenv("SPRING_PROFILES_ACTIVE") ?: ""
-	systemProperty "spring.flyway.enabled", System.getenv("TEST_FLYWAY_ENABLED") ?: "false"
+    useJUnitPlatform()
+    systemProperty "spring.profiles.active", System.getenv("SPRING_PROFILES_ACTIVE") ?: ""
+    systemProperty "spring.flyway.enabled", System.getenv("TEST_FLYWAY_ENABLED") ?: "false"
     testLogging {
         events "passed", "skipped", "failed"
     }
