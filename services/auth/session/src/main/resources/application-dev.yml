@@ -1,0 +1,5 @@
+# Local development configuration
+spring:
+  config:
+    import:
+      - optional:file:../env/dev.properties
