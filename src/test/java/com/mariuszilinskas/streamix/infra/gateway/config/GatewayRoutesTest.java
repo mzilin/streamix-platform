@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.core.env.Environment;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -17,43 +18,36 @@ import static com.mariuszilinskas.streamix.web.constant.Headers.API_KEY_HEADER;
 import static com.mariuszilinskas.streamix.web.constant.Headers.SERVICE_NAME_HEADER;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties = {
-        "streamix.security.outbound-keys.auth-identity=auth-test",
-        "streamix.security.outbound-keys.auth-session=session-test",
-        "streamix.security.outbound-keys.users-account=users-test",
-        "streamix.security.outbound-keys.users-profile=users-test",
-        "streamix.security.outbound-keys.users-watchlist=users-test",
-        "streamix.security.outbound-keys.media-catalog=media-test",
-        "streamix.security.outbound-keys.discovery-search=discovery-test",
-        "streamix.security.outbound-keys.streaming-playback=streaming-test",
-        "streamix.security.outbound-keys.streaming-watch-history=streaming-test",
-        "streamix.security.outbound-keys.billing-payments=billing-test",
-        "streamix.security.outbound-keys.billing-subscriptions=billing-test"
-})
+@SpringBootTest
 class GatewayRoutesTest {
 
+    private final RouteLocator routes;
+    private final Environment environment;
+
     @Autowired
-    @Qualifier("routes")
-    private RouteLocator routes;
+    GatewayRoutesTest(@Qualifier("routes") RouteLocator routes, Environment environment) {
+        this.routes = routes;
+        this.environment = environment;
+    }
 
     @ParameterizedTest
     @CsvSource({
-            "auth, auth-identity, auth-test",
-            "accounts, auth-identity, auth-test",
-            "sessions, auth-session, session-test",
-            "users, users-account, users-test",
-            "profiles, users-profile, users-test",
-            "watchlist, users-watchlist, users-test",
-            "media, media-catalog, media-test",
-            "search, discovery-search, discovery-test",
-            "playback, streaming-playback, streaming-test",
-            "watch-history, streaming-watch-history, streaming-test",
-            "payments, billing-payments, billing-test",
-            "subscriptions, billing-subscriptions, billing-test"
+            "auth, auth-identity",
+            "accounts, auth-identity",
+            "sessions, auth-session",
+            "users, users-account",
+            "profiles, users-profile",
+            "watchlist, users-watchlist",
+            "media, media-catalog",
+            "search, discovery-search",
+            "playback, streaming-playback",
+            "watch-history, streaming-watch-history",
+            "payments, billing-payments",
+            "subscriptions, billing-subscriptions"
     })
-    void usesCatalogDestinationAndReplacesUntrustedCredentials(
-            String path, String target, String key
-    ) {
+    void usesCatalogDestinationAndReplacesUntrustedCredentials(String path, String target) {
+        String expectedKey = environment.getRequiredProperty("streamix.security.outbound-keys." + target);
+
         for (String suffix : List.of("", "/nested/path")) {
             var exchange = MockServerWebExchange.from(MockServerHttpRequest
                     .get("http://localhost/api/v1/" + path + suffix)
@@ -70,7 +64,7 @@ class GatewayRoutesTest {
             GatewayFilterChain chain = forwarded -> {
                 var request = forwarded.getRequest();
                 var headers = request.getHeaders();
-                assertEquals(List.of(key), headers.get(API_KEY_HEADER));
+                assertEquals(List.of(expectedKey), headers.get(API_KEY_HEADER));
                 assertEquals(List.of("infra-gateway"), headers.get(SERVICE_NAME_HEADER));
                 assertEquals(suffix.isEmpty() ? "/" : suffix, request.getURI().getPath());
                 return Mono.empty();

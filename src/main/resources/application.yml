@@ -15,6 +15,8 @@ spring:
     name: infra-gateway
   main:
     web-application-type: reactive
+  config:
+    import:
       - classpath:gateway-routes.yml
   cloud:
     gateway:
