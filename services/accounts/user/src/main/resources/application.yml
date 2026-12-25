@@ -1,0 +1,141 @@
+# Server configuration
+server:
+  port: 8110
+
+# Application metadata
+info:
+  app:
+    environment: ${spring.profiles.active:default}
+    name: ${spring.application.name}
+    description: Streamix Account Service
+
+# Spring application and infrastructure configuration
+spring:
+  application:
+    name: users-account
+  datasource:
+    url: jdbc:postgresql://localhost:5433/streamixdb
+    driver-class-name: org.postgresql.Driver
+    username: streamix
+    password: streamix
+  flyway:
+    enabled: true
+    schemas:
+      - streamix_account
+    default-schema: streamix_account
+    create-schemas: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    out-of-order: false
+    encoding: UTF-8
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: streamix_account
+  grpc:
+    server:
+      port: 9110
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      properties:
+        "[schema.registry.url]": http://localhost:8081
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        "[schema.registry.url]": http://localhost:8081
+        "[specific.avro.reader]": true
+
+# Service discovery configuration
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+    metadata-map:
+      "[gRPC_port]": ${spring.grpc.server.port}
+
+# Messaging configuration
+kafka:
+  topics:
+    user-registered: streamix.user.registered
+    user-email-verified: streamix.user.email.verified
+    user-deletion-requested: streamix.user.deletion.requested
+  groups:
+    email-verification: streamix.users-account.email-verification
+    user-deletion: streamix.users-account.user-deletion
+
+# Streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: ${GATEWAY_ACCOUNT_API_KEY}
+      auth-identity: ${IDENTITY_ACCOUNT_API_KEY}
+      auth-session: ${SESSION_ACCOUNT_API_KEY}
+    outbound-keys:
+      auth-identity: ${ACCOUNT_IDENTITY_API_KEY}
+  cryptography:
+    hmac-key: ${HMAC_KEY}
+  messaging:
+    kafka:
+      listener:
+        enabled: true
+  outbox:
+    relay:
+      batch-size: 50
+      max-attempts: 10
+      fixed-delay-ms: 5000
+
+# Actuator and observability configuration
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: info, health, prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+  opentelemetry:
+    resource-attributes:
+      service.namespace: streamix
+      deployment.environment: ${spring.profiles.active:default}
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+  tracing:
+    sampling:
+      probability: 1.0
+
+# Application logging configuration
+logging:
+  level:
+    root: INFO
+    com.mariuszilinskas.streamix: INFO
+    com.netflix: WARN
+    org.apache.kafka: WARN
+    org.springframework.amqp: WARN
+    com.rabbitmq: WARN
+    org.springframework.web.servlet: WARN
