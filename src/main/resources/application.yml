@@ -13,9 +13,6 @@ info:
 spring:
   application:
     name: auth-identity
-  config:
-    import:
-      - optional:configserver:discovery://config-server
   datasource:
     url: jdbc:postgresql://localhost:5433/streamixdb
     driver-class-name: org.postgresql.Driver
