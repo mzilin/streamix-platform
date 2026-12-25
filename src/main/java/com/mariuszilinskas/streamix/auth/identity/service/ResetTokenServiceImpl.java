@@ -1,9 +1,9 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
+import com.mariuszilinskas.streamix.auth.identity.exception.ResetTokenValidationException;
 import com.mariuszilinskas.streamix.auth.identity.model.ResetToken;
 import com.mariuszilinskas.streamix.auth.identity.repository.ResetTokenRepository;
-import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
-import com.mariuszilinskas.streamix.auth.identity.exception.ResetTokenValidationException;
+import com.mariuszilinskas.streamix.auth.identity.util.TokenHasher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,7 +31,7 @@ public class ResetTokenServiceImpl implements ResetTokenService {
         log.info("Creating Reset Token for User [userId: '{}']", userId);
 
         String rawToken = tokenGenerationService.generateToken();
-        String tokenHash = IdentityUtils.sha256Hex(rawToken);
+        String tokenHash = TokenHasher.hash(rawToken);
 
         Instant expiryDate = Instant.now(clock).plus(RESET_TOKEN_TTL);
 
@@ -49,7 +49,7 @@ public class ResetTokenServiceImpl implements ResetTokenService {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public UUID consumeResetToken(String rawToken) {
-        String tokenHash = IdentityUtils.sha256Hex(rawToken);
+        String tokenHash = TokenHasher.hash(rawToken);
         var token = resetTokenRepository.findByTokenHash(tokenHash)
                 .orElseThrow(ResetTokenValidationException::new);
 

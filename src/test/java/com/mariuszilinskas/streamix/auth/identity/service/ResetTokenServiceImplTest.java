@@ -4,6 +4,7 @@ import com.mariuszilinskas.streamix.auth.identity.exception.ResetTokenValidation
 import com.mariuszilinskas.streamix.auth.identity.model.ResetToken;
 import com.mariuszilinskas.streamix.auth.identity.repository.ResetTokenRepository;
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
+import com.mariuszilinskas.streamix.auth.identity.util.TokenHasher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,7 +53,7 @@ class ResetTokenServiceImplTest {
         );
         userId = UUID.fromString("00000000-0000-0000-0000-000000000001");
         rawToken = "ab".repeat(32);
-        tokenHash = IdentityUtils.sha256Hex(rawToken);
+        tokenHash = TokenHasher.hash(rawToken);
     }
 
     @Test
@@ -77,7 +78,7 @@ class ResetTokenServiceImplTest {
     @Test
     void rotatesAnExistingTokenAndRenewsItsExpiry() {
         // Arrange
-        var storedToken = new ResetToken(userId, IdentityUtils.sha256Hex("cd".repeat(32)), now);
+        var storedToken = new ResetToken(userId, TokenHasher.hash("0".repeat(64)), now);
         ReflectionTestUtils.setField(storedToken, "id", userId);
         when(resetTokenRepository.findByUserId(userId)).thenReturn(Optional.of(storedToken));
         when(tokenGenerationService.generateToken()).thenReturn(rawToken);

@@ -1,15 +1,15 @@
 package com.mariuszilinskas.streamix.auth.identity.util;
 
-import com.mariuszilinskas.streamix.auth.identity.enums.UserStatus;
-import com.mariuszilinskas.streamix.auth.identity.exception.UserStatusAccessException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.util.HexFormat;
 
-import java.util.EnumSet;
-
+/**
+ * Shared constants used across the identity service.
+ */
 public final class IdentityUtils {
-
-    private IdentityUtils() {
-        // Private constructor to prevent instantiation
-    }
 
     public static final String PRODUCTION_ENV = "prod";
 
@@ -23,10 +23,14 @@ public final class IdentityUtils {
 
     public static final long REFRESH_TOKEN_EXPIRATION_MILLIS = 7 * 24 * 60 * 60 * 1000L; // 7 days
 
-    public static void checkUserSuspended(UserStatus status) {
-        if (EnumSet.of(UserStatus.SUSPENDED, UserStatus.LOCKED, UserStatus.INACTIVE).contains(status)) {
-            throw new UserStatusAccessException(status.toString());
-        }
-    }
+    public static final int MAX_FAILED_ATTEMPTS = 5;
+
+    public static final Duration LOCKOUT_DURATION = Duration.ofMinutes(15);
+
+    public static final Duration OPERATION_TTL = Duration.ofDays(7);
+
+    public static final Duration RESET_TOKEN_TTL = Duration.ofMinutes(15);
+
+    private IdentityUtils() {}
 
 }
