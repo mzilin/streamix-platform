@@ -1,8 +1,5 @@
 # Service discovery configuration
 spring:
-  cloud:
-    config:
-      enabled: false
   grpc:
     server:
       port: 0
