@@ -3,38 +3,46 @@ package com.mariuszilinskas.streamix.users.account.converter;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Converts a list of Enum values to a comma-separated String for database storage and
- * converts back from the String to a List of Enum values for entity attribute.
+ * Persists a set of enum values as a comma-separated string in the database.
  *
- * @param <E> the Enum type this converter handles
+ * @param <E> the enum type this converter handles
  */
 @Converter
-public class EnumConverter<E extends Enum<E>> implements AttributeConverter<List<E>, String> {
+public abstract class EnumConverter<E extends Enum<E>> implements AttributeConverter<Set<E>, String> {
 
     private final Class<E> enumType;
 
-    public EnumConverter(Class<E> enumType) {
+    protected EnumConverter(Class<E> enumType) {
         this.enumType = enumType;
     }
 
     @Override
-    public String convertToDatabaseColumn(List<E> attribute) {
-        return attribute != null ? attribute.stream()
+    public String convertToDatabaseColumn(Set<E> attribute) {
+        if (attribute == null || attribute.isEmpty()) {
+            return "";
+        }
+
+        return attribute.stream()
                 .map(Enum::name)
-                .collect(Collectors.joining(",")) : "";
+                .sorted()
+                .collect(Collectors.joining(","));
     }
 
     @Override
-    public List<E> convertToEntityAttribute(String dbData) {
-        return dbData != null && !dbData.isEmpty() ?
-                Arrays.stream(dbData.split(","))
-                        .map(name -> Enum.valueOf(enumType, name))
-                        .collect(Collectors.toList()) : new ArrayList<>();
+    public Set<E> convertToEntityAttribute(String dbData) {
+        if (dbData == null || dbData.isBlank()) {
+            return Set.of();
+        }
+
+        return Arrays.stream(dbData.split(","))
+                .map(String::trim)
+                .map(name -> Enum.valueOf(enumType, name))
+                .collect(Collectors.toUnmodifiableSet());
     }
+
 }

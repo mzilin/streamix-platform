@@ -1,27 +1,39 @@
+
 package com.mariuszilinskas.streamix.users.account.mapper;
 
-import com.mariuszilinskas.streamix.users.account.dto.UpdateAddressRequest;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.users.account.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.users.account.model.Address;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
-import java.util.UUID;
-
+/**
+ * Maps Address entities to response DTOs, decrypting encrypted fields in the process.
+ */
+@Component
+@RequiredArgsConstructor
 public class AddressMapper {
 
-    public static Address mapFromUpdateAddressRequest(UUID userId, UpdateAddressRequest request) {
-        Address address = new Address();
-        address.setUserId(userId);
-        return mapFromUpdateAddressRequest(address, request);
+    private final FieldEncryptionService encryptionService;
+
+    public AddressResponse toResponse(Address address) {
+        return new AddressResponse(
+                address.getId(),
+                address.getUserId(),
+                address.getAddressType(),
+                decrypt(address.getEncryptedStreet1()),
+                decrypt(address.getEncryptedStreet2()),
+                decrypt(address.getEncryptedCity()),
+                address.getCounty(),
+                address.getCountry(),
+                decrypt(address.getEncryptedPostcode()),
+                address.getCreatedAt(),
+                address.getUpdatedAt()
+        );
     }
 
-    public static Address mapFromUpdateAddressRequest(Address address, UpdateAddressRequest request) {
-        address.setAddressType(request.addressType());
-        address.setStreet1(request.street1());
-        address.setStreet2(request.street2());
-        address.setCity(request.city());
-        address.setCounty(request.county());
-        address.setCountry(request.country());
-        address.setPostcode(request.postcode());
-        return address;
+    private String decrypt(String value) {
+        return value == null ? null : encryptionService.decrypt(value);
     }
 
 }

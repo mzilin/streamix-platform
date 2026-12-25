@@ -1,24 +1,37 @@
 package com.mariuszilinskas.streamix.users.account.mapper;
 
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.UserAdminResponse;
 import com.mariuszilinskas.streamix.users.account.model.User;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
+/**
+ * Maps User entities to Admin response DTOs, decrypting encrypted fields in the process.
+ */
+@Component
+@RequiredArgsConstructor
 public class UserAdminMapper {
 
-    public static UserAdminResponse mapToUserAdminResponse(User user) {
+    private final FieldEncryptionService encryptionService;
+
+    public UserAdminResponse toUserAdminResponse(User user) {
         return new UserAdminResponse(
                 user.getId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
+                decrypt(user.getEncryptedFirstName()),
+                decrypt(user.getEncryptedLastName()),
+                decrypt(user.getEncryptedEmail()),
                 user.getCountry(),
                 user.isEmailVerified(),
                 user.getStatus().name(),
                 user.getRoles(),
                 user.getAuthorities(),
-                user.getCreatedAt(),
-                user.getLastActive()
+                user.getCreatedAt()
         );
+    }
+
+    private String decrypt(String value) {
+        return value == null ? null : encryptionService.decrypt(value);
     }
 
 }

@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.users.account.repository;
 
-import com.mariuszilinskas.streamix.users.account.enums.AddressType;
+import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import com.mariuszilinskas.streamix.users.account.model.Address;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -9,11 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Repository interface for managing Address entities. Supports standard CRUD operations.
- *
- * @author Marius Zilinskas
- */
 @Repository
 public interface AddressRepository extends JpaRepository<Address, UUID> {
 

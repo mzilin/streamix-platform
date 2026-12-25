@@ -1,152 +1,147 @@
+
 package com.mariuszilinskas.streamix.users.account.service;
 
-import com.mariuszilinskas.streamix.users.account.client.IdentityFeignClient;
-import com.mariuszilinskas.streamix.users.account.dto.*;
-import com.mariuszilinskas.streamix.users.account.exception.*;
+import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.users.account.client.PasswordGrpcClient;
+import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
+import com.mariuszilinskas.streamix.users.account.dto.UpdateUserRequest;
+import com.mariuszilinskas.streamix.users.account.dto.UserResponse;
+import com.mariuszilinskas.streamix.users.account.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.users.account.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.users.account.mapper.UserMapper;
-import com.mariuszilinskas.streamix.users.account.producer.RabbitMQProducer;
 import com.mariuszilinskas.streamix.users.account.model.User;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
-import feign.FeignException;
-import jakarta.transaction.Transactional;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.ZonedDateTime;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
-/**
- * Service implementation for managing user accounts.
- * This service handles user creation, information updates, and deletion.
- *
- * @author Marius Zilinskas
- */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
-    private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
-    private final IdentityFeignClient identityFeignClient;
     private final UserRepository userRepository;
-    private final RabbitMQProducer rabbitMQProducer;
+    private final PasswordGrpcClient passwordGrpcClient;
+    private final FieldEncryptionService encryptionService;
+    private final DeterministicHashService deterministicHashService;
+    private final UserMapper userMapper;
+    private final Clock clock;
 
     @Override
     @Transactional
-    public UserResponse createUser(CreateUserRequest request) {
-        logger.info("Creating new User with Email: '{}']", request.email());
+    public UserResponse createUser(InternalRegistrationRequest request) {
+        log.info("Creating user [registrationId: '{}']", request.registrationId());
 
-        checkEmailExists(request.email());
-        User newUser = createAndSaveUser(request);
+        String emailHash = hashEmail(request.email());
 
-        var credentialsRequest = UserMapper.mapToCredentialsRequest(newUser, request.password());
-        rabbitMQProducer.sendCreateCredentialsMessage(credentialsRequest);
+        if (userRepository.existsByEmailHash(emailHash)) {
+            log.info("Duplicate email detected [registrationId: '{}']", request.registrationId());
+            throw new RegistrationConflictException();
+        }
 
-        var profileRequest = UserMapper.mapToDefaultProfileMessage(newUser);
-        rabbitMQProducer.sendCreateDefaultProfileMessage(profileRequest);
+        Instant now = clock.instant();
 
-        return UserMapper.mapToUserResponse(newUser);
-    }
+        User user = new User(
+                UUID.randomUUID(),
+                request.registrationId(),
+                encrypt(request.firstName()),
+                encrypt(request.lastName()),
+                encrypt(request.email()),
+                emailHash,
+                request.country(),
+                now
+        );
 
-    private User createAndSaveUser(CreateUserRequest request) {
-        User user = UserMapper.mapFromCreateRequest(request);
-        return userRepository.save(user);
+        user = userRepository.saveAndFlush(user);
+
+        return userMapper.toUserResponse(user);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserResponse getUser(UUID userId) {
-        logger.info("Getting User [id: '{}']", userId);
-        User user = findUserById(userId);
-        return UserMapper.mapToUserResponse(user);
+        log.info("Getting user [userId: '{}']", userId);
+
+        return userMapper.toUserResponse(findUserById(userId));
     }
 
     @Override
+    @Transactional
     public UserResponse updateUser(UUID userId, UpdateUserRequest request) {
-        logger.info("Updating User [id: '{}']", userId);
-        User user = findUserById(userId);
-        updateAndSaveUser(user, request);
-        return UserMapper.mapToUserResponse(user);
-    }
+        log.info("Updating user [userId: '{}']", userId);
 
-    private void updateAndSaveUser(User user, UpdateUserRequest request) {
-        UserMapper.applyUpdates(user, request);
-        userRepository.save(user);
+        User user = findUserById(userId);
+
+        user.updatePersonalDetails(
+                encrypt(request.firstName()),
+                encrypt(request.lastName()),
+                request.country(),
+                clock.instant()
+        );
+
+        return userMapper.toUserResponse(user);
     }
 
     @Override
+    @Transactional
     public UpdateEmailResponse updateUserEmail(UUID userId, UpdateEmailRequest request) {
-        logger.info("Updating User Email [id: '{}']", userId);
+        log.info("Updating user email [userId: '{}']", userId);
 
+        passwordGrpcClient.verifyPassword(userId, request.password());
         User user = findUserById(userId);
-        var passwordRequest = new VerifyPasswordRequest(userId, request.password());
 
-        verifyPassword(passwordRequest);
-        checkEmailExists(request.email());
-        updateEmail(user, request);
+        String emailHash = hashEmail(request.email());
 
-        rabbitMQProducer.sendResetPasscodeMessage(userId);
+        if (!user.getEmailHash().equals(emailHash) && userRepository.existsByEmailHash(emailHash)) {
+            throw new RegistrationConflictException();
+        }
 
-        return UserMapper.mapToUpdateEmailResponse(user);
-    }
+        user.changeEmail(encrypt(request.email()), emailHash, clock.instant());
 
-    private void checkEmailExists(String email) {
-        if (userRepository.existsByEmail(email))
-            throw new EmailExistsException();
-    }
-
-    private void updateEmail(User user, UpdateEmailRequest request) {
-        user.setEmail(request.email());
-        user.setEmailVerified(false);
-        userRepository.save(user);
+        return userMapper.toUpdateEmailResponse(user);
     }
 
     @Override
     @Transactional
     public void verifyUser(UUID userId) {
-        logger.info("Verifying User [id: '{}']", userId);
-        User user = findUserById(userId);
-        markEmailAsVerified(user);
-    }
+        log.info("Verifying user [userId: '{}']", userId);
 
-    private void markEmailAsVerified(User user) {
-        user.setEmailVerified(true);
-        userRepository.save(user);
+        User user = findUserById(userId);
+        user.verifyEmail(clock.instant());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuthDetailsResponse getUserAuthDetailsByEmail(String email) {
-        logger.info("Getting Auth Details for User [email: '{}']", email);
-        User user = findUserByEmail(email);
-        updateLastActive(user.getId());
-        return UserMapper.mapToAuthDetailsResponse(user);
-    }
+        log.info("Getting authentication details by email");
 
-    private User findUserByEmail(String email) {
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException(User.class, "email", email));
+        return userMapper.toAuthDetailsResponse(findUserByEmail(email));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuthDetailsResponse getUserAuthDetailsByUserId(UUID userId) {
-        logger.info("Getting Auth Details for User [id: '{}']", userId);
-        User user = findUserById(userId);
-        updateLastActive(userId);
-        return UserMapper.mapToAuthDetailsResponse(user);
-    }
+        log.info("Getting authentication details [userId: '{}']", userId);
 
-    private void updateLastActive(UUID userId) {
-        var message = new UserLastActiveMessage(userId, ZonedDateTime.now());
-        rabbitMQProducer.sendUpdateLastActiveMessage(message);
+        return userMapper.toAuthDetailsResponse(findUserById(userId));
     }
 
     @Override
     @Transactional
-    public void updateLastActiveInDb(UUID userId, ZonedDateTime lastActive) {
-        logger.info("Updating lastActive for User [userId: '{}']", userId);
-        User user = findUserById(userId);
-        user.setLastActive(lastActive);
-        userRepository.save(user);
+    public void deleteUser(UUID userId) {
+        log.info("Deleting user and associated data [userId: '{}']", userId);
+        //TODO: emit kafka event
+        userRepository.deleteById(userId);
     }
 
     private User findUserById(UUID userId) {
@@ -154,23 +149,19 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new ResourceNotFoundException(User.class, "id", userId));
     }
 
-    @Override
-    @Transactional
-    public void deleteUser(UUID userId, DeleteUserRequest request) {
-        logger.info("Deleting User [userId: '{}'], and its data", userId);
-        var passwordRequest = new VerifyPasswordRequest(userId, request.password());
-        verifyPassword(passwordRequest);
-        userRepository.deleteById(userId);
-        rabbitMQProducer.sendDeleteUserDataMessage(userId);
+    private User findUserByEmail(String email) {
+        String emailHash = hashEmail(email);
+
+        return userRepository.findByEmailHash(emailHash)
+                .orElseThrow(() -> new ResourceNotFoundException(User.class, "email", email));
     }
 
-    private void verifyPassword(VerifyPasswordRequest request) {
-        try {
-            identityFeignClient.verifyPassword(request);
-        } catch (FeignException ex) {
-            logger.error("Feign Exception when verifying password: Status {}, Body {}", ex.status(), ex.contentUTF8());
-            throw new PasswordValidationException();
-        }
+    private String encrypt(String value) {
+        return value == null ? null : encryptionService.encrypt(value);
+    }
+
+    private String hashEmail(String email) {
+        return deterministicHashService.hash(email.trim().toLowerCase(Locale.ROOT));
     }
 
 }

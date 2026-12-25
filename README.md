@@ -103,14 +103,14 @@ Ensure you have the following installed on your machine:
     git clone https://github.com/mzilin/streamix-users-account.git
     ```
 
-2. Switch to the `main` branch:
+2. Navigate into the project directory:
     ```bash
     cd streamix-users-account
     ```
 
 3. Build the project and run tests:
     ```bash
-    ./gradlew clean build
+    SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
     ```
 
 4. Start the service:
@@ -151,12 +151,13 @@ TBC
 
 This project uses a combination of **unit tests** and **integration tests** to ensure reliability, correctness and maintainability.
 
-To execute all tests, run:
+Run the build and tests with the same command used in CI.
+
 ```bash
-./gradlew test
+SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
 ```
 
-This setup ensures that changes can be safely verified and that the codebase remains robust, maintainable and well-documented.
+The `ci` Spring profile is already configured in [`src/test/resources/application-ci.yml`](src/test/resources/application-ci.yml).
 
 
 ## Endpoints
@@ -168,7 +169,7 @@ TBC
 
 This project uses **GitHub Actions** to automate the build, test and deployment processes, ensuring continuous integration and delivery.
 
-- The **Build** workflow runs on every push and pull request to the `main` and `prod` branches. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
+- The **Build** workflow runs on every push and pull request to the `main` branch. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
 - The **Codecov** workflow runs on pushes to the main branch, where it executes tests, generates a Jacoco coverage report and uploads the results to Codecov.
 - Finally, a **Deploy** workflow is triggered when a pull request is merged into the `prod` branch. It builds a Docker image of the microservice, pushes it to the **AWS ECR** container registry and deploys it to the **AWS ECS** environment.
 
@@ -182,13 +183,14 @@ TBC
 
 ## License
 
-This project is private and proprietary. Unauthorised copying, modification, distribution or use of this software, via any medium, is strictly prohibited without explicit written permission from the owner.
+This project is proprietary. All rights reserved. See the [LICENSE](../../../LICENSE) file for details.
 
 
 ## Contact
 
-For any questions or clarifications about the project, please [reach out](https://www.mariuszilinskas.com/contact) to the project owner.
+For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
 
 
-------
+---
+
 ###### © 2024–present Marius Zilinskas. All rights reserved.

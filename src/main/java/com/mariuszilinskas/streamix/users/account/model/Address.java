@@ -1,52 +1,105 @@
+
 package com.mariuszilinskas.streamix.users.account.model;
 
-import com.mariuszilinskas.streamix.users.account.enums.AddressType;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
- * This entity describes the user's addresses within the platform, including Billing and Shipping types.
- * Each address is automatically removed when the associated user account is deleted.
- *
- * @author Marius Zilinskas
+ * Represents a postal address belonging to a user, with PII fields stored encrypted.
  */
 @Entity
 @Getter
-@Setter
-@Table(name = "addresses")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "addresses", schema = "streamix_account")
 public class Address {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(updatable = false, nullable = false)
+    @Column(nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "address_type", nullable = false)
     private AddressType addressType;
 
-    @Column(name = "street_1", nullable = false)
-    private String street1;
+    @Column(name = "encrypted_street_1", nullable = false)
+    private String encryptedStreet1;
 
-    @Column(name = "street_2")
-    private String street2;
+    @Column(name = "encrypted_street_2")
+    private String encryptedStreet2;
 
-    @Column(nullable = false)
-    private String city;
+    @Column(name = "encrypted_city", nullable = false)
+    private String encryptedCity;
 
-    @Column
+    @Column(name = "county")
     private String county;
 
-    @Column(nullable = false)
+    @Column(name = "country", nullable = false)
     private String country;
 
+    @Column(name = "encrypted_postcode", nullable = false)
+    private String encryptedPostcode;
+
+    @Version
     @Column(nullable = false)
-    private String postcode;
+    private Long version;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    public Address(
+            UUID id,
+            UUID userId,
+            AddressType addressType,
+            String encryptedStreet1,
+            String encryptedStreet2,
+            String encryptedCity,
+            String county,
+            String country,
+            String encryptedPostcode,
+            Instant now
+    ) {
+        this.id = id;
+        this.userId = userId;
+        this.addressType = addressType;
+        this.encryptedStreet1 = encryptedStreet1;
+        this.encryptedStreet2 = encryptedStreet2;
+        this.encryptedCity = encryptedCity;
+        this.county = county;
+        this.country = country;
+        this.encryptedPostcode = encryptedPostcode;
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    public void update(
+            AddressType addressType,
+            String encryptedStreet1,
+            String encryptedStreet2,
+            String encryptedCity,
+            String county,
+            String country,
+            String encryptedPostcode,
+            Instant now
+    ) {
+        this.addressType = addressType;
+        this.encryptedStreet1 = encryptedStreet1;
+        this.encryptedStreet2 = encryptedStreet2;
+        this.encryptedCity = encryptedCity;
+        this.county = county;
+        this.country = country;
+        this.encryptedPostcode = encryptedPostcode;
+        this.updatedAt = now;
+    }
 
 }
