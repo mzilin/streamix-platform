@@ -1,11 +1,13 @@
 package com.mariuszilinskas.streamix.infra.gateway.config;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.core.env.Environment;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
@@ -61,19 +63,24 @@ class GatewayRoutesTest {
             assertNotNull(route);
             assertEquals("lb://" + target, route.getUri().toString());
 
-            GatewayFilterChain chain = forwarded -> {
-                var request = forwarded.getRequest();
-                var headers = request.getHeaders();
-                assertEquals(List.of(expectedKey), headers.get(API_KEY_HEADER));
-                assertEquals(List.of("infra-gateway"), headers.get(SERVICE_NAME_HEADER));
-                assertEquals(suffix.isEmpty() ? "/" : suffix, request.getURI().getPath());
-                return Mono.empty();
-            };
-            for (var filter : route.getFilters().reversed()) {
-                var next = chain;
-                chain = current -> filter.filter(current, next);
-            }
+            GatewayFilterChain chain = getChain(suffix, expectedKey, route);
             chain.filter(exchange).block();
         }
+    }
+
+    private static @NonNull GatewayFilterChain getChain(String suffix, String expectedKey, Route route) {
+        GatewayFilterChain chain = forwarded -> {
+            var request = forwarded.getRequest();
+            var headers = request.getHeaders();
+            assertEquals(List.of(expectedKey), headers.get(API_KEY_HEADER));
+            assertEquals(List.of("infra-gateway"), headers.get(SERVICE_NAME_HEADER));
+            assertEquals(suffix.isEmpty() ? "/" : suffix, request.getURI().getPath());
+            return Mono.empty();
+        };
+        for (var filter : route.getFilters().reversed()) {
+            var next = chain;
+            chain = current -> filter.filter(current, next);
+        }
+        return chain;
     }
 }
