@@ -3,11 +3,9 @@ package com.mariuszilinskas.streamix.infra.gateway.filter;
 import com.mariuszilinskas.streamix.infra.gateway.properties.AppProperties;
 import com.mariuszilinskas.streamix.infra.gateway.dto.JwtPayload;
 import com.mariuszilinskas.streamix.infra.gateway.service.JwtService;
-import com.mariuszilinskas.streamix.infra.gateway.util.AppUtils;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NullMarked;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
@@ -19,17 +17,23 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
+import org.springframework.web.util.pattern.PathPatternParser;
 import reactor.core.publisher.Mono;
 
 import java.util.*;
 import java.util.stream.Stream;
 
+import static com.mariuszilinskas.streamix.observability.context.LogContext.*;
+import static com.mariuszilinskas.streamix.web.constant.Headers.*;
+
+/**
+ * Validates the JWT access token on each incoming request and populates the reactive security context.
+ */
+@Slf4j
 @NullMarked
 @Component
 @RequiredArgsConstructor
 public class AuthenticationFilter implements WebFilter {
-
-    private static final Logger logger = LoggerFactory.getLogger(AuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final AppProperties appProps;
@@ -42,42 +46,52 @@ public class AuthenticationFilter implements WebFilter {
 
         var payloadOpt = jwtService.extractPayload(exchange);
         if (payloadOpt.isEmpty()) {
-            logger.error("Access token is missing for a protected path");
+            log.error("Access token is missing for a protected path");
             return onError(exchange);
         }
 
         JwtPayload payload = payloadOpt.get();
         String userId = payload.userId();
         List<GrantedAuthority> authorities = extractAuthorities(payload);
+        String primaryRole = (payload.roles() != null && !payload.roles().isEmpty())
+                ? payload.roles().getFirst()
+                : null;
 
         var authentication = new UsernamePasswordAuthenticationToken(userId, null, authorities);
-        logger.info("Set security context {}", payload);
+        log.info("Set security context {}", payload);
 
         ServerWebExchange mutatedExchange = exchange.mutate()
-                .request(r -> r.headers(h -> h.set(AppUtils.USER_ID_HEADER, userId)))
+                .request(r -> r.headers(h -> {
+                    h.set(USER_ID_HEADER, userId);
+                    if (primaryRole != null) {
+                        h.set(USER_ROLE_HEADER, primaryRole);
+                    }
+                }))
                 .build();
 
         return chain.filter(mutatedExchange)
                 .contextWrite(ctx -> {
                     Map<String, String> merged = new HashMap<>(
-                            Objects.requireNonNull(ctx.getOrDefault(AppUtils.MDC_CONTEXT_KEY, Map.of()))
+                            Objects.requireNonNull(ctx.getOrDefault(MDC_CONTEXT_KEY, Map.of()))
                     );
-                    merged.put(AppUtils.MDC_USER_ID, userId);
-                    return ctx.put(AppUtils.MDC_CONTEXT_KEY, merged);
+                    merged.put(MDC_USER_ID, userId);
+                    return ctx.put(MDC_CONTEXT_KEY, merged);
                 })
                 .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
     }
 
     private boolean isPublicPath(ServerHttpRequest request) {
-        String path = request.getURI().getPath();
         var security = appProps.security();
-        return Stream.of(
-                        security.publicGetPaths(),
-                        security.publicPostPaths(),
-                        security.anyMethodPaths()
-                ).flatMap(List::stream)
-                .map(p -> p.endsWith("/**") ? p.substring(0, p.length() - 3) : p)
-                .anyMatch(p -> path.equals(p) || path.startsWith(p + "/"));
+        var path = request.getPath().pathWithinApplication();
+        List<String> methodPaths = switch (request.getMethod().name()) {
+            case "GET" -> security.publicGetPaths();
+            case "POST" -> security.publicPostPaths();
+            case "PUT" -> security.publicPutPaths();
+            default -> List.of();
+        };
+        return Stream.concat(methodPaths.stream(), security.anyMethodPaths().stream())
+                .map(PathPatternParser.defaultInstance::parse)
+                .anyMatch(pattern -> pattern.matches(path));
     }
 
     private List<GrantedAuthority> extractAuthorities(JwtPayload payload) {

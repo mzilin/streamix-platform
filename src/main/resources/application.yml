@@ -17,7 +17,6 @@ spring:
     web-application-type: reactive
   config:
     import:
-      - optional:configserver:discovery://config-server
       - classpath:gateway-routes.yml
   cloud:
     gateway:
@@ -38,16 +37,25 @@ eureka:
   instance:
     prefer-ip-address: true
 
-# Security configuration
-security:
-  access-token-secret: ${ACCESS_TOKEN_SECRET}
-  cluster-keys:
-    AUTH: ${AUTH_CLUSTER_KEY}
-    USERS: ${USERS_CLUSTER_KEY}
-    MEDIA: ${MEDIA_CLUSTER_KEY}
-    DISCOVERY: ${DISCOVERY_CLUSTER_KEY}
-    STREAMING: ${STREAMING_CLUSTER_KEY}
-    BILLING: ${BILLING_CLUSTER_KEY}
+# Streamix libraries configuration
+streamix:
+  security:
+#  TODO: fix below
+#  TODO: 1. move access token to somewhere else
+#  TODO: 1. Have separate keys for each service, maybe not from secrets
+    access-token-secret: ${ACCESS_TOKEN_SECRET}
+    outbound-keys:
+      auth-identity: ${GATEWAY_IDENTITY_API_KEY}
+      auth-session: ${GATEWAY_SESSION_API_KEY}
+      users-account: ${GATEWAY_ACCOUNT_API_KEY}
+      users-profile: ${GATEWAY_PROFILE_API_KEY}
+      users-watchlist: ${USERS_CLUSTER_KEY}
+      media-catalog: ${MEDIA_CLUSTER_KEY}
+      discovery-search: ${DISCOVERY_CLUSTER_KEY}
+      streaming-playback: ${STREAMING_CLUSTER_KEY}
+      streaming-watch-history: ${STREAMING_CLUSTER_KEY}
+      billing-payments: ${BILLING_CLUSTER_KEY}
+      billing-subscriptions: ${BILLING_CLUSTER_KEY}
 
 # Frontend configuration
 frontend:

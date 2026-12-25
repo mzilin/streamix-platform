@@ -1,64 +1,61 @@
 app:
   routes:
     - path: auth
-      cluster: AUTH
-      service: IDENTITY
+      service: AUTH_IDENTITY
 
-    - path: session
-      cluster: AUTH
-      service: SESSION
+    - path: accounts
+      service: AUTH_IDENTITY
 
-    - path: account
-      cluster: USERS
-      service: ACCOUNT
+    - path: sessions
+      service: AUTH_SESSION
 
-    - path: profile
-      cluster: USERS
-      service: PROFILE
+    - path: users
+      service: USERS_ACCOUNT
+
+    - path: profiles
+      service: USERS_PROFILE
 
     - path: watchlist
-      cluster: USERS
-      service: WATCHLIST
+      service: USERS_WATCHLIST
 
-    - path: catalog
-      cluster: MEDIA
-      service: CATALOG
+    - path: media
+      service: MEDIA_CATALOG
 
     - path: search
-      cluster: DISCOVERY
-      service: SEARCH
+      service: DISCOVERY_SEARCH
 
     - path: playback
-      cluster: STREAMING
-      service: PLAYBACK
+      service: STREAMING_PLAYBACK
 
     - path: watch-history
-      cluster: STREAMING
-      service: WATCH_HISTORY
+      service: STREAMING_WATCH_HISTORY
 
     - path: payments
-      cluster: BILLING
-      service: PAYMENTS
+      service: BILLING_PAYMENTS
 
     - path: subscriptions
-      cluster: BILLING
-      service: SUBSCRIPTIONS
+      service: BILLING_SUBSCRIPTIONS
 
   security:
     public-get-paths:
       - /
       - /actuator/health
+      - /api/v1/accounts/verification/{token}
 
     public-post-paths:
       - /api/v1/auth/login
-      - /api/v1/auth/password/forgot
-      - /api/v1/auth/password/reset
-      - /api/v1/session/token
-      - /api/v1/session/logout/**
-      - /api/v1/account/user/register
+      - /api/v1/sessions/token
+      - /api/v1/sessions/logout/{userId}
+      - /api/v1/accounts
+      - /api/v1/accounts/
+
+    public-put-paths:
+      - /api/v1/auth/passwords/recovery-requests
+      - /api/v1/auth/passwords/resets
 
     any-method-paths: []
 
+    # TODO: add validations to security package and into the service
     admin-paths:
       - /api/v1/account/admin/**
       - /api/v1/profile/admin/avatars/**
