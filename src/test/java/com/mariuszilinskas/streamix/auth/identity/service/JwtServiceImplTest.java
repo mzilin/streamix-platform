@@ -1,7 +1,6 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
-import com.mariuszilinskas.streamix.auth.identity.util.TestUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,9 +24,6 @@ public class JwtServiceImplTest {
     @InjectMocks
     private JwtServiceImpl jwtService;
 
-    private static final String accessToken = TestUtils.validAccessToken;
-    private static final String refreshToken = TestUtils.validRefreshToken;
-
     // ------------------------------------
 
     @BeforeEach
@@ -47,6 +43,10 @@ public class JwtServiceImplTest {
 
     @Test
     void testSetAuthCookies() {
+        // Arrange
+        String accessToken = "test-access-token";
+        String refreshToken = "test-refresh-token";
+
         // Act
         jwtService.setAuthCookies(mockResponse, accessToken, refreshToken);
 
