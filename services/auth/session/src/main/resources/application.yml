@@ -1,0 +1,93 @@
+# Server configuration
+server:
+  port: 8101
+
+# Application metadata
+info:
+  app:
+    environment: ${spring.profiles.active:default}
+    name: ${spring.application.name}
+    description: Streamix Session Service
+
+# Spring application and infrastructure configuration
+spring:
+  application:
+    name: auth-session
+  grpc:
+    server:
+      port: 9101
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: streamix
+
+# Service discovery configuration
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+    metadata-map:
+      "[gRPC_port]": ${spring.grpc.server.port}
+
+# Streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      infra-gateway: ${GATEWAY_SESSION_API_KEY}
+      auth-identity: ${IDENTITY_SESSION_API_KEY}
+    outbound-keys:
+      users-account: ${SESSION_ACCOUNT_API_KEY}
+
+# Security configuration
+jwt:
+  access-token-secret: ${ACCESS_TOKEN_SECRET}
+  refresh-token-secret: ${REFRESH_TOKEN_SECRET}
+  environment: ${spring.profiles.active:default}
+
+# Actuator and observability configuration
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: info, health, prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+  opentelemetry:
+    resource-attributes:
+      service.namespace: streamix
+      deployment.environment: ${spring.profiles.active:default}
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+  tracing:
+    sampling:
+      probability: 1.0
+
+# Application logging configuration
+logging:
+  level:
+    root: INFO
+    com.mariuszilinskas.streamix: INFO
+    com.netflix: WARN
+    org.apache.kafka: WARN
+    org.springframework.amqp: WARN
+    com.rabbitmq: WARN
+    org.springframework.web.servlet: WARN
