@@ -1,0 +1,32 @@
+package com.mariuszilinskas.streamix.auth.identity.controller;
+
+import com.mariuszilinskas.streamix.auth.identity.dto.LoginRequest;
+import com.mariuszilinskas.streamix.auth.identity.service.AuthService;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NullMarked;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * Handles user authentication and login.
+ */
+@NullMarked
+@RestController
+@RequestMapping()
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @PostMapping("/login")
+    public ResponseEntity<Void> authenticateUser(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletResponse response
+    ) {
+        authService.authenticateUser(request, response);
+        return ResponseEntity.ok().build();
+    }
+
+}
