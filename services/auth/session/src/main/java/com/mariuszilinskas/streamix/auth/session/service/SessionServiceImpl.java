@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.EnumSet;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -86,7 +85,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     private static void checkCredentialAccess(UserStatus status) {
-        if (status == INACTIVE || status == LOCKED || status == SUSPENDED) {
+        if (status == UserStatus.INACTIVE || status == UserStatus.LOCKED || status == UserStatus.SUSPENDED) {
             throw new UserStatusAccessException(status.toString());
         }
     }
