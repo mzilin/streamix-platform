@@ -1,11 +1,10 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.client.UserFeignClient;
+import com.mariuszilinskas.streamix.auth.identity.client.UserGrpcClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.AuthDetails;
+import com.mariuszilinskas.streamix.auth.identity.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.auth.identity.model.UserRole;
 import com.mariuszilinskas.streamix.auth.identity.model.UserStatus;
-import com.mariuszilinskas.streamix.auth.identity.util.TestUtils;
-import feign.FeignException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,21 +15,21 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceImplTest {
 
     @Mock
-    private UserFeignClient userFeignClient;
+    private UserGrpcClient userGrpcClient;
 
     @InjectMocks
-    private UserServiceImpl userDetailsService;
+    private UserServiceImpl userService;
 
     private final UUID userId = UUID.randomUUID();
     private final String email = "user@email.com";
     private AuthDetails authDetails;
-    private final FeignException feignException = TestUtils.createFeignException();
 
     // ------------------------------------
 
@@ -44,54 +43,26 @@ public class UserServiceImplTest {
     @Test
     void testGetUserAuthDetailsWithEmail_Success() {
         // Arrange
-        when(userFeignClient.getUserAuthDetailsByEmail(email)).thenReturn(authDetails);
+        when(userGrpcClient.getAuthDetailsByEmail(email)).thenReturn(authDetails);
 
         // Act
-        userDetailsService.getUserAuthDetailsWithEmail(email);
+        userService.getUserAuthDetailsWithEmail(email);
 
         // Assert
-        verify(userFeignClient, times(1)).getUserAuthDetailsByEmail(email);
+        verify(userGrpcClient, times(1)).getAuthDetailsByEmail(email);
     }
-
-    // TODO: FIX
-//    @Test
-//    void testGetUserAuthDetailsWithEmail_FeignException() {
-//        // Arrange
-//        doThrow(feignException).when(userFeignClient).getUserAuthDetailsByEmail(email);
-//
-//        // Act & Assert
-//        assertThrows(FeignClientException.class, () ->  userDetailsService.getUserAuthDetailsWithEmail(email));
-//
-//        // Assert
-//        verify(userFeignClient, times(1)).getUserAuthDetailsByEmail(email);
-//    }
-
-    // ------------------------------------
 
     @Test
-    void testGetUserAuthDetailsWithId_Success() {
+    void testGetUserAuthDetailsWithEmail_NotFound() {
         // Arrange
-        when(userFeignClient.getUserAuthDetailsByUserId(userId)).thenReturn(authDetails);
+        doThrow(CredentialsValidationException.class).when(userGrpcClient).getAuthDetailsByEmail(email);
 
-        // Act
-        userDetailsService.getUserAuthDetailsWithId(userId);
+        // Act & Assert
+        assertThrows(CredentialsValidationException.class, () -> userService.getUserAuthDetailsWithEmail(email));
 
         // Assert
-        verify(userFeignClient, times(1)).getUserAuthDetailsByUserId(userId);
+        verify(userGrpcClient, times(1)).getAuthDetailsByEmail(email);
     }
-
-    // TODO: FIX
-//    @Test
-//    void testGetUserAuthDetailsWithId_FeignException() {
-//        // Arrange
-//        doThrow(feignException).when(userFeignClient).getUserAuthDetailsByUserId(userId);
-//
-//        // Act & Assert
-//        assertThrows(FeignClientException.class, () ->  userDetailsService.getUserAuthDetailsWithId(userId));
-//
-//        // Assert
-//        verify(userFeignClient, times(1)).getUserAuthDetailsByUserId(userId);
-//    }
 
     // ------------------------------------
 

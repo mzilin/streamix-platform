@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.client.TokenServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.TokenGrpcClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.identity.dto.LoginRequest;
 import com.mariuszilinskas.streamix.auth.identity.dto.PasswordVerificationRequest;
@@ -14,6 +14,8 @@ import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -36,9 +38,7 @@ class AuthServiceImplTest {
     @Mock
     private PasswordService passwordService;
     @Mock
-    private TokenServiceGrpcClient tokenServiceGrpcClient;
-    @Mock
-    private MaskingService maskingService;
+    private TokenGrpcClient tokenGrpcClient;
     @Mock
     private UserService userService;
 
@@ -59,20 +59,27 @@ class AuthServiceImplTest {
         authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.ACTIVE);
     }
 
-    @Test
-    void authenticatesAndSetsCookiesAfterPasswordVerification() {
+    @ParameterizedTest
+    @EnumSource(names = {"PENDING", "ACTIVE"})
+    void authenticatesAndSetsCookiesAfterPasswordVerification(UserStatus status) {
         // Arrange
         var tokens = new TokenIssueResponse("access-token", "refresh-token");
-        when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(authDetails);
-        when(tokenServiceGrpcClient.issueTokens(authDetails)).thenReturn(tokens);
+        var user = new AuthDetails(
+                authDetails.userId(),
+                authDetails.roles(),
+                authDetails.authorities(),
+                status
+        );
+        when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(user);
+        when(tokenGrpcClient.issueTokens(user)).thenReturn(tokens);
 
         // Act
         authService.authenticateUser(loginRequest, response);
 
         // Assert
-        var order = inOrder(passwordService, tokenServiceGrpcClient, jwtService);
+        var order = inOrder(passwordService, tokenGrpcClient, jwtService);
         order.verify(passwordService).verifyPassword(passwordRequest);
-        order.verify(tokenServiceGrpcClient).issueTokens(authDetails);
+        order.verify(tokenGrpcClient).issueTokens(user);
         order.verify(jwtService).setAuthCookies(
                 response,
                 tokens.accessToken(),
@@ -94,7 +101,7 @@ class AuthServiceImplTest {
         );
 
         // Assert
-        verifyNoInteractions(tokenServiceGrpcClient, jwtService);
+        verifyNoInteractions(tokenGrpcClient, jwtService);
     }
 
     @Test
@@ -110,20 +117,20 @@ class AuthServiceImplTest {
         );
 
         // Assert
-        verifyNoInteractions(passwordService, tokenServiceGrpcClient, jwtService);
+        verifyNoInteractions(passwordService, tokenGrpcClient, jwtService);
     }
 
-    @Test
-    void rejectsSuspendedUserBeforeVerifyingPassword() {
+    @ParameterizedTest
+    @EnumSource(names = {"INACTIVE", "LOCKED", "SUSPENDED"})
+    void rejectsBlockedUserBeforeVerifyingPassword(UserStatus status) {
         // Arrange
-        var suspendedUser = new AuthDetails(
+        var user = new AuthDetails(
                 authDetails.userId(),
                 authDetails.roles(),
                 authDetails.authorities(),
-                UserStatus.SUSPENDED
+                status
         );
-        when(userService.getUserAuthDetailsWithEmail(loginRequest.email()))
-                .thenReturn(suspendedUser);
+        when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(user);
 
         // Act & Assert
         assertThrows(
@@ -132,6 +139,6 @@ class AuthServiceImplTest {
         );
 
         // Assert
-        verifyNoInteractions(passwordService, tokenServiceGrpcClient, jwtService);
+        verifyNoInteractions(passwordService, tokenGrpcClient, jwtService);
     }
 }

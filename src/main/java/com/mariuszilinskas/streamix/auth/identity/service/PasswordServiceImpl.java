@@ -1,10 +1,11 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.client.UserServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.UserGrpcClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.*;
 import com.mariuszilinskas.streamix.auth.identity.exception.*;
 import com.mariuszilinskas.streamix.auth.identity.model.OutboxEvent;
 import com.mariuszilinskas.streamix.auth.identity.model.Password;
+import com.mariuszilinskas.streamix.auth.identity.model.UserStatus;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
 import com.mariuszilinskas.streamix.auth.identity.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.auth.identity.repository.PasswordRepository;
@@ -38,7 +39,7 @@ public class PasswordServiceImpl implements PasswordService {
     private final MaskingService maskingService;
     private final PasswordEncoder passwordEncoder;
     private final FieldEncryptionService fieldEncryptionService;
-    private final UserServiceGrpcClient userServiceGrpcClient;
+    private final UserGrpcClient userGrpcClient;
     private final Clock clock;
 
     @Override
@@ -72,7 +73,10 @@ public class PasswordServiceImpl implements PasswordService {
                 maskingService.maskEmail(request.email()));
 
         AuthDetails authDetails = userService.getUserAuthDetailsWithEmail(request.email());
-        IdentityUtils.checkUserSuspended(authDetails.status());
+        UserStatus status = authDetails.status();
+        if (UserStatus.blocksCredentialAccess(status)) {
+            throw new UserStatusAccessException(status.name());
+        }
 
         UserResponse response = getUserInfo(authDetails.userId());
         String token = resetTokenService.createResetToken(authDetails.userId());
@@ -94,7 +98,7 @@ public class PasswordServiceImpl implements PasswordService {
     }
 
     private UserResponse getUserInfo(UUID userId) {
-        return userServiceGrpcClient.getUser(userId);
+        return userGrpcClient.getUser(userId);
     }
 
     @Override

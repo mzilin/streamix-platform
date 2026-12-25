@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.client.UserServiceGrpcClient;
+import com.mariuszilinskas.streamix.auth.identity.client.UserGrpcClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.identity.dto.PasswordRecoveryRequest;
 import com.mariuszilinskas.streamix.auth.identity.dto.PasswordResetRequest;
@@ -27,6 +27,8 @@ import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -65,7 +67,7 @@ class PasswordServiceImplTest {
     @Mock
     private FieldEncryptionService fieldEncryptionService;
     @Mock
-    private UserServiceGrpcClient userServiceGrpcClient;
+    private UserGrpcClient userGrpcClient;
 
     private PasswordServiceImpl passwordService;
     private UUID userId;
@@ -101,7 +103,7 @@ class PasswordServiceImplTest {
                 maskingService,
                 passwordEncoder,
                 fieldEncryptionService,
-                userServiceGrpcClient,
+                userGrpcClient,
                 clock
         );
     }
@@ -190,12 +192,13 @@ class PasswordServiceImplTest {
         verifyNoInteractions(passwordEncoder);
     }
 
-    @Test
-    void queuesAnEncryptedPasswordRecoveryEmail() {
+    @ParameterizedTest
+    @EnumSource(names = {"PENDING", "ACTIVE"})
+    void queuesAnEncryptedPasswordRecoveryEmail(UserStatus status) {
         // Arrange
         String rawToken = "ab".repeat(32);
         var roles = List.of(UserRole.USER);
-        var authDetails = new AuthDetails(userId, roles, List.of(), UserStatus.ACTIVE);
+        var authDetails = new AuthDetails(userId, roles, List.of(), status);
         var user = new UserResponse("Alex", "Smith", recoveryRequest.email());
         var email = new PasswordResetEmailRequested(
                 userId,
@@ -205,7 +208,7 @@ class PasswordServiceImplTest {
         );
         when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
                 .thenReturn(authDetails);
-        when(userServiceGrpcClient.getUser(userId)).thenReturn(user);
+        when(userGrpcClient.getUser(userId)).thenReturn(user);
         when(resetTokenService.createResetToken(userId)).thenReturn(rawToken);
         when(fieldEncryptionService.encrypt(user.firstName())).thenReturn(email.firstName());
         when(fieldEncryptionService.encrypt(user.email())).thenReturn(email.email());
@@ -237,15 +240,15 @@ class PasswordServiceImplTest {
         );
 
         // Assert
-        verifyNoInteractions(userServiceGrpcClient, resetTokenService, rabbitMqOutboxService);
+        verifyNoInteractions(userGrpcClient, resetTokenService, rabbitMqOutboxService);
     }
 
-    @Test
-    void skipsPasswordRecoveryForASuspendedUser() {
+    @ParameterizedTest
+    @EnumSource(names = {"INACTIVE", "LOCKED", "SUSPENDED"})
+    void skipsPasswordRecoveryForABlockedUser(UserStatus status) {
         // Arrange
-        var suspendedUser = new AuthDetails(userId, List.of(), List.of(), UserStatus.SUSPENDED);
-        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
-                .thenReturn(suspendedUser);
+        var user = new AuthDetails(userId, List.of(), List.of(), status);
+        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenReturn(user);
 
         // Act & Assert
         assertThrows(
@@ -254,7 +257,7 @@ class PasswordServiceImplTest {
         );
 
         // Assert
-        verifyNoInteractions(userServiceGrpcClient, resetTokenService, rabbitMqOutboxService);
+        verifyNoInteractions(userGrpcClient, resetTokenService, rabbitMqOutboxService);
     }
 
     @Test
@@ -263,7 +266,7 @@ class PasswordServiceImplTest {
         var authDetails = new AuthDetails(userId, List.of(), List.of(), UserStatus.ACTIVE);
         when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
                 .thenReturn(authDetails);
-        when(userServiceGrpcClient.getUser(userId)).thenThrow(UserRetrievalException.class);
+        when(userGrpcClient.getUser(userId)).thenThrow(UserRetrievalException.class);
 
         // Act & Assert
         assertThrows(
