@@ -4,60 +4,41 @@ import com.mariuszilinskas.streamix.infra.gateway.config.CorsConfig;
 import com.mariuszilinskas.streamix.infra.gateway.config.GatewayConfig;
 import com.mariuszilinskas.streamix.infra.gateway.config.SecurityConfig;
 import com.mariuszilinskas.streamix.infra.gateway.filter.AuthenticationFilter;
-import com.mariuszilinskas.streamix.infra.gateway.service.JwtServiceImpl;
+import com.mariuszilinskas.streamix.infra.gateway.service.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 @SpringBootTest
 class GatewayApplicationTests {
 
-    @Autowired
-    private CorsConfig corsConfig;
+    private final ApplicationContext context;
 
     @Autowired
-    private GatewayConfig gatewayConfig;
-
-    @Autowired
-    private SecurityConfig securityConfig;
-
-    @Autowired
-    private AuthenticationFilter authenticationFilter;
-
-    @Autowired
-    private JwtServiceImpl jwtService;
-
-    @Test
-    void contextLoads() {
-    }
-
-    // -----------------------------------------------------
-
-    @Test
-    void corsConfigBeanLoads() {
-        assertNotNull(corsConfig, "Cors Config should have been auto-wired by Spring Context");
+    GatewayApplicationTests(ApplicationContext context) {
+        this.context = context;
     }
 
     @Test
-    void gatewayConfigBeanLoads() {
-        assertNotNull(gatewayConfig, "Gateway Config should have been auto-wired by Spring Context");
+    void wiresGatewayRouting() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(CorsConfig.class),
+                () -> context.getBean(GatewayConfig.class)
+        );
     }
 
     @Test
-    void securityConfigBeanLoads() {
-        assertNotNull(securityConfig, "Security Config should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void authenticationFilterBeanLoads() {
-        assertNotNull(authenticationFilter, "Authentication Filter should have been auto-wired by Spring Context");
-    }
-
-    @Test
-    void jwtServiceBeanLoads() {
-        assertNotNull(jwtService, "Jwt Service should have been auto-wired by Spring Context");
+    void wiresGatewaySecurity() {
+        // Act & Assert
+        assertAll(
+                () -> context.getBean(SecurityConfig.class),
+                () -> context.getBean(AuthenticationFilter.class),
+                () -> context.getBean(JwtService.class)
+        );
     }
 
 }
