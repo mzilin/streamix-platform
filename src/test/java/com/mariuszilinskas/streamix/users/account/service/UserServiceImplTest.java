@@ -2,7 +2,7 @@ package com.mariuszilinskas.streamix.users.account.service;
 
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
-import com.mariuszilinskas.streamix.users.account.client.IdentityServiceGrpcClient;
+import com.mariuszilinskas.streamix.users.account.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.users.account.dto.*;
 import com.mariuszilinskas.streamix.users.account.dto.request.InternalRegistrationRequest;
 import com.mariuszilinskas.streamix.users.account.exception.PasswordValidationException;
@@ -36,7 +36,7 @@ public class UserServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
-    private IdentityServiceGrpcClient identityServiceGrpcClient;
+    private PasswordGrpcClient passwordGrpcClient;
 
     @Mock
     private FieldEncryptionService encryptionService;
@@ -82,7 +82,7 @@ public class UserServiceImplTest {
 
         userService = new UserServiceImpl(
                 userRepository,
-                identityServiceGrpcClient,
+                passwordGrpcClient,
                 encryptionService,
                 deterministicHashService,
                 new UserMapper(encryptionService),
@@ -233,7 +233,7 @@ public class UserServiceImplTest {
         assertFalse(response.isEmailVerified());
 
         verify(userRepository, times(1)).findById(userId);
-        verify(identityServiceGrpcClient, times(1)).verifyPassword(userId, password);
+        verify(passwordGrpcClient, times(1)).verifyPassword(userId, password);
         verify(userRepository, times(1)).existsByEmailHash(newEmailHash);
 
         assertEquals("enc:" + newEmail, user.getEncryptedEmail());
@@ -249,7 +249,7 @@ public class UserServiceImplTest {
         var emailRequest = new UpdateEmailRequest(newEmail, password);
 
         doThrow(new PasswordValidationException())
-                .when(identityServiceGrpcClient).verifyPassword(userId, password);
+                .when(passwordGrpcClient).verifyPassword(userId, password);
 
         // Act & Assert
         assertThrows(
@@ -258,7 +258,7 @@ public class UserServiceImplTest {
         );
 
         // Assert
-        verify(identityServiceGrpcClient, times(1)).verifyPassword(userId, password);
+        verify(passwordGrpcClient, times(1)).verifyPassword(userId, password);
         verifyNoInteractions(userRepository);
         assertEquals("enc:" + email, user.getEncryptedEmail());
     }
@@ -279,7 +279,7 @@ public class UserServiceImplTest {
         );
 
         // Assert
-        verify(identityServiceGrpcClient).verifyPassword(nonExistentId, emailRequest.password());
+        verify(passwordGrpcClient).verifyPassword(nonExistentId, emailRequest.password());
         verify(userRepository, times(1)).findById(nonExistentId);
         verify(userRepository, never()).existsByEmailHash(anyString());
         verify(userRepository, never()).save(any(User.class));
@@ -306,7 +306,7 @@ public class UserServiceImplTest {
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(identityServiceGrpcClient, times(1)).verifyPassword(userId, password);
+        verify(passwordGrpcClient, times(1)).verifyPassword(userId, password);
         verify(userRepository, times(1)).existsByEmailHash(newEmailHash);
         assertEquals(emailHash, user.getEmailHash());
         assertEquals("enc:" + email, user.getEncryptedEmail());

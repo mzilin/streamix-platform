@@ -3,7 +3,7 @@ package com.mariuszilinskas.streamix.users.account.service;
 
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
-import com.mariuszilinskas.streamix.users.account.client.IdentityServiceGrpcClient;
+import com.mariuszilinskas.streamix.users.account.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.users.account.dto.UpdateEmailResponse;
@@ -31,7 +31,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final IdentityServiceGrpcClient identityServiceGrpcClient;
+    private final PasswordGrpcClient passwordGrpcClient;
     private final FieldEncryptionService encryptionService;
     private final DeterministicHashService deterministicHashService;
     private final UserMapper userMapper;
@@ -97,7 +97,7 @@ public class UserServiceImpl implements UserService {
     public UpdateEmailResponse updateUserEmail(UUID userId, UpdateEmailRequest request) {
         log.info("Updating user email [userId: '{}']", userId);
 
-        identityServiceGrpcClient.verifyPassword(userId, request.password());
+        passwordGrpcClient.verifyPassword(userId, request.password());
         User user = findUserById(userId);
 
         String emailHash = hashEmail(request.email());
