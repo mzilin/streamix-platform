@@ -47,7 +47,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
     // Spring Cloud
-    implementation 'org.springframework.cloud:spring-cloud-starter-config'
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
 
     // Data & Persistence
@@ -98,6 +97,10 @@ compileJava {
 
 compileTestJava {
     options.compilerArgs << "-Xlint:deprecation"
+}
+
+bootRun {
+    systemProperty 'org.apache.avro.SERIALIZABLE_PACKAGES', 'com.mariuszilinskas.streamix.contracts.kafka.user'
 }
 
 test {

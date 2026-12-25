@@ -1,8 +1,5 @@
 # CI application and infrastructure configuration
 spring:
-  cloud:
-    config:
-      enabled: false
   datasource:
     url: jdbc:h2:mem:testdb;MODE=PostgreSQL;INIT=CREATE SCHEMA IF NOT EXISTS streamix_account
     driver-class-name: org.h2.Driver
