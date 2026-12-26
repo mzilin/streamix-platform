@@ -43,7 +43,6 @@ class BuildSelectionTest(unittest.TestCase):
     def test_shared_inputs_require_full_build(self):
         for path in (
             "libraries/gradle/wrapper/gradle-wrapper.properties",
-            "libraries/streamix-web-commons/src/test/resources/README.md",
             ".github/workflows/build.yml",
             ".github/actions/setup-java/action.yml",
             ".github/scripts/select-builds.py",
@@ -98,21 +97,29 @@ class BuildSelectionTest(unittest.TestCase):
         self.assert_selection([*tooling, f"{PROFILE}/build.gradle"], services=[PROFILE])
         self.assert_full_build([*tooling, "libraries/build.gradle"])
 
-    def test_library_readmes_do_not_trigger_builds(self):
-        readmes = ["libraries/README.md", "libraries/streamix-web-commons/README.md"]
-        self.assert_selection(readmes)
-        self.assert_selection([*readmes, f"{PROFILE}/build.gradle"], services=[PROFILE])
-        self.assert_full_build([*readmes, "libraries/streamix-web-commons/src/test/resources/README.md"])
+    def test_markdown_does_not_trigger_builds(self):
+        markdown = [
+            "README.md",
+            "docs/architecture.md",
+            "libraries/README.md",
+            "libraries/contracts/kafka/USAGE.MD",
+            "libraries/web-commons/src/test/resources/notes.md",
+            f"{PROFILE}/src/test/resources/notes.md",
+            f"{DISCOVERY}/README.md",
+        ]
+        self.assert_selection(markdown)
+        self.assert_selection([*markdown, f"{PROFILE}/build.gradle"], services=[PROFILE])
+        self.assert_full_build([*markdown, "libraries/web-commons/build.gradle"])
 
     def test_library_source_selects_full_build(self):
-        self.assert_full_build(["libraries/streamix-web-commons/src/main/java/WebConfig.java"])
+        self.assert_full_build(["libraries/contracts/kafka/src/main/avro/user/UserDeleted.avsc"])
 
     def test_deleted_source_still_selects_application(self):
         self.assert_selection([f"{PROFILE}/src/main/java/Deleted.java"], services=[PROFILE])
 
-    def test_documentation_exclusion_is_narrow(self):
-        self.assert_selection(["README.md", "docs/architecture.md", f"{PROFILE}/README.md", f"{DISCOVERY}/readme.md"])
-        self.assert_selection([f"{PROFILE}/src/test/resources/README.md"], services=[PROFILE])
+    def test_non_markdown_resources_trigger_builds(self):
+        self.assert_selection([f"{PROFILE}/src/test/resources/config.yml"], services=[PROFILE])
+        self.assert_full_build(["libraries/web-commons/src/test/resources/config.yml"])
 
     def test_new_application_is_discovered_and_selected(self):
         with TemporaryDirectory() as directory:
