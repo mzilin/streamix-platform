@@ -31,4 +31,4 @@ jobs:
         working-directory: ${{ matrix.project.path }}
         env:
           SPRING_PROFILES_ACTIVE: ci
-        run: ./gradlew build --no-daemon --include-build "$GITHUB_WORKSPACE/libraries"
+        run: ./gradlew build --no-daemon

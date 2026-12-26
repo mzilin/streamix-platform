@@ -36,18 +36,20 @@ def select(projects, paths):
     selected = set()
     selected_groups = set()
     for path in paths or []:
+        if path.lower().endswith(".md"):
+            continue
+
         if path in SHARED_BUILD_CI_FILES:
             full_build = True
         elif path in BUILD_WORKFLOW_GROUPS:
             selected_groups.add(BUILD_WORKFLOW_GROUPS[path])
         elif path.startswith("libraries/"):
-            if path.count("/") > 2 or not path.lower().endswith("/readme.md"):
-                full_build = True
+            full_build = True
         else:
             parts = path.split("/", 3)
             if len(parts) == 4:
                 project = "/".join(parts[:3])
-                if project in projects and parts[3].lower() != "readme.md":
+                if project in projects:
                     selected.add(project)
 
     outputs = {"libraries": full_build}

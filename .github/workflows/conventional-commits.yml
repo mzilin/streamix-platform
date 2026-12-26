@@ -1,0 +1,31 @@
+name: Conventional Commits
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Validate PR Title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate title prefix
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          case "$PR_TITLE" in
+            "test: "[![:space:]]*|"feat: "[![:space:]]*|"fix: "[![:space:]]*|"refactor: "[![:space:]]*|"chore: "[![:space:]]*|"docs: "[![:space:]]*)
+              ;;
+            *)
+              echo '::error::Use an allowed prefix followed by a non-empty description.'
+              exit 1
+              ;;
+          esac

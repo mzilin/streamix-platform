@@ -13,3 +13,17 @@ include 'streamix-observability'
 include 'streamix-security'
 include 'streamix-service-catalog'
 include 'streamix-web-commons'
+
+project(':streamix-contracts-grpc').projectDir = file('contracts/grpc')
+project(':streamix-contracts-kafka').projectDir = file('contracts/kafka')
+project(':streamix-contracts-rabbitmq').projectDir = file('contracts/rabbitmq')
+project(':streamix-cryptography').projectDir = file('security/cryptography')
+project(':streamix-data-masking').projectDir = file('security/data-masking')
+project(':streamix-grpc-commons').projectDir = file('grpc-commons')
+project(':streamix-messaging-core').projectDir = file('messaging/core')
+project(':streamix-messaging-kafka').projectDir = file('messaging/kafka')
+project(':streamix-messaging-rabbitmq').projectDir = file('messaging/rabbitmq')
+project(':streamix-observability').projectDir = file('observability')
+project(':streamix-security').projectDir = file('security/request-auth')
+project(':streamix-service-catalog').projectDir = file('service-catalog')
+project(':streamix-web-commons').projectDir = file('web-commons')

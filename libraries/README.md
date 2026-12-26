@@ -40,9 +40,12 @@ For a complete system overview and links to all microservices, please refer to t
 
 ## Introduction
 
-The **Streamix Platform** repository is a multi-module Gradle project that houses reusable shared libraries for the Streamix microservices ecosystem. Rather than duplicating cross-cutting concerns in every service, these libraries are published as versioned Maven artifacts and consumed as standard dependencies.
+The `libraries/` directory is a Gradle multi-project build for shared Streamix code and contracts.
+Applications in the monorepo resolve the modules through a composite build. External consumers can
+use the published Maven artifacts.
 
-Each library is independently usable — services only include the modules they need.
+The [module layout](../plans/monorepo_migration_plan.md#2-group-library-directories-by-responsibility)
+groups directories by responsibility and lists their existing Gradle project names and Maven artifact IDs.
 
 
 ## Technology Stack
