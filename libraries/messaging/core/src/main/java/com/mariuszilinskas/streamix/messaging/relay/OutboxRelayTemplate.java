@@ -19,10 +19,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * At-least-once delivery: crashes after broker acknowledgement may cause duplicates.
- * Consumers must be idempotent.
- * Each event uses a unique claim token to prevent stale relays from updating its state.
- * Attempts are incremented atomically when claimed to prevent indefinite retries after crashes.
+ * At-least-once delivery: crashes after broker acknowledgement may cause duplicates. Consumers must be idempotent. Each
+ * event uses a unique claim token to prevent stale relays from updating its state. Attempts are incremented atomically
+ * when claimed to prevent indefinite retries after crashes.
  */
 @Slf4j
 public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
@@ -65,14 +64,17 @@ public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
                 processEvent(item.event(), item.claimToken());
             }
         } finally {
-            if (sample != null) metrics.stopRelayTimer(sample);
+            if (sample != null)
+                metrics.stopRelayTimer(sample);
         }
     }
 
     private List<ClaimedEvent<T>> claimBatch(Instant now, Instant leaseExpiry) {
         List<ClaimedEvent<T>> result = transactionTemplate.execute(status -> {
             List<T> eligible = repository.findEligibleForClaim(
-                    now, leaseExpiry, PageRequest.of(0, properties.batchSize())
+                    now,
+                    leaseExpiry,
+                    PageRequest.of(0, properties.batchSize())
             );
             if (eligible.isEmpty()) {
                 return List.of();
@@ -94,8 +96,11 @@ public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
         try {
             publisher = findPublisher(event.getDestination());
         } catch (IllegalStateException ex) {
-            log.warn("No publisher for outbox event [id: '{}', destination: '{}']",
-                    event.getId(), event.getDestination());
+            log.warn(
+                    "No publisher for outbox event [id: '{}', destination: '{}']",
+                    event.getId(),
+                    event.getDestination()
+            );
             handleFailure(event, ex.getMessage(), claimToken);
             return;
         }
@@ -103,8 +108,7 @@ public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
         try {
             publisher.publish(event);
         } catch (Exception ex) {
-            log.error("Failed to publish outbox event [id: '{}', type: '{}']",
-                    event.getId(), event.getEventType(), ex);
+            log.error("Failed to publish outbox event [id: '{}', type: '{}']", event.getId(), event.getEventType(), ex);
             handleFailure(event, truncateError(ex.getMessage()), claimToken);
             return;
         }
@@ -114,8 +118,8 @@ public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
 
     private void handleSuccess(T event, UUID claimToken) {
         Instant publishedAt = retryPolicy.now();
-        Integer updated = transactionTemplate.execute(status ->
-                repository.markPublished(event.getId(), publishedAt, claimToken)
+        Integer updated = transactionTemplate.execute(
+                status -> repository.markPublished(event.getId(), publishedAt, claimToken)
         );
         if (updated != null && updated == 1 && metrics != null) {
             metrics.recordPublished(event.getDestination());
@@ -127,16 +131,16 @@ public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
         if (attempts >= properties.maxAttempts()) {
             log.error("Outbox event [id: '{}'] exceeded max attempts — marking failed", event.getId());
             Instant failedAt = retryPolicy.now();
-            Integer updated = transactionTemplate.execute(status ->
-                    repository.markFailed(event.getId(), failedAt, error, attempts, claimToken)
+            Integer updated = transactionTemplate.execute(
+                    status -> repository.markFailed(event.getId(), failedAt, error, attempts, claimToken)
             );
             if (updated != null && updated == 1 && metrics != null) {
                 metrics.recordFailed(event.getDestination());
             }
         } else {
             Instant nextAttemptAt = retryPolicy.nextAttemptAt(attempts);
-            Integer updated = transactionTemplate.execute(status ->
-                    repository.scheduleRetry(event.getId(), attempts, nextAttemptAt, error, claimToken)
+            Integer updated = transactionTemplate.execute(
+                    status -> repository.scheduleRetry(event.getId(), attempts, nextAttemptAt, error, claimToken)
             );
             if (updated != null && updated == 1 && metrics != null) {
                 metrics.recordRetried(event.getDestination());
@@ -145,14 +149,14 @@ public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
     }
 
     private OutboxPublisher findPublisher(OutboxDestination destination) {
-        return publishers.stream()
-                .filter(p -> p.supports(destination))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("No publisher registered for destination: " + destination));
+        return publishers.stream().filter(p -> p.supports(destination)).findFirst().orElseThrow(
+                () -> new IllegalStateException("No publisher registered for destination: " + destination)
+        );
     }
 
     private static String truncateError(String message) {
-        if (message == null) return "unknown error";
+        if (message == null)
+            return "unknown error";
         return message.length() > MAX_ERROR_LENGTH ? message.substring(0, MAX_ERROR_LENGTH) : message;
     }
 

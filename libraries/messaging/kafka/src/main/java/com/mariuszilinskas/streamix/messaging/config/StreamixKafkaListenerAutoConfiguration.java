@@ -26,19 +26,10 @@ import org.springframework.kafka.support.serializer.DeserializationException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-@AutoConfiguration(
-        afterName = "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration"
-)
-@ConditionalOnClass({
-        KafkaTemplate.class,
-        ConcurrentKafkaListenerContainerFactory.class,
-        ConcurrentKafkaListenerContainerFactoryConfigurer.class
-})
-@ConditionalOnProperty(
-        prefix = "streamix.messaging.kafka.listener",
-        name = "enabled",
-        havingValue = "true"
-)
+@AutoConfiguration(afterName = "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration")
+@ConditionalOnClass({KafkaTemplate.class, ConcurrentKafkaListenerContainerFactory.class,
+        ConcurrentKafkaListenerContainerFactoryConfigurer.class})
+@ConditionalOnProperty(prefix = "streamix.messaging.kafka.listener", name = "enabled", havingValue = "true")
 public class StreamixKafkaListenerAutoConfiguration {
 
     @Bean("dltKafkaTemplate")
@@ -48,13 +39,9 @@ public class StreamixKafkaListenerAutoConfiguration {
     public KafkaTemplate<Object, byte[]> dltKafkaTemplate(
             @Qualifier("kafkaTemplate") KafkaTemplate<Object, Object> kafkaTemplate
     ) {
-        ProducerFactory<Object, byte[]> dltProducerFactory =
-                (ProducerFactory<Object, byte[]>)
-                        ((ProducerFactory) kafkaTemplate.getProducerFactory())
-                                .copyWithConfigurationOverride(Map.of(
-                                        ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
-                                        ByteArraySerializer.class
-                                ));
+        ProducerFactory<Object, byte[]> dltProducerFactory = (ProducerFactory<Object, byte[]>) ((ProducerFactory) kafkaTemplate.getProducerFactory()).copyWithConfigurationOverride(
+                Map.of(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class)
+        );
         return new KafkaTemplate<>(dltProducerFactory);
     }
 
@@ -94,8 +81,7 @@ public class StreamixKafkaListenerAutoConfiguration {
             DefaultErrorHandler kafkaErrorHandler,
             ObjectProvider<RecordInterceptor<Object, Object>> recordInterceptor
     ) {
-        ConcurrentKafkaListenerContainerFactory<Object, Object> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
+        ConcurrentKafkaListenerContainerFactory<Object, Object> factory = new ConcurrentKafkaListenerContainerFactory<>();
         ConcurrentKafkaListenerContainerFactoryConfigurer configurer = configurerProvider.getIfAvailable();
         if (configurer != null) {
             configurer.configure(factory, consumerFactory);

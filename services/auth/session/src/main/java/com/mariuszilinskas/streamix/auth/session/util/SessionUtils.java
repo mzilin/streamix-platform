@@ -5,7 +5,8 @@ package com.mariuszilinskas.streamix.auth.session.util;
  */
 public final class SessionUtils {
 
-    private SessionUtils() {}
+    private SessionUtils() {
+    }
 
     public static final String PRODUCTION_ENV = "prod";
 

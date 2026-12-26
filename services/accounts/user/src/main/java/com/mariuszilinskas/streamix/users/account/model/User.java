@@ -98,9 +98,7 @@ public class User {
 
     @Transient
     public Set<UserAuthority> getAuthorities() {
-        return roles.stream()
-                .flatMap(role -> role.getAuthorities().stream())
-                .collect(Collectors.toUnmodifiableSet());
+        return roles.stream().flatMap(role -> role.getAuthorities().stream()).collect(Collectors.toUnmodifiableSet());
     }
 
     public boolean grantRole(UserRole role, Instant now) {

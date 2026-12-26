@@ -4,8 +4,6 @@ import com.mariuszilinskas.streamix.security.service.InboundApiKeyService;
 import com.mariuszilinskas.streamix.web.constant.Headers;
 import io.grpc.Metadata;
 import io.grpc.MethodDescriptor;
-import java.util.Map;
-import java.util.Set;
 import io.grpc.ServerCall;
 import io.grpc.ServerCallHandler;
 import io.grpc.Status;
@@ -15,6 +13,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,10 +29,14 @@ class GrpcApiKeyServerInterceptorTest {
     private static final String SERVICE_NAME = "auth-identity";
     private static final String API_KEY = "secret-key";
 
-    private static final Metadata.Key<String> SERVICE_NAME_KEY =
-            Metadata.Key.of(Headers.SERVICE_NAME_HEADER, Metadata.ASCII_STRING_MARSHALLER);
-    private static final Metadata.Key<String> API_KEY_KEY =
-            Metadata.Key.of(Headers.API_KEY_HEADER, Metadata.ASCII_STRING_MARSHALLER);
+    private static final Metadata.Key<String> SERVICE_NAME_KEY = Metadata.Key.of(
+            Headers.SERVICE_NAME_HEADER,
+            Metadata.ASCII_STRING_MARSHALLER
+    );
+    private static final Metadata.Key<String> API_KEY_KEY = Metadata.Key.of(
+            Headers.API_KEY_HEADER,
+            Metadata.ASCII_STRING_MARSHALLER
+    );
 
     @Mock
     private InboundApiKeyService inboundApiKeyService;
@@ -83,21 +88,18 @@ class GrpcApiKeyServerInterceptorTest {
 
     @BeforeEach
     void setUp() {
-        interceptor = new GrpcApiKeyServerInterceptor(
-                inboundApiKeyService, Map.of("test/Read", Set.of(SERVICE_NAME))
-        );
+        interceptor = new GrpcApiKeyServerInterceptor(inboundApiKeyService, Map.of("test/Read", Set.of(SERVICE_NAME)));
     }
 
     @Test
     void allowsCallWhenCredentialsAreValid() {
         // Arrange
         when(inboundApiKeyService.isValidApiKey(SERVICE_NAME, API_KEY)).thenReturn(true);
-        when(serverCall.getMethodDescriptor()).thenReturn(MethodDescriptor.newBuilder()
-                .setFullMethodName("test/Read")
-                .setType(MethodDescriptor.MethodType.UNARY)
-                .setRequestMarshaller(marshaller)
-                .setResponseMarshaller(marshaller)
-                .build());
+        when(serverCall.getMethodDescriptor()).thenReturn(
+                MethodDescriptor.newBuilder().setFullMethodName("test/Read").setType(
+                        MethodDescriptor.MethodType.UNARY
+                ).setRequestMarshaller(marshaller).setResponseMarshaller(marshaller).build()
+        );
         when(next.startCall(any(), any())).thenReturn(listener);
 
         Metadata headers = new Metadata();

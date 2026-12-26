@@ -22,11 +22,8 @@ public class HttpApiKeyFilter extends OncePerRequestFilter {
     private final InboundApiKeyService inboundApiKeyService;
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String callerServiceName = getSingleHeader(request, SERVICE_NAME_HEADER);
         String providedKey = getSingleHeader(request, API_KEY_HEADER);
 

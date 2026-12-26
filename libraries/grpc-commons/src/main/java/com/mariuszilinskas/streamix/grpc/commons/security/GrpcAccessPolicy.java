@@ -15,16 +15,14 @@ public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
             throw new IllegalArgumentException("At least one RPC access rule is required");
         }
 
-        callersByMethod = callersByMethod.entrySet().stream()
-                .collect(Collectors.toUnmodifiableMap(
-                        Map.Entry::getKey,
-                        entry -> {
-                            if (entry.getValue().isEmpty()) {
-                                throw new IllegalArgumentException("No callers configured for " + entry.getKey());
-                            }
-                            return Set.copyOf(entry.getValue());
-                        }
-                ));
+        callersByMethod = callersByMethod.entrySet().stream().collect(
+                Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> {
+                    if (entry.getValue().isEmpty()) {
+                        throw new IllegalArgumentException("No callers configured for " + entry.getKey());
+                    }
+                    return Set.copyOf(entry.getValue());
+                })
+        );
     }
 
     public static Builder builder() {
@@ -45,9 +43,7 @@ public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
             }
 
             String name = method.getFullMethodName();
-            var ids = services.stream()
-                    .map(StreamixService::id)
-                    .collect(Collectors.toUnmodifiableSet());
+            var ids = services.stream().map(StreamixService::id).collect(Collectors.toUnmodifiableSet());
 
             if (rules.putIfAbsent(name, ids) != null) {
                 throw new IllegalArgumentException("Duplicate access policy for " + name);

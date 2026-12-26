@@ -38,10 +38,11 @@ public class RegistrationServiceImpl implements RegistrationService {
     public RegistrationResult registerUser(InternalRegistrationRequest request) {
         String hash = deterministicHashService.hash(request.email());
         try {
-            return transactions.execute(status -> userRepository
-                    .findByRegistrationId(request.registrationId())
-                    .map(user -> replay(user, hash))
-                    .orElseGet(() -> createNewUser(request)));
+            return transactions.execute(
+                    status -> userRepository.findByRegistrationId(request.registrationId()).map(
+                            user -> replay(user, hash)
+                    ).orElseGet(() -> createNewUser(request))
+            );
         } catch (DataIntegrityViolationException | RegistrationConflictException conflict) {
             // Read the winner only after the losing transaction has rolled back.
             var winner = userRepository.findByRegistrationId(request.registrationId());

@@ -140,20 +140,22 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void deleteUser(UUID userId) {
         log.info("Deleting user and associated data [userId: '{}']", userId);
-        //TODO: emit kafka event
+        // TODO: emit kafka event
         userRepository.deleteById(userId);
     }
 
     private User findUserById(UUID userId) {
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(User.class, "id", userId));
+        return userRepository.findById(userId).orElseThrow(
+                () -> new ResourceNotFoundException(User.class, "id", userId)
+        );
     }
 
     private User findUserByEmail(String email) {
         String emailHash = hashEmail(email);
 
-        return userRepository.findByEmailHash(emailHash)
-                .orElseThrow(() -> new ResourceNotFoundException(User.class, "email", email));
+        return userRepository.findByEmailHash(emailHash).orElseThrow(
+                () -> new ResourceNotFoundException(User.class, "email", email)
+        );
     }
 
     private String encrypt(String value) {

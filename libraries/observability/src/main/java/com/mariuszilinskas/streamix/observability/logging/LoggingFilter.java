@@ -32,9 +32,7 @@ public final class LoggingFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
-        String correlationId = LogContextManager.resolveCorrelationId(
-                request.getHeader(Headers.CORRELATION_ID_HEADER)
-        );
+        String correlationId = LogContextManager.resolveCorrelationId(request.getHeader(Headers.CORRELATION_ID_HEADER));
         String userId = request.getHeader(Headers.USER_ID_HEADER);
 
         Map<String, String> previousContext = MDC.getCopyOfContextMap();

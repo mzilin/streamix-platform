@@ -34,9 +34,7 @@ public class AddressController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AddressResponse>> getAllAddresses(
-            @RequestHeader(USER_ID_HEADER) UUID userId
-    ) {
+    public ResponseEntity<List<AddressResponse>> getAllAddresses(@RequestHeader(USER_ID_HEADER) UUID userId) {
         List<AddressResponse> response = addressService.getAllAddresses(userId);
         return ResponseEntity.ok(response);
     }
@@ -70,9 +68,7 @@ public class AddressController {
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deleteUserAddresses(
-            @RequestHeader(USER_ID_HEADER) UUID userId
-    ) {
+    public ResponseEntity<Void> deleteUserAddresses(@RequestHeader(USER_ID_HEADER) UUID userId) {
         addressService.deleteUserAddresses(userId);
         return ResponseEntity.noContent().build();
     }

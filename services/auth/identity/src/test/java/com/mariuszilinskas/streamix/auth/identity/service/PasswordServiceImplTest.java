@@ -126,14 +126,10 @@ class PasswordServiceImplTest {
     @Test
     void translatesDuplicatePasswordSetup() {
         // Arrange
-        when(passwordRepository.saveAndFlush(any(Password.class)))
-                .thenThrow(DataIntegrityViolationException.class);
+        when(passwordRepository.saveAndFlush(any(Password.class))).thenThrow(DataIntegrityViolationException.class);
 
         // Act & Assert
-        assertThrows(
-                EntityExistsException.class,
-                () -> passwordService.setupPassword(userId, storedHash)
-        );
+        assertThrows(EntityExistsException.class, () -> passwordService.setupPassword(userId, storedHash));
     }
 
     @Test
@@ -165,10 +161,7 @@ class PasswordServiceImplTest {
         when(passwordEncoder.matches(request.password(), storedHash)).thenReturn(false);
 
         // Act & Assert
-        assertThrows(
-                CredentialsValidationException.class,
-                () -> passwordService.verifyPassword(request)
-        );
+        assertThrows(CredentialsValidationException.class, () -> passwordService.verifyPassword(request));
 
         // Assert
         assertEquals(IdentityUtils.MAX_FAILED_ATTEMPTS, password.getIncorrectEntries());
@@ -183,10 +176,7 @@ class PasswordServiceImplTest {
         when(passwordRepository.findByUserIdForUpdate(userId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(
-                CredentialsValidationException.class,
-                () -> passwordService.verifyPassword(request)
-        );
+        assertThrows(CredentialsValidationException.class, () -> passwordService.verifyPassword(request));
 
         // Assert
         verifyNoInteractions(passwordEncoder);
@@ -206,8 +196,7 @@ class PasswordServiceImplTest {
                 "encrypted-email",
                 "encrypted-reset-token"
         );
-        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
-                .thenReturn(authDetails);
+        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenReturn(authDetails);
         when(userGrpcClient.getUser(userId)).thenReturn(user);
         when(resetTokenService.createResetToken(userId)).thenReturn(rawToken);
         when(fieldEncryptionService.encrypt(user.firstName())).thenReturn(email.firstName());
@@ -230,8 +219,9 @@ class PasswordServiceImplTest {
     @Test
     void skipsPasswordRecoveryForAnUnknownUser() {
         // Arrange
-        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
-                .thenThrow(CredentialsValidationException.class);
+        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenThrow(
+                CredentialsValidationException.class
+        );
 
         // Act & Assert
         assertThrows(
@@ -251,10 +241,7 @@ class PasswordServiceImplTest {
         when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenReturn(user);
 
         // Act & Assert
-        assertThrows(
-                UserStatusAccessException.class,
-                () -> passwordService.requestPasswordRecovery(recoveryRequest)
-        );
+        assertThrows(UserStatusAccessException.class, () -> passwordService.requestPasswordRecovery(recoveryRequest));
 
         // Assert
         verifyNoInteractions(userGrpcClient, resetTokenService, rabbitMqOutboxService);
@@ -264,15 +251,11 @@ class PasswordServiceImplTest {
     void skipsTokenCreationWhenTheAccountLookupFails() {
         // Arrange
         var authDetails = new AuthDetails(userId, List.of(), List.of(), UserStatus.ACTIVE);
-        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
-                .thenReturn(authDetails);
+        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenReturn(authDetails);
         when(userGrpcClient.getUser(userId)).thenThrow(UserRetrievalException.class);
 
         // Act & Assert
-        assertThrows(
-                UserRetrievalException.class,
-                () -> passwordService.requestPasswordRecovery(recoveryRequest)
-        );
+        assertThrows(UserRetrievalException.class, () -> passwordService.requestPasswordRecovery(recoveryRequest));
 
         // Assert
         verifyNoInteractions(resetTokenService, rabbitMqOutboxService);
@@ -299,14 +282,10 @@ class PasswordServiceImplTest {
     void rejectsPasswordResetWhenTokenConsumptionFails() {
         // Arrange
         var request = new PasswordResetRequest(newPassword, "ab".repeat(32));
-        when(resetTokenService.consumeResetToken(request.resetToken()))
-                .thenThrow(ResetTokenValidationException.class);
+        when(resetTokenService.consumeResetToken(request.resetToken())).thenThrow(ResetTokenValidationException.class);
 
         // Act & Assert
-        assertThrows(
-                ResetTokenValidationException.class,
-                () -> passwordService.resetPassword(request)
-        );
+        assertThrows(ResetTokenValidationException.class, () -> passwordService.resetPassword(request));
 
         // Assert
         verifyNoInteractions(passwordRepository, passwordEncoder);
@@ -336,10 +315,7 @@ class PasswordServiceImplTest {
         when(passwordEncoder.matches(request.currentPassword(), storedHash)).thenReturn(false);
 
         // Act & Assert
-        assertThrows(
-                CredentialsValidationException.class,
-                () -> passwordService.updatePassword(userId, request)
-        );
+        assertThrows(CredentialsValidationException.class, () -> passwordService.updatePassword(userId, request));
 
         // Assert
         assertEquals(storedHash, password.getPasswordHash());
@@ -353,10 +329,7 @@ class PasswordServiceImplTest {
         when(passwordRepository.findByUserIdForUpdate(userId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> passwordService.updatePassword(userId, request)
-        );
+        assertThrows(ResourceNotFoundException.class, () -> passwordService.updatePassword(userId, request));
 
         // Assert
         verifyNoInteractions(passwordEncoder);

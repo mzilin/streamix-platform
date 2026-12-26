@@ -25,9 +25,7 @@ public class AccountController {
     private final AccountService accountService;
 
     @PostMapping
-    public ResponseEntity<RegistrationResponse> register(
-            @Valid @RequestBody RegistrationRequest request
-    ) {
+    public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegistrationRequest request) {
         RegistrationResponse response = accountService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -36,8 +34,7 @@ public class AccountController {
     public ResponseEntity<Void> verifyEmail(@PathVariable String token) {
         accountService.verifyEmail(token);
         /*
-         regexp = "[0-9a-f]{64}",
-                message = "Verification token must be a valid 64-character hexadecimal string"
+         * regexp = "[0-9a-f]{64}", message = "Verification token must be a valid 64-character hexadecimal string"
          */
         return ResponseEntity.noContent().build();
     }

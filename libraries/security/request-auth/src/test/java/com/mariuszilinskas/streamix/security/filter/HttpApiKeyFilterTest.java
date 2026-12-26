@@ -27,11 +27,10 @@ class HttpApiKeyFilterTest {
     private static final String VALID_KEY = "secret-api-key";
 
     private final SecurityProperties properties = new SecurityProperties(
-            Map.of(SERVICE_NAME, VALID_KEY, "users-account", "account-key"), null
+            Map.of(SERVICE_NAME, VALID_KEY, "users-account", "account-key"),
+            null
     );
-    private final HttpApiKeyFilter filter = new HttpApiKeyFilter(
-            new InboundApiKeyServiceImpl(properties)
-    );
+    private final HttpApiKeyFilter filter = new HttpApiKeyFilter(new InboundApiKeyServiceImpl(properties));
 
     @Test
     void allowsRequestWithValidServiceNameAndKey() throws Exception {

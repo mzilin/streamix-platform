@@ -17,9 +17,7 @@ public class GrpcConfig {
 
     @Bean
     GrpcAccessPolicy grpcAccessPolicy() {
-        return GrpcAccessPolicy.builder()
-                .allow(PasswordServiceGrpc.getVerifyPasswordMethod(), USERS_ACCOUNT)
-                .build();
+        return GrpcAccessPolicy.builder().allow(PasswordServiceGrpc.getVerifyPasswordMethod(), USERS_ACCOUNT).build();
     }
 
     @Bean

@@ -18,43 +18,33 @@ class RegistrationGrpcServiceIntegrationTest extends AccountGrpcTestSupport {
     @Test
     void registrationRequiresAnApiKey() {
         // Arrange
-        var anonymous = RegistrationServiceGrpc.newBlockingStub(channel)
-                .withDeadlineAfter(5, SECONDS);
+        var anonymous = RegistrationServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS);
 
         // Act & Assert
-        var error = assertThrows(
-                StatusRuntimeException.class,
-                () -> anonymous.registerUser(request)
-        );
+        var error = assertThrows(StatusRuntimeException.class, () -> anonymous.registerUser(request));
         assertEquals(Status.Code.UNAUTHENTICATED, error.getStatus().getCode());
     }
 
     @Test
     void registrationRejectsApiKeyForAnotherCaller() {
         // Arrange
-        var wrongKey = RegistrationServiceGrpc
-                .newBlockingStub(caller(AUTH_IDENTITY, sessionApiKey))
-                .withDeadlineAfter(5, SECONDS);
+        var wrongKey = RegistrationServiceGrpc.newBlockingStub(caller(AUTH_IDENTITY, sessionApiKey)).withDeadlineAfter(
+                5,
+                SECONDS
+        );
 
         // Act & Assert
-        var error = assertThrows(
-                StatusRuntimeException.class,
-                () -> wrongKey.registerUser(request)
-        );
+        var error = assertThrows(StatusRuntimeException.class, () -> wrongKey.registerUser(request));
         assertEquals(Status.Code.UNAUTHENTICATED, error.getStatus().getCode());
     }
 
     @Test
     void sessionCannotRegisterUsers() {
         // Arrange
-        var registration = RegistrationServiceGrpc.newBlockingStub(sessionChannel)
-                .withDeadlineAfter(5, SECONDS);
+        var registration = RegistrationServiceGrpc.newBlockingStub(sessionChannel).withDeadlineAfter(5, SECONDS);
 
         // Act & Assert
-        var error = assertThrows(
-                StatusRuntimeException.class,
-                () -> registration.registerUser(request)
-        );
+        var error = assertThrows(StatusRuntimeException.class, () -> registration.registerUser(request));
         assertEquals(Status.Code.PERMISSION_DENIED, error.getStatus().getCode());
     }
 
@@ -65,10 +55,7 @@ class RegistrationGrpcServiceIntegrationTest extends AccountGrpcTestSupport {
         var registration = identityRegistration.withDeadlineAfter(5, SECONDS);
 
         // Act & Assert
-        var error = assertThrows(
-                StatusRuntimeException.class,
-                () -> registration.registerUser(invalid)
-        );
+        var error = assertThrows(StatusRuntimeException.class, () -> registration.registerUser(invalid));
         assertEquals(Status.Code.INVALID_ARGUMENT, error.getStatus().getCode());
     }
 
@@ -101,10 +88,7 @@ class RegistrationGrpcServiceIntegrationTest extends AccountGrpcTestSupport {
         var registration = identityRegistration.withDeadlineAfter(5, SECONDS);
 
         // Act & Assert
-        var error = assertThrows(
-                StatusRuntimeException.class,
-                () -> registration.registerUser(changed)
-        );
+        var error = assertThrows(StatusRuntimeException.class, () -> registration.registerUser(changed));
         assertEquals(Status.Code.ALREADY_EXISTS, error.getStatus().getCode());
     }
 }

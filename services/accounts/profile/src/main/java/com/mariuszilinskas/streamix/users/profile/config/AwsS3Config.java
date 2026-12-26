@@ -22,10 +22,9 @@ public class AwsS3Config {
     @Bean
     public AmazonS3 s3Client() {
         AWSCredentials credentials = new BasicAWSCredentials(awsProperties.accessKey(), awsProperties.secretKey());
-        return AmazonS3Client.builder()
-                .withCredentials(new AWSStaticCredentialsProvider(credentials))
-                .withRegion(awsProperties.s3().region())
-                .build();
+        return AmazonS3Client.builder().withCredentials(new AWSStaticCredentialsProvider(credentials)).withRegion(
+                awsProperties.s3().region()
+        ).build();
     }
 
 }

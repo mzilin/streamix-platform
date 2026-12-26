@@ -45,10 +45,7 @@ public final class KafkaConsumerInterceptor implements RecordInterceptor<Object,
     }
 
     @Override
-    public void success(
-            @NonNull ConsumerRecord<Object, Object> record,
-            @NonNull Consumer<Object, Object> consumer
-    ) {
+    public void success(@NonNull ConsumerRecord<Object, Object> record, @NonNull Consumer<Object, Object> consumer) {
         restoreContext();
     }
 

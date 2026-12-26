@@ -1,8 +1,8 @@
 package com.mariuszilinskas.streamix.comms.email.service;
 
-import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 
 /**
  * Defines the contract for sending transactional emails to users.

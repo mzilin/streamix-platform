@@ -7,12 +7,11 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record PasswordRecoveryRequest(
 
-        @NotBlank(message = "email " + CANNOT_BE_BLANK)
-        @Email(message = INVALID_EMAIL)
-        String email
+        @NotBlank(message = "email " + CANNOT_BE_BLANK) @Email(message = INVALID_EMAIL) String email
 
 ) {
-        public PasswordRecoveryRequest {
-                email = email.trim().toLowerCase();
-        }
+
+    public PasswordRecoveryRequest {
+        email = email.trim().toLowerCase();
+    }
 }

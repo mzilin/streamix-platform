@@ -32,10 +32,14 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class OutboxRelayTemplateTest {
 
-    @Mock private OutboxEventRepositoryBase<TestOutboxEvent> repository;
-    @Mock private OutboxPublisher kafkaPublisher;
-    @Mock private TransactionTemplate transactionTemplate;
-    @Mock private OutboxMetrics metrics;
+    @Mock
+    private OutboxEventRepositoryBase<TestOutboxEvent> repository;
+    @Mock
+    private OutboxPublisher kafkaPublisher;
+    @Mock
+    private TransactionTemplate transactionTemplate;
+    @Mock
+    private OutboxMetrics metrics;
 
     private static final Instant FIXED_NOW = Instant.parse("2025-01-01T12:00:00Z");
     private OutboxRelayProperties properties;
@@ -58,7 +62,12 @@ class OutboxRelayTemplateTest {
         });
 
         relay = new OutboxRelayTemplate<>(
-                repository, List.of(kafkaPublisher), properties, retryPolicy, transactionTemplate, null
+                repository,
+                List.of(kafkaPublisher),
+                properties,
+                retryPolicy,
+                transactionTemplate,
+                null
         );
         lenient().when(kafkaPublisher.supports(OutboxDestination.KAFKA)).thenReturn(true);
     }
@@ -119,7 +128,11 @@ class OutboxRelayTemplateTest {
 
         // Assert
         verify(repository).markFailed(
-                eq(event.getId()), eq(FIXED_NOW), anyString(), eq(properties.maxAttempts()), any(UUID.class)
+                eq(event.getId()),
+                eq(FIXED_NOW),
+                anyString(),
+                eq(properties.maxAttempts()),
+                any(UUID.class)
         );
         verify(repository, never()).scheduleRetry(any(), anyInt(), any(), any(), any(UUID.class));
     }
@@ -129,8 +142,9 @@ class OutboxRelayTemplateTest {
         // Arrange
         TestOutboxEvent failing = pendingKafkaEvent();
         TestOutboxEvent succeeding = pendingKafkaEvent();
-        when(repository.findEligibleForClaim(any(), any(), any(Pageable.class)))
-                .thenReturn(List.of(failing, succeeding));
+        when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(
+                List.of(failing, succeeding)
+        );
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
         doThrow(new RuntimeException("oops")).when(kafkaPublisher).publish(failing);
         doNothing().when(kafkaPublisher).publish(succeeding);
@@ -211,8 +225,7 @@ class OutboxRelayTemplateTest {
         // Arrange
         TestOutboxEvent event1 = pendingKafkaEvent();
         TestOutboxEvent event2 = pendingKafkaEvent();
-        when(repository.findEligibleForClaim(any(), any(), any(Pageable.class)))
-                .thenReturn(List.of(event1, event2));
+        when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(List.of(event1, event2));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
 
         // Act
@@ -318,7 +331,12 @@ class OutboxRelayTemplateTest {
                 () -> 1.0
         );
         return new OutboxRelayTemplate<>(
-                repository, List.of(kafkaPublisher), properties, retryPolicy, transactionTemplate, outboxMetrics
+                repository,
+                List.of(kafkaPublisher),
+                properties,
+                retryPolicy,
+                transactionTemplate,
+                outboxMetrics
         );
     }
 

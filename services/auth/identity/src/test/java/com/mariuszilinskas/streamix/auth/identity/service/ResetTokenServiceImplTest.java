@@ -46,11 +46,7 @@ class ResetTokenServiceImplTest {
         now = Instant.parse("2026-01-01T00:00:00Z");
         expiryDate = now.plus(IdentityUtils.RESET_TOKEN_TTL);
         Clock clock = Clock.fixed(now, ZoneOffset.UTC);
-        resetTokenService = new ResetTokenServiceImpl(
-                resetTokenRepository,
-                tokenGenerationService,
-                clock
-        );
+        resetTokenService = new ResetTokenServiceImpl(resetTokenRepository, tokenGenerationService, clock);
         userId = UUID.fromString("00000000-0000-0000-0000-000000000001");
         rawToken = "ab".repeat(32);
         tokenHash = TokenHasher.hash(rawToken);
@@ -113,10 +109,7 @@ class ResetTokenServiceImplTest {
         when(resetTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(
-                ResetTokenValidationException.class,
-                () -> resetTokenService.consumeResetToken(rawToken)
-        );
+        assertThrows(ResetTokenValidationException.class, () -> resetTokenService.consumeResetToken(rawToken));
 
         // Assert
         verify(resetTokenRepository, never()).delete(any(ResetToken.class));
@@ -129,10 +122,7 @@ class ResetTokenServiceImplTest {
         when(resetTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.of(expiredToken));
 
         // Act & Assert
-        assertThrows(
-                ResetTokenValidationException.class,
-                () -> resetTokenService.consumeResetToken(rawToken)
-        );
+        assertThrows(ResetTokenValidationException.class, () -> resetTokenService.consumeResetToken(rawToken));
 
         // Assert
         verify(resetTokenRepository, never()).delete(any(ResetToken.class));

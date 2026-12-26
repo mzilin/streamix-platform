@@ -10,9 +10,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixGrpcObservabilityAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner =
-            new ApplicationContextRunner()
-                    .withConfiguration(AutoConfigurations.of(StreamixGrpcObservabilityAutoConfiguration.class));
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixGrpcObservabilityAutoConfiguration.class)
+    );
 
     @Test
     void registersBothInterceptors() {
@@ -26,16 +26,16 @@ class StreamixGrpcObservabilityAutoConfigurationTest {
     @Test
     void doesNotRegisterServerInterceptorWhenUserProvidesOne() {
         // Act & Assert
-        contextRunner
-                .withBean(GrpcServerInterceptor.class, () -> new GrpcServerInterceptor("svc", "test"))
-                .run(context -> assertThat(context).hasSingleBean(GrpcServerInterceptor.class));
+        contextRunner.withBean(GrpcServerInterceptor.class, () -> new GrpcServerInterceptor("svc", "test")).run(
+                context -> assertThat(context).hasSingleBean(GrpcServerInterceptor.class)
+        );
     }
 
     @Test
     void doesNotRegisterClientInterceptorWhenUserProvidesOne() {
         // Act & Assert
-        contextRunner
-                .withBean(GrpcClientInterceptor.class, GrpcClientInterceptor::new)
-                .run(context -> assertThat(context).hasSingleBean(GrpcClientInterceptor.class));
+        contextRunner.withBean(GrpcClientInterceptor.class, GrpcClientInterceptor::new).run(
+                context -> assertThat(context).hasSingleBean(GrpcClientInterceptor.class)
+        );
     }
 }

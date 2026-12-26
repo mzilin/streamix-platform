@@ -9,14 +9,17 @@ public final class MaskingServiceImpl implements MaskingService {
 
     @Override
     public String maskFull(String value) {
-        if (value == null) return null;
+        if (value == null)
+            return null;
         return MASK.repeat(value.length());
     }
 
     @Override
     public String maskPartial(String value) {
-        if (value == null) return null;
-        if (value.isBlank()) return MASK.repeat(value.length());
+        if (value == null)
+            return null;
+        if (value.isBlank())
+            return MASK.repeat(value.length());
 
         int length = value.length();
 
@@ -28,15 +31,15 @@ public final class MaskingServiceImpl implements MaskingService {
             return value.charAt(0) + MASK;
         }
 
-        return value.charAt(0)
-                + MASK.repeat(length - 2)
-                + value.charAt(length - 1);
+        return value.charAt(0) + MASK.repeat(length - 2) + value.charAt(length - 1);
     }
 
     @Override
     public String maskEmail(String value) {
-        if (value == null) return null;
-        if (value.isBlank()) return MASK.repeat(value.length());
+        if (value == null)
+            return null;
+        if (value.isBlank())
+            return MASK.repeat(value.length());
 
         String[] parts = value.split("@", 2);
 
@@ -44,13 +47,13 @@ public final class MaskingServiceImpl implements MaskingService {
             return maskPartial(value);
         }
 
-        String localPart = Arrays.stream(parts[0].split("\\.", -1))
-                .map(this::maskSegment)
-                .collect(Collectors.joining("."));
+        String localPart = Arrays.stream(parts[0].split("\\.", -1)).map(this::maskSegment).collect(
+                Collectors.joining(".")
+        );
 
-        String domainPart = Arrays.stream(parts[1].split("\\.", -1))
-                .map(this::maskSegment)
-                .collect(Collectors.joining("."));
+        String domainPart = Arrays.stream(parts[1].split("\\.", -1)).map(this::maskSegment).collect(
+                Collectors.joining(".")
+        );
 
         return localPart + "@" + domainPart;
     }

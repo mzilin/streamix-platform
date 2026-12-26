@@ -10,23 +10,18 @@ import static com.mariuszilinskas.streamix.catalog.StreamixCluster.*;
 
 public enum StreamixService {
 
-    INFRA_GATEWAY("infra-gateway", INFRA),
-    INFRA_DISCOVERY("infra-discovery", INFRA),
-    AUTH_IDENTITY("auth-identity", AUTH),
-    AUTH_SESSION("auth-session", AUTH),
-    USERS_ACCOUNT("users-account", USERS),
-    USERS_PROFILE("users-profile", USERS),
-    USERS_WATCHLIST("users-watchlist", USERS),
-    MEDIA_CATALOG("media-catalog", MEDIA),
-    DISCOVERY_SEARCH("discovery-search", DISCOVERY),
-    STREAMING_PLAYBACK("streaming-playback", STREAMING),
-    STREAMING_WATCH_HISTORY("streaming-watch-history", STREAMING),
-    BILLING_PAYMENTS("billing-payments", BILLING),
-    BILLING_SUBSCRIPTIONS("billing-subscriptions", BILLING),
-    COMMS_EMAIL("comms-email", COMMS);
+    INFRA_GATEWAY("infra-gateway", INFRA), INFRA_DISCOVERY("infra-discovery", INFRA), AUTH_IDENTITY("auth-identity",
+            AUTH), AUTH_SESSION("auth-session", AUTH), USERS_ACCOUNT("users-account", USERS), USERS_PROFILE(
+                    "users-profile", USERS), USERS_WATCHLIST("users-watchlist", USERS), MEDIA_CATALOG("media-catalog",
+                            MEDIA), DISCOVERY_SEARCH("discovery-search", DISCOVERY), STREAMING_PLAYBACK(
+                                    "streaming-playback", STREAMING), STREAMING_WATCH_HISTORY("streaming-watch-history",
+                                            STREAMING), BILLING_PAYMENTS("billing-payments",
+                                                    BILLING), BILLING_SUBSCRIPTIONS("billing-subscriptions",
+                                                            BILLING), COMMS_EMAIL("comms-email", COMMS);
 
-    private static final Map<String, StreamixService> BY_ID = Arrays.stream(values())
-            .collect(Collectors.toUnmodifiableMap(StreamixService::id, Function.identity()));
+    private static final Map<String, StreamixService> BY_ID = Arrays.stream(values()).collect(
+            Collectors.toUnmodifiableMap(StreamixService::id, Function.identity())
+    );
 
     private final String id;
     private final StreamixCluster cluster;

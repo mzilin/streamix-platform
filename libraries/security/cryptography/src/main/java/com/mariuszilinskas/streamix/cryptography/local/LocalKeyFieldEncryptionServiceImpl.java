@@ -3,13 +3,14 @@ package com.mariuszilinskas.streamix.cryptography.local;
 import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 
-import javax.crypto.Cipher;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.Base64;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 
 public final class LocalKeyFieldEncryptionServiceImpl implements FieldEncryptionService {
 
@@ -37,15 +38,9 @@ public final class LocalKeyFieldEncryptionServiceImpl implements FieldEncryption
             secureRandom.nextBytes(iv);
 
             Cipher cipher = Cipher.getInstance(ALGORITHM);
-            cipher.init(
-                    Cipher.ENCRYPT_MODE,
-                    secretKey,
-                    new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv)
-            );
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv));
 
-            byte[] ciphertext = cipher.doFinal(
-                    plaintext.getBytes(StandardCharsets.UTF_8)
-            );
+            byte[] ciphertext = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
 
             byte[] combined = new byte[iv.length + ciphertext.length];
             System.arraycopy(iv, 0, combined, 0, iv.length);
@@ -75,25 +70,12 @@ public final class LocalKeyFieldEncryptionServiceImpl implements FieldEncryption
             byte[] ciphertextBytes = new byte[combined.length - IV_LENGTH_BYTES];
 
             System.arraycopy(combined, 0, iv, 0, IV_LENGTH_BYTES);
-            System.arraycopy(
-                    combined,
-                    IV_LENGTH_BYTES,
-                    ciphertextBytes,
-                    0,
-                    ciphertextBytes.length
-            );
+            System.arraycopy(combined, IV_LENGTH_BYTES, ciphertextBytes, 0, ciphertextBytes.length);
 
             Cipher cipher = Cipher.getInstance(ALGORITHM);
-            cipher.init(
-                    Cipher.DECRYPT_MODE,
-                    secretKey,
-                    new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv)
-            );
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv));
 
-            return new String(
-                    cipher.doFinal(ciphertextBytes),
-                    StandardCharsets.UTF_8
-            );
+            return new String(cipher.doFinal(ciphertextBytes), StandardCharsets.UTF_8);
 
         } catch (IllegalArgumentException e) {
             throw new CryptographyException("Invalid Base64 ciphertext", e);
@@ -115,12 +97,8 @@ public final class LocalKeyFieldEncryptionServiceImpl implements FieldEncryption
             throw new IllegalArgumentException("Encryption key must be valid Base64", e);
         }
 
-        if (keyBytes.length != 16
-                && keyBytes.length != 24
-                && keyBytes.length != 32) {
-            throw new IllegalArgumentException(
-                    "Encryption key must be 128, 192, or 256 bits"
-            );
+        if (keyBytes.length != 16 && keyBytes.length != 24 && keyBytes.length != 32) {
+            throw new IllegalArgumentException("Encryption key must be 128, 192, or 256 bits");
         }
 
         return new SecretKeySpec(keyBytes, KEY_ALGORITHM);

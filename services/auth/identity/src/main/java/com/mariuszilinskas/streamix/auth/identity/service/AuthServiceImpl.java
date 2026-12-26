@@ -33,9 +33,7 @@ public class AuthServiceImpl implements AuthService {
             throw new UserStatusAccessException(status.name());
         }
 
-        var passwordVerificationRequest = new PasswordVerificationRequest(
-                authDetails.userId(), request.password()
-        );
+        var passwordVerificationRequest = new PasswordVerificationRequest(authDetails.userId(), request.password());
         passwordService.verifyPassword(passwordVerificationRequest);
 
         TokenIssueResponse tokens = tokenGrpcClient.issueTokens(authDetails);

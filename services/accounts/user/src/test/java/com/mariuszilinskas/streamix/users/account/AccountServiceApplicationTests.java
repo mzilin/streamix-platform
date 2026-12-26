@@ -87,10 +87,7 @@ class AccountServiceApplicationTests {
     @Test
     void wiresAccountTransportConfiguration() {
         // Act & Assert
-        assertAll(
-                () -> context.getBean(GrpcConfig.class),
-                () -> context.getBean(OutboxRelayConfig.class)
-        );
+        assertAll(() -> context.getBean(GrpcConfig.class), () -> context.getBean(OutboxRelayConfig.class));
     }
 
 }

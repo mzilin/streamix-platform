@@ -8,7 +8,4 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "streamix.outbox.relay.kafka")
 @Validated
 public record OutboxRelayKafkaProperties(
-        @DefaultValue("10000")
-        @Min(value = 1, message = "publishTimeoutMs must be at least 1")
-        long publishTimeoutMs
-) {}
+        @DefaultValue("10000") @Min(value = 1, message = "publishTimeoutMs must be at least 1") long publishTimeoutMs) {}

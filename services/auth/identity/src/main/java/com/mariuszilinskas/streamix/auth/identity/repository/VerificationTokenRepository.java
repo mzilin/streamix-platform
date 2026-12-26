@@ -21,10 +21,10 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        SELECT t
-        FROM VerificationToken t
-        WHERE t.tokenHash = :tokenHash
-        """)
+            SELECT t
+            FROM VerificationToken t
+            WHERE t.tokenHash = :tokenHash
+            """)
     Optional<VerificationToken> findByTokenHash(String tokenHash);
 
     Optional<VerificationToken> findByUserId(UUID userId);
@@ -44,9 +44,7 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
                 email = EXCLUDED.email,
                 expires_at = EXCLUDED.expires_at,
                 created_at = NOW()
-            """,
-            nativeQuery = true
-    )
+            """, nativeQuery = true)
     void upsert(
             @Param("userId") UUID userId,
             @Param("tokenHash") String tokenHash,

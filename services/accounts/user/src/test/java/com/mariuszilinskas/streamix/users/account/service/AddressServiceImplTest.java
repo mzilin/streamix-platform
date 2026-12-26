@@ -265,8 +265,9 @@ public class AddressServiceImplTest {
 
         when(clock.instant()).thenReturn(updatedAt);
         when(addressRepository.findByIdAndUserId(addressId, userId)).thenReturn(Optional.of(address));
-        when(addressRepository.existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId))
-                .thenReturn(false);
+        when(
+                addressRepository.existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId)
+        ).thenReturn(false);
 
         // Act
         AddressResponse response = addressService.updateAddress(userId, addressId, updateRequest);
@@ -286,8 +287,11 @@ public class AddressServiceImplTest {
         assertEquals(updatedAt, response.updatedAt());
 
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
-        verify(addressRepository, times(1))
-                .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId);
+        verify(addressRepository, times(1)).existsByUserIdAndAddressTypeAndIdNot(
+                userId,
+                updateRequest.addressType(),
+                addressId
+        );
 
         verify(addressRepository, never()).save(any(Address.class));
 
@@ -307,18 +311,21 @@ public class AddressServiceImplTest {
     @Test
     void testUpdateAddress_NonExistentAddress() {
         // Arrange
-        when(addressRepository.findByIdAndUserId(addressId, userId))
-                .thenReturn(Optional.empty());
+        when(addressRepository.findByIdAndUserId(addressId, userId)).thenReturn(Optional.empty());
 
         // Act & Assert
         assertThrows(
                 ResourceNotFoundException.class,
-                () -> addressService.updateAddress(userId, addressId, updateRequest));
+                () -> addressService.updateAddress(userId, addressId, updateRequest)
+        );
 
         // Assert
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
-        verify(addressRepository, never())
-                .existsByUserIdAndAddressTypeAndIdNot(any(UUID.class), any(AddressType.class), any(UUID.class));
+        verify(addressRepository, never()).existsByUserIdAndAddressTypeAndIdNot(
+                any(UUID.class),
+                any(AddressType.class),
+                any(UUID.class)
+        );
         verify(addressRepository, never()).save(any(Address.class));
         verifyNoInteractions(encryptionService);
         verifyNoInteractions(clock);
@@ -327,23 +334,22 @@ public class AddressServiceImplTest {
     @Test
     void testUpdateAddress_AddressTypeAlreadyExists() {
         // Arrange
-        when(addressRepository.findByIdAndUserId(addressId, userId))
-                .thenReturn(Optional.of(address));
+        when(addressRepository.findByIdAndUserId(addressId, userId)).thenReturn(Optional.of(address));
 
-        when(addressRepository
-                .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId))
-                .thenReturn(true);
+        when(
+                addressRepository.existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId)
+        ).thenReturn(true);
 
         // Act & Assert
-        assertThrows(
-                EntityExistsException.class,
-                () -> addressService.updateAddress(userId, addressId, updateRequest)
-        );
+        assertThrows(EntityExistsException.class, () -> addressService.updateAddress(userId, addressId, updateRequest));
 
         // Assert
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
-        verify(addressRepository, times(1))
-                .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId);
+        verify(addressRepository, times(1)).existsByUserIdAndAddressTypeAndIdNot(
+                userId,
+                updateRequest.addressType(),
+                addressId
+        );
 
         verify(addressRepository, never()).save(any(Address.class));
         verifyNoInteractions(encryptionService);
@@ -417,16 +423,16 @@ public class AddressServiceImplTest {
     }
 
     private void stubEncryption() {
-        when(encryptionService.encrypt(anyString()))
-                .thenAnswer(invocation -> "enc:" + invocation.getArgument(0, String.class));
+        when(encryptionService.encrypt(anyString())).thenAnswer(
+                invocation -> "enc:" + invocation.getArgument(0, String.class)
+        );
     }
 
     private void stubDecryption() {
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> {
-                    String encrypted = invocation.getArgument(0, String.class);
-                    return encrypted.substring("enc:".length());
-                });
+        when(encryptionService.decrypt(anyString())).thenAnswer(invocation -> {
+            String encrypted = invocation.getArgument(0, String.class);
+            return encrypted.substring("enc:".length());
+        });
     }
 
 }

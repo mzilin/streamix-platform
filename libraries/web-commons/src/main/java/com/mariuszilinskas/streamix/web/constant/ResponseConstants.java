@@ -2,7 +2,7 @@ package com.mariuszilinskas.streamix.web.constant;
 
 public final class ResponseConstants {
 
-    private ResponseConstants(){
+    private ResponseConstants() {
         // Private constructor to prevent instantiation
     }
 

@@ -8,10 +8,10 @@ import com.mariuszilinskas.streamix.users.profile.properties.AwsProperties;
 import com.mariuszilinskas.streamix.users.profile.repository.AvatarRepository;
 import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.List;
@@ -29,7 +29,14 @@ public class AvatarServiceImpl implements AvatarService {
     private final AwsProperties awsProperties;
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
-            ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp", ".svg"
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".gif",
+            ".bmp",
+            ".tiff",
+            ".webp",
+            ".svg"
     );
 
     @Override
@@ -145,7 +152,8 @@ public class AvatarServiceImpl implements AvatarService {
     }
 
     private Avatar findAvatarById(UUID avatarId) {
-        return avatarRepository.findById(avatarId)
-                .orElseThrow(() -> new ResourceNotFoundException(Avatar.class, "id", avatarId));
+        return avatarRepository.findById(avatarId).orElseThrow(
+                () -> new ResourceNotFoundException(Avatar.class, "id", avatarId)
+        );
     }
 }

@@ -30,8 +30,7 @@ class RabbitMqProducerPostProcessorTest {
         // Act
         Message processed = postProcessor.postProcessMessage(message);
 
-        String correlationHeader = processed.getMessageProperties()
-                .getHeader(Headers.CORRELATION_ID_HEADER);
+        String correlationHeader = processed.getMessageProperties().getHeader(Headers.CORRELATION_ID_HEADER);
         String userIdHeader = processed.getMessageProperties().getHeader(Headers.USER_ID_HEADER);
 
         // Assert
@@ -47,8 +46,7 @@ class RabbitMqProducerPostProcessorTest {
         // Act
         Message processed = postProcessor.postProcessMessage(message);
 
-        String correlationHeader = processed.getMessageProperties()
-                .getHeader(Headers.CORRELATION_ID_HEADER);
+        String correlationHeader = processed.getMessageProperties().getHeader(Headers.CORRELATION_ID_HEADER);
         String userIdHeader = processed.getMessageProperties().getHeader(Headers.USER_ID_HEADER);
 
         // Assert

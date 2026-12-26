@@ -14,10 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-@AutoConfiguration(
-        after = StreamixApiKeyAutoConfiguration.class,
-        beforeName = "org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration"
-)
+@AutoConfiguration(after = StreamixApiKeyAutoConfiguration.class, beforeName = "org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration")
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableMethodSecurity
 public class StreamixSecurityAutoConfiguration {
@@ -41,13 +38,12 @@ public class StreamixSecurityAutoConfiguration {
             HttpApiKeyFilter httpApiKeyFilter,
             RoleAuthenticationFilter roleAuthenticationFilter
     ) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                .addFilterBefore(httpApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(roleAuthenticationFilter, HttpApiKeyFilter.class)
-                .build();
+        return http.csrf(AbstractHttpConfigurer::disable).sessionManagement(
+                session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        ).authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).addFilterBefore(
+                httpApiKeyFilter,
+                UsernamePasswordAuthenticationFilter.class
+        ).addFilterAfter(roleAuthenticationFilter, HttpApiKeyFilter.class).build();
     }
 
 }

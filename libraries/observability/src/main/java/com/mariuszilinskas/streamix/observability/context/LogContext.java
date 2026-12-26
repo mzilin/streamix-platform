@@ -2,7 +2,8 @@ package com.mariuszilinskas.streamix.observability.context;
 
 public final class LogContext {
 
-    private LogContext() {}
+    private LogContext() {
+    }
 
     public static final String MDC_CONTEXT_KEY = "slf4j.mdc";
     public static final String MDC_CORRELATION_ID = "correlation_id";

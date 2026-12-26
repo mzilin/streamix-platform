@@ -13,17 +13,16 @@ import static org.mockito.Mockito.mock;
 
 class StreamixRabbitMqListenerAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixRabbitMqListenerAutoConfiguration.class))
-            .withPropertyValues("streamix.messaging.rabbitmq.listener.enabled=true");
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixRabbitMqListenerAutoConfiguration.class)
+    ).withPropertyValues("streamix.messaging.rabbitmq.listener.enabled=true");
 
     @Test
     void registersJacksonMessageConverter() {
         // Act & Assert
         contextRunner.run(context -> {
             assertThat(context).hasSingleBean(MessageConverter.class);
-            assertThat(context.getBean(MessageConverter.class))
-                    .isInstanceOf(JacksonJsonMessageConverter.class);
+            assertThat(context.getBean(MessageConverter.class)).isInstanceOf(JacksonJsonMessageConverter.class);
         });
     }
 
@@ -33,28 +32,26 @@ class StreamixRabbitMqListenerAutoConfigurationTest {
         MessageConverter custom = mock(MessageConverter.class);
 
         // Act & Assert
-        contextRunner
-                .withBean(MessageConverter.class, () -> custom)
-                .run(context -> {
-                    assertThat(context).hasSingleBean(MessageConverter.class);
-                    assertThat(context.getBean(MessageConverter.class)).isSameAs(custom);
-                });
+        contextRunner.withBean(MessageConverter.class, () -> custom).run(context -> {
+            assertThat(context).hasSingleBean(MessageConverter.class);
+            assertThat(context.getBean(MessageConverter.class)).isSameAs(custom);
+        });
     }
 
     @Test
     void doesNotRegisterRabbitTemplateCustomizer() {
         // Act & Assert
-        contextRunner
-                .withBean(RabbitTemplate.class, () -> mock(RabbitTemplate.class))
-                .run(context -> assertThat(context).doesNotHaveBean(RabbitTemplateCustomizer.class));
+        contextRunner.withBean(RabbitTemplate.class, () -> mock(RabbitTemplate.class)).run(
+                context -> assertThat(context).doesNotHaveBean(RabbitTemplateCustomizer.class)
+        );
     }
 
     @Test
     void skipsAllBeans_whenListenerDisabledViaProperty() {
         // Act & Assert
-        contextRunner
-                .withPropertyValues("streamix.messaging.rabbitmq.listener.enabled=false")
-                .run(context -> assertThat(context).doesNotHaveBean(MessageConverter.class));
+        contextRunner.withPropertyValues("streamix.messaging.rabbitmq.listener.enabled=false").run(
+                context -> assertThat(context).doesNotHaveBean(MessageConverter.class)
+        );
     }
 
 }

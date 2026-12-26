@@ -30,10 +30,8 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-                + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"
-})
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
+        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
 class PasswordGrpcServiceIntegrationTest {
 
     @Value("${streamix.security.inbound-keys.users-account}")
@@ -52,15 +50,13 @@ class PasswordGrpcServiceIntegrationTest {
             @Autowired PasswordService passwords,
             @Autowired PasswordEncoder encoder
     ) {
-        channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort())
-                .usePlaintext().build();
+        channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         stub = PasswordServiceGrpc.newBlockingStub(caller("users-account", accountApiKey));
 
         UUID id = UUID.randomUUID();
         String password = "test-only Password1!";
         passwords.setupPassword(id, encoder.encode(password));
-        request = VerifyPasswordRequest.newBuilder()
-                .setUserId(id.toString()).setPassword(password).build();
+        request = VerifyPasswordRequest.newBuilder().setUserId(id.toString()).setPassword(password).build();
     }
 
     @AfterEach
@@ -83,10 +79,7 @@ class PasswordGrpcServiceIntegrationTest {
         var verification = stub.withDeadlineAfter(5, TimeUnit.SECONDS);
 
         // Act & Assert
-        var error = assertThrows(
-                StatusRuntimeException.class,
-                () -> verification.verifyPassword(invalid)
-        );
+        var error = assertThrows(StatusRuntimeException.class, () -> verification.verifyPassword(invalid));
         assertEquals(Status.Code.UNAUTHENTICATED, error.getStatus().getCode());
         assertEquals("Invalid credentials", error.getStatus().getDescription());
     }

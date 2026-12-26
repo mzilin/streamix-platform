@@ -18,9 +18,9 @@ import static org.mockito.Mockito.mock;
 
 class StreamixObservabilityAutoConfigurationTest {
 
-    private final WebApplicationContextRunner contextRunner =
-            new WebApplicationContextRunner()
-                    .withConfiguration(AutoConfigurations.of(StreamixObservabilityAutoConfiguration.class));
+    private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixObservabilityAutoConfiguration.class)
+    );
 
     @AfterEach
     void tearDown() {
@@ -42,20 +42,17 @@ class StreamixObservabilityAutoConfigurationTest {
     @Test
     void doesNotRegisterFilterWhenUserProvidesOne() {
         // Act & Assert
-        contextRunner
-                .withBean(LoggingFilter.class, () -> new LoggingFilter("svc", "test"))
-                .run(context -> {
-                    assertThat(context).hasSingleBean(LoggingFilter.class);
-                    assertThat(context).doesNotHaveBean(FilterRegistrationBean.class);
-                });
+        contextRunner.withBean(LoggingFilter.class, () -> new LoggingFilter("svc", "test")).run(context -> {
+            assertThat(context).hasSingleBean(LoggingFilter.class);
+            assertThat(context).doesNotHaveBean(FilterRegistrationBean.class);
+        });
     }
 
     @Test
     void filterSetsServiceAndEnvironmentFromProperties() throws Exception {
         // Act & Assert
-        contextRunner
-                .withPropertyValues("spring.application.name=users-service", "spring.profiles.active=dev")
-                .run(context -> {
+        contextRunner.withPropertyValues("spring.application.name=users-service", "spring.profiles.active=dev").run(
+                context -> {
                     LoggingFilter filter = context.getBean(LoggingFilter.class);
                     MockHttpServletRequest request = new MockHttpServletRequest();
                     MockHttpServletResponse response = new MockHttpServletResponse();
@@ -64,7 +61,8 @@ class StreamixObservabilityAutoConfigurationTest {
                         assertThat(MDC.get(LogContext.MDC_SERVICE)).isEqualTo("users-service");
                         assertThat(MDC.get(LogContext.MDC_ENVIRONMENT)).isEqualTo("dev");
                     });
-                });
+                }
+        );
     }
 
     @Test

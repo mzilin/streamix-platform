@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.infra.gateway.filter;
 
-import com.mariuszilinskas.streamix.infra.gateway.properties.AppProperties;
 import com.mariuszilinskas.streamix.infra.gateway.dto.JwtPayload;
+import com.mariuszilinskas.streamix.infra.gateway.properties.AppProperties;
 import com.mariuszilinskas.streamix.infra.gateway.service.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +37,10 @@ public class AuthenticationFilterTest {
     private AuthenticationFilter filter;
 
     private static final JwtPayload payload = new JwtPayload(
-            TEST_USER_ID, List.of("USER", "ADMIN"), List.of("MANAGE_SETTINGS"), new Date()
+            TEST_USER_ID,
+            List.of("USER", "ADMIN"),
+            List.of("MANAGE_SETTINGS"),
+            new Date()
     );
 
     @BeforeEach

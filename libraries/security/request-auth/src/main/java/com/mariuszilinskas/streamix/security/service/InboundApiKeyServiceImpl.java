@@ -24,11 +24,12 @@ public final class InboundApiKeyServiceImpl implements InboundApiKeyService {
             }
         });
 
-        expectedKeys = properties.inboundKeys().entrySet().stream()
-                .collect(Collectors.toUnmodifiableMap(
+        expectedKeys = properties.inboundKeys().entrySet().stream().collect(
+                Collectors.toUnmodifiableMap(
                         Map.Entry::getKey,
                         entry -> entry.getValue().getBytes(StandardCharsets.UTF_8)
-                ));
+                )
+        );
     }
 
     @Override
@@ -38,7 +39,6 @@ public final class InboundApiKeyServiceImpl implements InboundApiKeyService {
         }
 
         byte[] expected = expectedKeys.get(callerServiceName);
-        return expected != null
-                && MessageDigest.isEqual(expected, providedKey.getBytes(StandardCharsets.UTF_8));
+        return expected != null && MessageDigest.isEqual(expected, providedKey.getBytes(StandardCharsets.UTF_8));
     }
 }

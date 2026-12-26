@@ -19,10 +19,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import javax.crypto.SecretKey;
 
 @Slf4j
 @Service
@@ -35,14 +36,12 @@ public class JwtServiceImpl implements JwtService {
     @Override
     public String generateAccessToken(AuthDetails authDetails) {
         try {
-            return Jwts.builder()
-                    .setSubject(authDetails.userId().toString())
-                    .setIssuedAt(new Date())
-                    .setExpiration(createExpirationDate(SessionUtils.ACCESS_TOKEN_EXPIRATION_MILLIS))
-                    .claim("roles", convertListToString(authDetails.roles()))
-                    .claim("authorities", convertListToString(authDetails.authorities()))
-                    .signWith(getAccessTokenSecret())
-                    .compact();
+            return Jwts.builder().setSubject(authDetails.userId().toString()).setIssuedAt(new Date()).setExpiration(
+                    createExpirationDate(SessionUtils.ACCESS_TOKEN_EXPIRATION_MILLIS)
+            ).claim("roles", convertListToString(authDetails.roles())).claim(
+                    "authorities",
+                    convertListToString(authDetails.authorities())
+            ).signWith(getAccessTokenSecret()).compact();
         } catch (JwtException ex) {
             throw new JwtTokenGenerationException("Access Token");
         }
@@ -51,13 +50,9 @@ public class JwtServiceImpl implements JwtService {
     @Override
     public String generateRefreshToken(UUID tokenId, AuthDetails authDetails) {
         try {
-            return Jwts.builder()
-                    .setSubject(authDetails.userId().toString())
-                    .setIssuedAt(new Date())
-                    .setExpiration(createExpirationDate(SessionUtils.REFRESH_TOKEN_EXPIRATION_MILLIS))
-                    .claim("tokenId", tokenId.toString())
-                    .signWith(getRefreshTokenSecret())
-                    .compact();
+            return Jwts.builder().setSubject(authDetails.userId().toString()).setIssuedAt(new Date()).setExpiration(
+                    createExpirationDate(SessionUtils.REFRESH_TOKEN_EXPIRATION_MILLIS)
+            ).claim("tokenId", tokenId.toString()).signWith(getRefreshTokenSecret()).compact();
         } catch (JwtException ex) {
             throw new JwtTokenGenerationException("Refresh Token");
         }
@@ -68,9 +63,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private <T> List<String> convertListToString(List<T> list) {
-        return list.stream()
-                .map(Object::toString)
-                .collect(Collectors.toList());
+        return list.stream().map(Object::toString).collect(Collectors.toList());
     }
 
     @Override
@@ -94,13 +87,9 @@ public class JwtServiceImpl implements JwtService {
 
     private ResponseCookie buildCookie(String name, String value, int maxAge) {
         boolean isSecure = SessionUtils.PRODUCTION_ENV.equals(jwtProperties.environment());
-        return ResponseCookie.from(name, value)
-                .path("/")
-                .maxAge(maxAge)
-                .httpOnly(true)
-                .secure(isSecure)
-                .sameSite(isSecure ? "None" : "Lax")
-                .build();
+        return ResponseCookie.from(name, value).path("/").maxAge(maxAge).httpOnly(true).secure(isSecure).sameSite(
+                isSecure ? "None" : "Lax"
+        ).build();
     }
 
     @Override
@@ -132,13 +121,12 @@ public class JwtServiceImpl implements JwtService {
 
     private String extractTokenFromRequest(HttpServletRequest request, String tokenName) {
         Cookie[] cookies = request.getCookies();
-        if (cookies == null) return null;
+        if (cookies == null)
+            return null;
 
-        return Arrays.stream(cookies)
-                .filter(cookie -> tokenName.equals(cookie.getName()))
-                .findFirst()
-                .map(Cookie::getValue)
-                .orElse(null);
+        return Arrays.stream(cookies).filter(cookie -> tokenName.equals(cookie.getName())).findFirst().map(
+                Cookie::getValue
+        ).orElse(null);
     }
 
     @Override
@@ -179,7 +167,11 @@ public class JwtServiceImpl implements JwtService {
 
     @Override
     public UUID extractRefreshTokenId(String token) {
-        String tokenId = extractClaim(token, claims -> claims.get("tokenId", String.class), SessionUtils.REFRESH_TOKEN_NAME);
+        String tokenId = extractClaim(
+                token,
+                claims -> claims.get("tokenId", String.class),
+                SessionUtils.REFRESH_TOKEN_NAME
+        );
         return UUID.fromString(tokenId);
     }
 
@@ -194,10 +186,7 @@ public class JwtServiceImpl implements JwtService {
 
     private Jws<Claims> parseToken(String token, String tokenName) {
         try {
-            return Jwts.parserBuilder()
-                    .setSigningKey(getAuthTokenSecret(tokenName))
-                    .build()
-                    .parseClaimsJws(token);
+            return Jwts.parserBuilder().setSigningKey(getAuthTokenSecret(tokenName)).build().parseClaimsJws(token);
         } catch (JwtException ex) {
             log.debug("JWT parse error: {}", ex.getMessage());
             throw new JwtTokenValidationException();

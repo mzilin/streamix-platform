@@ -34,9 +34,7 @@ public class ProfileController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Profile>> getAllUserProfiles(
-            @RequestHeader(USER_ID_HEADER) UUID userId
-    ) {
+    public ResponseEntity<List<Profile>> getAllUserProfiles(@RequestHeader(USER_ID_HEADER) UUID userId) {
         List<Profile> response = profileService.getAllUserProfiles(userId);
         return ResponseEntity.ok(response);
     }
@@ -70,9 +68,7 @@ public class ProfileController {
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deleteAllUserProfiles(
-            @RequestHeader(USER_ID_HEADER) UUID userId
-    ) {
+    public ResponseEntity<Void> deleteAllUserProfiles(@RequestHeader(USER_ID_HEADER) UUID userId) {
         profileService.deleteAllUserProfiles(userId);
         return ResponseEntity.noContent().build();
     }

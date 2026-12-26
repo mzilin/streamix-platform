@@ -6,10 +6,10 @@ import com.mariuszilinskas.streamix.auth.identity.exception.*;
 import com.mariuszilinskas.streamix.auth.identity.model.OutboxEvent;
 import com.mariuszilinskas.streamix.auth.identity.model.Password;
 import com.mariuszilinskas.streamix.auth.identity.model.UserStatus;
-import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
 import com.mariuszilinskas.streamix.auth.identity.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.auth.identity.repository.PasswordRepository;
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.masking.service.MaskingService;
 import com.mariuszilinskas.streamix.messaging.service.RabbitMqOutboxService;
@@ -69,8 +69,7 @@ public class PasswordServiceImpl implements PasswordService {
     @Override
     @Transactional
     public void requestPasswordRecovery(PasswordRecoveryRequest request) {
-        log.info("Setting Password Reset Token for User [email: '{}']",
-                maskingService.maskEmail(request.email()));
+        log.info("Setting Password Reset Token for User [email: '{}']", maskingService.maskEmail(request.email()));
 
         AuthDetails authDetails = userService.getUserAuthDetailsWithEmail(request.email());
         UserStatus status = authDetails.status();
@@ -105,8 +104,9 @@ public class PasswordServiceImpl implements PasswordService {
     @Transactional
     public void resetPassword(PasswordResetRequest request) {
         UUID userId = resetTokenService.consumeResetToken(request.resetToken());
-        Password password = passwordRepository.findByUserIdForUpdate(userId)
-                .orElseGet(() -> new Password(userId, clock.instant()));
+        Password password = passwordRepository.findByUserIdForUpdate(userId).orElseGet(
+                () -> new Password(userId, clock.instant())
+        );
         updateHashedPassword(password, request.password());
         passwordRepository.save(password);
     }
@@ -116,16 +116,16 @@ public class PasswordServiceImpl implements PasswordService {
     public void updatePassword(UUID userId, PasswordUpdateRequest request) {
         log.info("Updating Password for User [userId: '{}']", userId);
 
-        Password password = passwordRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(Password.class, "userId", userId));
+        Password password = passwordRepository.findByUserIdForUpdate(userId).orElseThrow(
+                () -> new ResourceNotFoundException(Password.class, "userId", userId)
+        );
 
         validatePassword(request.currentPassword(), password);
         updateHashedPassword(password, request.newPassword());
     }
 
     private Password getPasswordByUserIdForUpdate(UUID userId) {
-        return passwordRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(CredentialsValidationException::new);
+        return passwordRepository.findByUserIdForUpdate(userId).orElseThrow(CredentialsValidationException::new);
     }
 
     private void validatePassword(String providedPassword, Password storedPassword) {

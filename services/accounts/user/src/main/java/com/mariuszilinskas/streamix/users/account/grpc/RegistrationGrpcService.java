@@ -20,23 +20,18 @@ import java.util.UUID;
 @Slf4j
 @GrpcService
 @RequiredArgsConstructor
-public class RegistrationGrpcService
-        extends RegistrationServiceGrpc.RegistrationServiceImplBase {
+public class RegistrationGrpcService extends RegistrationServiceGrpc.RegistrationServiceImplBase {
 
     private final Validator validator;
     private final RegistrationService registrationService;
     private final UserService userService;
 
     @Override
-    public void registerUser(
-            RegisterUserRequest request, StreamObserver<RegisterUserResponse> responseObserver
-    ) {
-        if (request.getRegistrationId().isBlank() || request.getEmail().isBlank()
-                || request.getFirstName().isBlank() || request.getLastName().isBlank()
-                || request.getCountry().isBlank()) {
+    public void registerUser(RegisterUserRequest request, StreamObserver<RegisterUserResponse> responseObserver) {
+        if (request.getRegistrationId().isBlank() || request.getEmail().isBlank() || request.getFirstName().isBlank()
+                || request.getLastName().isBlank() || request.getCountry().isBlank()) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("All fields are required")
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("All fields are required").asRuntimeException()
             );
             return;
         }
@@ -46,8 +41,7 @@ public class RegistrationGrpcService
             registrationId = UUID.fromString(request.getRegistrationId());
         } catch (IllegalArgumentException e) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid registration_id format")
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("Invalid registration_id format").asRuntimeException()
             );
             return;
         }
@@ -68,17 +62,14 @@ public class RegistrationGrpcService
             UUID userId = result.response().userId();
 
             UserResponse user = userService.getUser(userId);
-            var response = RegisterUserResponse.newBuilder()
-                    .setUserId(userId.toString())
-                    .setEmail(user.email())
-                    .setFirstName(user.firstName())
-                    .build();
+            var response = RegisterUserResponse.newBuilder().setUserId(userId.toString()).setEmail(
+                    user.email()
+            ).setFirstName(user.firstName()).build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
         } catch (RegistrationConflictException e) {
             responseObserver.onError(
-                    Status.ALREADY_EXISTS.withDescription("A user with this email already exists")
-                            .asRuntimeException()
+                    Status.ALREADY_EXISTS.withDescription("A user with this email already exists").asRuntimeException()
             );
         } catch (Exception e) {
             log.error("Unexpected error during user registration", e);

@@ -15,11 +15,7 @@ public abstract class RabbitMqOutboxService<T extends AbstractOutboxEvent> exten
 
     private final ObjectMapper objectMapper;
 
-    protected RabbitMqOutboxService(
-            OutboxEventRepositoryBase<T> repository,
-            ObjectMapper objectMapper,
-            Clock clock
-    ) {
+    protected RabbitMqOutboxService(OutboxEventRepositoryBase<T> repository, ObjectMapper objectMapper, Clock clock) {
         super(repository, clock);
         this.objectMapper = objectMapper;
     }
@@ -34,13 +30,7 @@ public abstract class RabbitMqOutboxService<T extends AbstractOutboxEvent> exten
     );
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void save(
-            UUID aggregateId,
-            String eventType,
-            String exchangeName,
-            String routingKey,
-            Object payload
-    ) {
+    public void save(UUID aggregateId, String eventType, String exchangeName, String routingKey, Object payload) {
         validateCommonFields(aggregateId, eventType);
         requireNotBlank(exchangeName, "RabbitMQ exchange");
         requireNotBlank(routingKey, "RabbitMQ routing key");

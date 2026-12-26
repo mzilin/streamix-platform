@@ -70,7 +70,8 @@ class MdcTaskDecoratorTest {
         MDC.put(LogContext.MDC_CORRELATION_ID, "original-id");
 
         // Act
-        Runnable decorated = decorator.decorate(() -> {});
+        Runnable decorated = decorator.decorate(() -> {
+        });
 
         MDC.put(LogContext.MDC_CORRELATION_ID, "changed-after-decoration");
 
@@ -93,9 +94,7 @@ class MdcTaskDecoratorTest {
         AtomicReference<String> capturedCorrelation = new AtomicReference<>("sentinel");
 
         // Act
-        Runnable task = decorator.decorate(() ->
-                capturedCorrelation.set(MDC.get(LogContext.MDC_CORRELATION_ID))
-        );
+        Runnable task = decorator.decorate(() -> capturedCorrelation.set(MDC.get(LogContext.MDC_CORRELATION_ID)));
 
         Thread worker = new Thread(task);
         worker.start();

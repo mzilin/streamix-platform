@@ -12,15 +12,29 @@ import java.util.UUID;
 @Table(name = "test_outbox_events")
 public class TestOutboxEvent extends AbstractOutboxEvent {
 
-    protected TestOutboxEvent() {}
+    protected TestOutboxEvent() {
+    }
 
-    public TestOutboxEvent(UUID aggregateId, String eventType, String topic,
-                           byte[] payloadBytes, JsonNode payloadJson, Integer schemaId, Instant createdAt) {
+    public TestOutboxEvent(
+            UUID aggregateId,
+            String eventType,
+            String topic,
+            byte[] payloadBytes,
+            JsonNode payloadJson,
+            Integer schemaId,
+            Instant createdAt
+    ) {
         super(aggregateId, eventType, topic, payloadBytes, payloadJson, schemaId, createdAt);
     }
 
-    public TestOutboxEvent(UUID aggregateId, String eventType,
-                           String exchangeName, String routingKey, JsonNode payloadJson, Instant createdAt) {
+    public TestOutboxEvent(
+            UUID aggregateId,
+            String eventType,
+            String exchangeName,
+            String routingKey,
+            JsonNode payloadJson,
+            Instant createdAt
+    ) {
         super(aggregateId, eventType, exchangeName, routingKey, payloadJson, createdAt);
     }
 }

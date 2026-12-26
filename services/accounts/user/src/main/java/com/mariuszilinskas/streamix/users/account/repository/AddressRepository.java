@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.users.account.repository;
 
-import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import com.mariuszilinskas.streamix.users.account.model.Address;
+import com.mariuszilinskas.streamix.users.account.model.AddressType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

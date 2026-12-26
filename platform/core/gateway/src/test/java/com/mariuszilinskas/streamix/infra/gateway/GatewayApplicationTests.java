@@ -25,10 +25,7 @@ class GatewayApplicationTests {
     @Test
     void wiresGatewayRouting() {
         // Act & Assert
-        assertAll(
-                () -> context.getBean(CorsConfig.class),
-                () -> context.getBean(GatewayConfig.class)
-        );
+        assertAll(() -> context.getBean(CorsConfig.class), () -> context.getBean(GatewayConfig.class));
     }
 
     @Test

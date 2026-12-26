@@ -1,15 +1,15 @@
 package com.mariuszilinskas.streamix.users.account.service.admin;
 
 import com.mariuszilinskas.streamix.users.account.dto.UserAdminResponse;
-import com.mariuszilinskas.streamix.users.account.model.UserRole;
 import com.mariuszilinskas.streamix.users.account.mapper.UserAdminMapper;
 import com.mariuszilinskas.streamix.users.account.model.User;
+import com.mariuszilinskas.streamix.users.account.model.UserRole;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -30,9 +30,7 @@ public class UserAdminServiceImp implements UserAdminService {
     public List<UserAdminResponse> getUsers() {
         log.info("Getting all platform Users");
         List<User> users = userRepository.findAll();
-        return users.stream()
-                .map(userAdminMapper::toUserAdminResponse)
-                .toList();
+        return users.stream().map(userAdminMapper::toUserAdminResponse).toList();
     }
 
     @Override
@@ -74,8 +72,9 @@ public class UserAdminServiceImp implements UserAdminService {
     }
 
     private User findUserById(UUID userId) {
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(User.class, "id", userId));
+        return userRepository.findById(userId).orElseThrow(
+                () -> new ResourceNotFoundException(User.class, "id", userId)
+        );
     }
 
 }

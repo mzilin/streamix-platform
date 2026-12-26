@@ -125,11 +125,10 @@ public class AddressMapperTest {
                 updatedAt
         );
 
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> {
-                    String encrypted = invocation.getArgument(0);
-                    return encrypted.substring("enc:".length());
-                });
+        when(encryptionService.decrypt(anyString())).thenAnswer(invocation -> {
+            String encrypted = invocation.getArgument(0);
+            return encrypted.substring("enc:".length());
+        });
 
         // Act
         AddressResponse response = addressMapper.toResponse(address);
@@ -144,10 +143,9 @@ public class AddressMapperTest {
     }
 
     private void stubDecryption() {
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> {
-                    String encrypted = invocation.getArgument(0);
-                    return encrypted.substring("enc:".length());
-                });
+        when(encryptionService.decrypt(anyString())).thenAnswer(invocation -> {
+            String encrypted = invocation.getArgument(0);
+            return encrypted.substring("enc:".length());
+        });
     }
 }

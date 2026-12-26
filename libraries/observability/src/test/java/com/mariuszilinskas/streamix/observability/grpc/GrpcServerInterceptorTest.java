@@ -13,13 +13,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 
+import static com.mariuszilinskas.streamix.observability.grpc.GrpcMetadataKeys.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import static com.mariuszilinskas.streamix.observability.grpc.GrpcMetadataKeys.*;
 
 @ExtendWith(MockitoExtension.class)
 class GrpcServerInterceptorTest {
@@ -117,8 +116,9 @@ class GrpcServerInterceptorTest {
         interceptor.interceptCall(serverCall, inbound, next);
 
         @SuppressWarnings("unchecked")
-        org.mockito.ArgumentCaptor<ServerCall<Object, Object>> callCaptor =
-                org.mockito.ArgumentCaptor.forClass(ServerCall.class);
+        org.mockito.ArgumentCaptor<ServerCall<Object, Object>> callCaptor = org.mockito.ArgumentCaptor.forClass(
+                ServerCall.class
+        );
 
         // Assert
         verify(next).startCall(callCaptor.capture(), any());

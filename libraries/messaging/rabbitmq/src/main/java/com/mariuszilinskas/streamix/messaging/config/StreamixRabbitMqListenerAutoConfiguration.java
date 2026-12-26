@@ -11,11 +11,7 @@ import org.springframework.context.annotation.Bean;
 
 @AutoConfiguration
 @ConditionalOnClass({RabbitTemplate.class, JacksonJsonMessageConverter.class})
-@ConditionalOnProperty(
-        prefix = "streamix.messaging.rabbitmq.listener",
-        name = "enabled",
-        havingValue = "true"
-)
+@ConditionalOnProperty(prefix = "streamix.messaging.rabbitmq.listener", name = "enabled", havingValue = "true")
 public class StreamixRabbitMqListenerAutoConfiguration {
 
     @Bean

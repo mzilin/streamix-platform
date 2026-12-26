@@ -73,6 +73,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
     private SessionCallback<List<Object>> rotationTransaction(String oldKey, String blacklistOldKey, String newKey) {
         return new SessionCallback<>() {
+
             @Override
             @SuppressWarnings({"unchecked", "NullableProblems"})
             public List<Object> execute(RedisOperations operations) {

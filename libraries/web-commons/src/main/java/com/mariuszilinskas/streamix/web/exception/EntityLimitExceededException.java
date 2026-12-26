@@ -1,8 +1,8 @@
 package com.mariuszilinskas.streamix.web.exception;
 
 /**
- * This class represents a custom exception thrown when an operation would exceed
- * the allowed limit for a particular entity.
+ * This class represents a custom exception thrown when an operation would exceed the allowed limit for a particular
+ * entity.
  *
  * @author Marius Zilinskas
  */

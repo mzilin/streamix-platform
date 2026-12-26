@@ -25,8 +25,10 @@ public class KafkaOutboxPublisher implements OutboxPublisher {
     @Override
     public void publish(AbstractOutboxEvent event) throws Exception {
         try {
-            kafkaTemplate.send(event.getTopic(), event.getAggregateId().toString(), event.getPayloadBytes())
-                    .get(publishTimeoutMs, TimeUnit.MILLISECONDS);
+            kafkaTemplate.send(event.getTopic(), event.getAggregateId().toString(), event.getPayloadBytes()).get(
+                    publishTimeoutMs,
+                    TimeUnit.MILLISECONDS
+            );
         } catch (TimeoutException ex) {
             throw new OutboxPublicationException(event.getId(), "Kafka publish timed out", ex);
         } catch (ExecutionException ex) {

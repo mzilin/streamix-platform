@@ -7,8 +7,7 @@ import org.springframework.cloud.client.discovery.DiscoveryClient;
 
 import java.net.URI;
 
-public final class DiscoveryClientNameResolverProvider extends NameResolverProvider
-        implements AutoCloseable {
+public final class DiscoveryClientNameResolverProvider extends NameResolverProvider implements AutoCloseable {
 
     static final String SCHEME = "discovery";
 
@@ -28,8 +27,10 @@ public final class DiscoveryClientNameResolverProvider extends NameResolverProvi
             return null;
         }
         return new DiscoveryClientNameResolver(
-                path.substring(1), discoveryClient,
-                args.getOffloadExecutor(), args.getSynchronizationContext()
+                path.substring(1),
+                discoveryClient,
+                args.getOffloadExecutor(),
+                args.getSynchronizationContext()
         );
     }
 

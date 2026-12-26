@@ -30,20 +30,11 @@ public class UserMapper {
     }
 
     public UpdateEmailResponse toUpdateEmailResponse(User user) {
-        return new UpdateEmailResponse(
-                user.getId(),
-                decrypt(user.getEncryptedEmail()),
-                user.isEmailVerified()
-        );
+        return new UpdateEmailResponse(user.getId(), decrypt(user.getEncryptedEmail()), user.isEmailVerified());
     }
 
     public AuthDetailsResponse toAuthDetailsResponse(User user) {
-        return new AuthDetailsResponse(
-                user.getId(),
-                user.getRoles(),
-                user.getAuthorities(),
-                user.getStatus()
-        );
+        return new AuthDetailsResponse(user.getId(), user.getRoles(), user.getAuthorities(), user.getStatus());
     }
 
     private String decrypt(String value) {

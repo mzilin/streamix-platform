@@ -7,6 +7,7 @@ public final class ProfileUtils {
 
     public static final int MAX_PROFILES_PER_USER = 5;
 
-    private ProfileUtils() {}
+    private ProfileUtils() {
+    }
 
 }

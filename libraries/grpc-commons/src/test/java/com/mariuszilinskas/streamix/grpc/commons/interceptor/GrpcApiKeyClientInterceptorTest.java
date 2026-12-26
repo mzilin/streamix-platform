@@ -26,10 +26,14 @@ class GrpcApiKeyClientInterceptorTest {
     private static final String CALLER_SERVICE = "auth-identity";
     private static final String API_KEY = "secret-key";
 
-    private static final Metadata.Key<String> SERVICE_NAME_KEY =
-            Metadata.Key.of(Headers.SERVICE_NAME_HEADER, Metadata.ASCII_STRING_MARSHALLER);
-    private static final Metadata.Key<String> API_KEY_KEY =
-            Metadata.Key.of(Headers.API_KEY_HEADER, Metadata.ASCII_STRING_MARSHALLER);
+    private static final Metadata.Key<String> SERVICE_NAME_KEY = Metadata.Key.of(
+            Headers.SERVICE_NAME_HEADER,
+            Metadata.ASCII_STRING_MARSHALLER
+    );
+    private static final Metadata.Key<String> API_KEY_KEY = Metadata.Key.of(
+            Headers.API_KEY_HEADER,
+            Metadata.ASCII_STRING_MARSHALLER
+    );
 
     @Mock
     private OutboundApiKeyService outboundApiKeyService;
@@ -92,12 +96,11 @@ class GrpcApiKeyClientInterceptorTest {
     @Test
     void rejectsMissingTargetKeyBeforeFirstCall() {
         // Arrange
-        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT))
-                .thenThrow(new IllegalStateException("Missing USERS key"));
+        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenThrow(new IllegalStateException("Missing USERS key"));
 
         // Act & Assert
-        assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(
-                USERS_ACCOUNT, outboundApiKeyService
-        )).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService)).isInstanceOf(
+                IllegalStateException.class
+        );
     }
 }

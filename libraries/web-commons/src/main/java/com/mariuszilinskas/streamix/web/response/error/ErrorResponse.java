@@ -18,12 +18,15 @@ public class ErrorResponse {
     private final String message;
 
     /**
-     * Construct an ErrorResponse with a specified error message.
-     * The timestamp is automatically set to the current time.
+     * Construct an ErrorResponse with a specified error message. The timestamp is automatically set to the current
+     * time.
      *
-     * @param message the error message
-     * @param status the HTTP status code
-     * @param error the type of the error
+     * @param message
+     *            the error message
+     * @param status
+     *            the HTTP status code
+     * @param error
+     *            the type of the error
      */
     public ErrorResponse(String message, int status, String error) {
         this.message = message;

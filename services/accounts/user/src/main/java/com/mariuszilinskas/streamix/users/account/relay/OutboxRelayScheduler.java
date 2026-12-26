@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.users.account.relay;
 
-import com.mariuszilinskas.streamix.users.account.model.OutboxEvent;
 import com.mariuszilinskas.streamix.messaging.relay.OutboxRelayTemplate;
+import com.mariuszilinskas.streamix.users.account.model.OutboxEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

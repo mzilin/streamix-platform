@@ -41,10 +41,7 @@ class ProfileServiceApplicationTests {
     @Test
     void wiresProfileRepositories() {
         // Act & Assert
-        assertAll(
-                () -> context.getBean(AvatarRepository.class),
-                () -> context.getBean(ProfileRepository.class)
-        );
+        assertAll(() -> context.getBean(AvatarRepository.class), () -> context.getBean(ProfileRepository.class));
     }
 
     @Test

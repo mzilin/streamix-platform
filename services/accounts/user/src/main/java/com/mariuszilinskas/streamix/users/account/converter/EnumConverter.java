@@ -10,7 +10,8 @@ import java.util.stream.Collectors;
 /**
  * Persists a set of enum values as a comma-separated string in the database.
  *
- * @param <E> the enum type this converter handles
+ * @param <E>
+ *            the enum type this converter handles
  */
 @Converter
 public abstract class EnumConverter<E extends Enum<E>> implements AttributeConverter<Set<E>, String> {
@@ -27,10 +28,7 @@ public abstract class EnumConverter<E extends Enum<E>> implements AttributeConve
             return "";
         }
 
-        return attribute.stream()
-                .map(Enum::name)
-                .sorted()
-                .collect(Collectors.joining(","));
+        return attribute.stream().map(Enum::name).sorted().collect(Collectors.joining(","));
     }
 
     @Override
@@ -39,10 +37,9 @@ public abstract class EnumConverter<E extends Enum<E>> implements AttributeConve
             return Set.of();
         }
 
-        return Arrays.stream(dbData.split(","))
-                .map(String::trim)
-                .map(name -> Enum.valueOf(enumType, name))
-                .collect(Collectors.toUnmodifiableSet());
+        return Arrays.stream(dbData.split(",")).map(String::trim).map(name -> Enum.valueOf(enumType, name)).collect(
+                Collectors.toUnmodifiableSet()
+        );
     }
 
 }

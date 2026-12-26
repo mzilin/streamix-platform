@@ -30,17 +30,11 @@ class RabbitMqEmailContractsTest {
         assertEquals(request.userId().toString(), json.get("userId").asText());
         assertEquals(request.firstName(), json.get("firstName").asText());
         assertEquals(request.email(), json.get("email").asText());
-        assertEquals(
-                request.verificationToken(),
-                json.get("verificationToken").asText()
-        );
+        assertEquals(request.verificationToken(), json.get("verificationToken").asText());
         assertFalse(json.has("type"));
 
         // Act
-        VerificationEmailRequested result = objectMapper.treeToValue(
-                json,
-                VerificationEmailRequested.class
-        );
+        VerificationEmailRequested result = objectMapper.treeToValue(json, VerificationEmailRequested.class);
 
         // Assert
         assertEquals(request, result);
@@ -66,10 +60,7 @@ class RabbitMqEmailContractsTest {
         assertFalse(json.has("type"));
 
         // Act
-        WelcomeEmailRequested result = objectMapper.treeToValue(
-                json,
-                WelcomeEmailRequested.class
-        );
+        WelcomeEmailRequested result = objectMapper.treeToValue(json, WelcomeEmailRequested.class);
 
         // Assert
         assertEquals(request, result);
@@ -96,10 +87,7 @@ class RabbitMqEmailContractsTest {
         assertFalse(json.has("type"));
 
         // Act
-        PasswordResetEmailRequested result = objectMapper.treeToValue(
-                json,
-                PasswordResetEmailRequested.class
-        );
+        PasswordResetEmailRequested result = objectMapper.treeToValue(json, PasswordResetEmailRequested.class);
 
         // Assert
         assertEquals(request, result);

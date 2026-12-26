@@ -3,12 +3,13 @@ package com.mariuszilinskas.streamix.cryptography.hashing;
 import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.Base64;
 import java.util.HexFormat;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 public final class HmacSha256HashService implements DeterministicHashService {
 

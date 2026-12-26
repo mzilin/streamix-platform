@@ -17,13 +17,26 @@ class AbstractOutboxEventTest {
     private static final UUID AGGREGATE_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
     private TestOutboxEvent kafkaEvent() throws Exception {
-        return new TestOutboxEvent(AGGREGATE_ID, "UserRegistered", "user.topic",
-                new byte[]{1, 2, 3}, MAPPER.readTree("{}"), 42, NOW);
+        return new TestOutboxEvent(
+                AGGREGATE_ID,
+                "UserRegistered",
+                "user.topic",
+                new byte[]{1, 2, 3},
+                MAPPER.readTree("{}"),
+                42,
+                NOW
+        );
     }
 
     private TestOutboxEvent rabbitEvent() throws Exception {
-        return new TestOutboxEvent(AGGREGATE_ID, "UserRegistered",
-                "events.exchange", "user.registered", MAPPER.readTree("{}"), NOW);
+        return new TestOutboxEvent(
+                AGGREGATE_ID,
+                "UserRegistered",
+                "events.exchange",
+                "user.registered",
+                MAPPER.readTree("{}"),
+                NOW
+        );
     }
 
     // --- Construction ---
@@ -91,8 +104,15 @@ class AbstractOutboxEventTest {
         byte[] original = {1, 2, 3};
 
         // Act
-        TestOutboxEvent event = new TestOutboxEvent(AGGREGATE_ID, "UserRegistered", "user.topic",
-                original, MAPPER.readTree("{}"), null, NOW);
+        TestOutboxEvent event = new TestOutboxEvent(
+                AGGREGATE_ID,
+                "UserRegistered",
+                "user.topic",
+                original,
+                MAPPER.readTree("{}"),
+                null,
+                NOW
+        );
 
         original[0] = (byte) 0xFF;
 
@@ -117,8 +137,15 @@ class AbstractOutboxEventTest {
     void getPayloadJson_returnsDefensiveCopy() throws Exception {
         // Arrange
         JsonNode original = MAPPER.readTree("{\"key\": \"value\"}");
-        TestOutboxEvent event = new TestOutboxEvent(AGGREGATE_ID, "UserRegistered", "user.topic",
-                new byte[]{1}, original, null, NOW);
+        TestOutboxEvent event = new TestOutboxEvent(
+                AGGREGATE_ID,
+                "UserRegistered",
+                "user.topic",
+                new byte[]{1},
+                original,
+                null,
+                NOW
+        );
 
         // Act & Assert
         assertThat(event.getPayloadJson()).isEqualTo(original);

@@ -15,8 +15,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixOutboxAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixOutboxAutoConfiguration.class));
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class)
+    );
 
     @Test
     void registersOutboxRelayProperties_withDefaults() {
@@ -37,27 +38,23 @@ class StreamixOutboxAutoConfigurationTest {
     @Test
     void registersOutboxRelayProperties_withCustomValues() {
         // Act & Assert
-        contextRunner
-                .withPropertyValues(
-                        "streamix.outbox.relay.batch-size=25",
-                        "streamix.outbox.relay.max-attempts=5",
-                        "streamix.outbox.relay.lease-duration-ms=60000"
-                )
-                .run(context -> {
-                    OutboxRelayProperties props = context.getBean(OutboxRelayProperties.class);
+        contextRunner.withPropertyValues(
+                "streamix.outbox.relay.batch-size=25",
+                "streamix.outbox.relay.max-attempts=5",
+                "streamix.outbox.relay.lease-duration-ms=60000"
+        ).run(context -> {
+            OutboxRelayProperties props = context.getBean(OutboxRelayProperties.class);
 
-                    assertThat(props.batchSize()).isEqualTo(25);
-                    assertThat(props.maxAttempts()).isEqualTo(5);
-                    assertThat(props.leaseDurationMs()).isEqualTo(60_000L);
-                });
+            assertThat(props.batchSize()).isEqualTo(25);
+            assertThat(props.maxAttempts()).isEqualTo(5);
+            assertThat(props.leaseDurationMs()).isEqualTo(60_000L);
+        });
     }
 
     @Test
     void registersOutboxRetryPolicy() {
         // Act & Assert
-        contextRunner.run(context ->
-                assertThat(context).hasSingleBean(OutboxRetryPolicy.class)
-        );
+        contextRunner.run(context -> assertThat(context).hasSingleBean(OutboxRetryPolicy.class));
     }
 
     @Test
@@ -66,12 +63,10 @@ class StreamixOutboxAutoConfigurationTest {
         OutboxRetryPolicy custom = new OutboxRetryPolicy(1_000L, 10_000L);
 
         // Act & Assert
-        contextRunner
-                .withBean(OutboxRetryPolicy.class, () -> custom)
-                .run(context -> {
-                    assertThat(context).hasSingleBean(OutboxRetryPolicy.class);
-                    assertThat(context.getBean(OutboxRetryPolicy.class)).isSameAs(custom);
-                });
+        contextRunner.withBean(OutboxRetryPolicy.class, () -> custom).run(context -> {
+            assertThat(context).hasSingleBean(OutboxRetryPolicy.class);
+            assertThat(context.getBean(OutboxRetryPolicy.class)).isSameAs(custom);
+        });
     }
 
     @Test
@@ -93,14 +88,11 @@ class StreamixOutboxAutoConfigurationTest {
         Clock custom = Clock.fixed(fixedInstant, ZoneOffset.UTC);
 
         // Act & Assert
-        contextRunner
-                .withBean(Clock.class, () -> custom)
-                .run(context -> {
-                    assertThat(context).hasSingleBean(Clock.class);
-                    assertThat(context.getBean(Clock.class)).isSameAs(custom);
-                    assertThat(context.getBean(Clock.class).instant())
-                            .isEqualTo(fixedInstant);
-                });
+        contextRunner.withBean(Clock.class, () -> custom).run(context -> {
+            assertThat(context).hasSingleBean(Clock.class);
+            assertThat(context.getBean(Clock.class)).isSameAs(custom);
+            assertThat(context.getBean(Clock.class).instant()).isEqualTo(fixedInstant);
+        });
     }
 
 }

@@ -35,8 +35,9 @@ public class ResetTokenServiceImpl implements ResetTokenService {
 
         Instant expiryDate = Instant.now(clock).plus(RESET_TOKEN_TTL);
 
-        ResetToken resetToken = resetTokenRepository.findByUserId(userId)
-                .orElseGet(() -> new ResetToken(userId, tokenHash, expiryDate));
+        ResetToken resetToken = resetTokenRepository.findByUserId(userId).orElseGet(
+                () -> new ResetToken(userId, tokenHash, expiryDate)
+        );
 
         if (resetToken.getId() != null) {
             resetToken.rotate(tokenHash, expiryDate);
@@ -50,8 +51,7 @@ public class ResetTokenServiceImpl implements ResetTokenService {
     @Transactional(propagation = Propagation.MANDATORY)
     public UUID consumeResetToken(String rawToken) {
         String tokenHash = TokenHasher.hash(rawToken);
-        var token = resetTokenRepository.findByTokenHash(tokenHash)
-                .orElseThrow(ResetTokenValidationException::new);
+        var token = resetTokenRepository.findByTokenHash(tokenHash).orElseThrow(ResetTokenValidationException::new);
 
         if (!token.getExpiryDate().isAfter(clock.instant())) {
             throw new ResetTokenValidationException();

@@ -12,7 +12,8 @@ import java.util.UUID;
 @Table(name = "outbox_events", schema = "streamix_identity")
 public class OutboxEvent extends AbstractOutboxEvent {
 
-    protected OutboxEvent() {}
+    protected OutboxEvent() {
+    }
 
     public OutboxEvent(
             UUID aggregateId,

@@ -11,10 +11,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-                + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"
-})
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
+        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"})
 class GrpcConfigIntegrationTest {
 
     @Value("${spring.grpc.server.port}")

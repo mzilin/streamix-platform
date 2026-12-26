@@ -36,10 +36,7 @@ public class AvatarAdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PutMapping(
-            value = "/{avatarId}",
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-    )
+    @PutMapping(value = "/{avatarId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Avatar> updateAvatar(
             @PathVariable UUID avatarId,
             @RequestPart("avatarName") String avatarName,

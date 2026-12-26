@@ -50,14 +50,7 @@ public class UserControllerTest {
         updateEmailRequest = new UpdateEmailRequest("new@example.com", "Password123");
 
         userResponse = new UserResponse(userId, "John", "Doe", "john@example.com", "UK", "ACTIVE");
-        updatedUserResponse = new UserResponse(
-                userId,
-                "Johnny",
-                "Doeson",
-                "john@example.com",
-                "UK",
-                "ACTIVE"
-        );
+        updatedUserResponse = new UserResponse(userId, "Johnny", "Doeson", "john@example.com", "UK", "ACTIVE");
         updateEmailResponse = new UpdateEmailResponse(userId, "new@example.com", false);
     }
 
@@ -67,26 +60,24 @@ public class UserControllerTest {
         when(userService.getUser(userId)).thenReturn(userResponse);
 
         // Act & Assert
-        mockMvc.perform(get("/")
-                        .header(USER_ID_HEADER, userId))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(userId.toString()))
-                .andExpect(jsonPath("$.email").value("john@example.com"))
-                .andExpect(jsonPath("$.status").value("ACTIVE"));
+        mockMvc.perform(get("/").header(USER_ID_HEADER, userId)).andExpect(status().isOk()).andExpect(
+                content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
+        ).andExpect(jsonPath("$.id").value(userId.toString())).andExpect(
+                jsonPath("$.email").value("john@example.com")
+        ).andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
     @Test
     void testGetUser_NotFound() throws Exception {
         // Arrange
-        when(userService.getUser(nonExistentId))
-                .thenThrow(new ResourceNotFoundException(User.class, "id", nonExistentId));
+        when(userService.getUser(nonExistentId)).thenThrow(
+                new ResourceNotFoundException(User.class, "id", nonExistentId)
+        );
 
         // Act & Assert
-        mockMvc.perform(get("/")
-                        .header(USER_ID_HEADER, nonExistentId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("Not Found"));
+        mockMvc.perform(get("/").header(USER_ID_HEADER, nonExistentId)).andExpect(status().isNotFound()).andExpect(
+                jsonPath("$.error").value("Not Found")
+        );
     }
 
     @Test
@@ -95,14 +86,13 @@ public class UserControllerTest {
         when(userService.updateUser(userId, updateUserRequest)).thenReturn(updatedUserResponse);
 
         // Act & Assert
-        mockMvc.perform(put("/")
-                        .header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateUserRequest)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(userId.toString()))
-                .andExpect(jsonPath("$.firstName").value("Johnny"))
-                .andExpect(jsonPath("$.lastName").value("Doeson"));
+        mockMvc.perform(
+                put("/").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(updateUserRequest)
+                )
+        ).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(userId.toString())).andExpect(
+                jsonPath("$.firstName").value("Johnny")
+        ).andExpect(jsonPath("$.lastName").value("Doeson"));
     }
 
     @Test
@@ -111,14 +101,15 @@ public class UserControllerTest {
         var invalidRequest = new UpdateUserRequest(null, null, null);
 
         // Act & Assert
-        mockMvc.perform(put("/")
-                        .header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.firstName").value("firstName " + CANNOT_BE_BLANK))
-                .andExpect(jsonPath("$.fieldErrors.lastName").value("lastName " + CANNOT_BE_BLANK))
-                .andExpect(jsonPath("$.fieldErrors.country").value("country " + CANNOT_BE_BLANK));
+        mockMvc.perform(
+                put("/").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(invalidRequest)
+                )
+        ).andExpect(status().isBadRequest()).andExpect(
+                jsonPath("$.fieldErrors.firstName").value("firstName " + CANNOT_BE_BLANK)
+        ).andExpect(jsonPath("$.fieldErrors.lastName").value("lastName " + CANNOT_BE_BLANK)).andExpect(
+                jsonPath("$.fieldErrors.country").value("country " + CANNOT_BE_BLANK)
+        );
     }
 
     @Test
@@ -127,14 +118,15 @@ public class UserControllerTest {
         var invalidRequest = new UpdateUserRequest(" ", " ", " ");
 
         // Act & Assert
-        mockMvc.perform(put("/")
-                        .header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.firstName").value("firstName " + CANNOT_BE_BLANK))
-                .andExpect(jsonPath("$.fieldErrors.lastName").value("lastName " + CANNOT_BE_BLANK))
-                .andExpect(jsonPath("$.fieldErrors.country").value("country " + CANNOT_BE_BLANK));
+        mockMvc.perform(
+                put("/").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(invalidRequest)
+                )
+        ).andExpect(status().isBadRequest()).andExpect(
+                jsonPath("$.fieldErrors.firstName").value("firstName " + CANNOT_BE_BLANK)
+        ).andExpect(jsonPath("$.fieldErrors.lastName").value("lastName " + CANNOT_BE_BLANK)).andExpect(
+                jsonPath("$.fieldErrors.country").value("country " + CANNOT_BE_BLANK)
+        );
     }
 
     @Test
@@ -143,13 +135,13 @@ public class UserControllerTest {
         when(userService.updateUserEmail(userId, updateEmailRequest)).thenReturn(updateEmailResponse);
 
         // Act & Assert
-        mockMvc.perform(put("/email")
-                        .header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateEmailRequest)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value(userId.toString()))
-                .andExpect(jsonPath("$.email").value("new@example.com"));
+        mockMvc.perform(
+                put("/email").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(updateEmailRequest)
+                )
+        ).andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(userId.toString())).andExpect(
+                jsonPath("$.email").value("new@example.com")
+        );
     }
 
     @Test
@@ -158,13 +150,13 @@ public class UserControllerTest {
         var invalidRequest = new UpdateEmailRequest(null, null);
 
         // Act & Assert
-        mockMvc.perform(put("/email")
-                        .header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.email").value("email " + CANNOT_BE_BLANK))
-                .andExpect(jsonPath("$.fieldErrors.password").value("password " + CANNOT_BE_BLANK));
+        mockMvc.perform(
+                put("/email").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(invalidRequest)
+                )
+        ).andExpect(status().isBadRequest()).andExpect(
+                jsonPath("$.fieldErrors.email").value("email " + CANNOT_BE_BLANK)
+        ).andExpect(jsonPath("$.fieldErrors.password").value("password " + CANNOT_BE_BLANK));
     }
 
     @Test
@@ -173,13 +165,13 @@ public class UserControllerTest {
         var invalidRequest = new UpdateEmailRequest(" ", " ");
 
         // Act & Assert
-        mockMvc.perform(put("/email")
-                        .header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.email").value("email " + CANNOT_BE_BLANK))
-                .andExpect(jsonPath("$.fieldErrors.password").value("password " + CANNOT_BE_BLANK));
+        mockMvc.perform(
+                put("/email").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(invalidRequest)
+                )
+        ).andExpect(status().isBadRequest()).andExpect(
+                jsonPath("$.fieldErrors.email").value("email " + CANNOT_BE_BLANK)
+        ).andExpect(jsonPath("$.fieldErrors.password").value("password " + CANNOT_BE_BLANK));
     }
 
     @Test
@@ -188,26 +180,26 @@ public class UserControllerTest {
         var invalidRequest = new UpdateEmailRequest("john.doe.email.com", "Password1!");
 
         // Act & Assert
-        mockMvc.perform(put("/email")
-                        .header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.email").value(INVALID_EMAIL));
+        mockMvc.perform(
+                put("/email").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(invalidRequest)
+                )
+        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.email").value(INVALID_EMAIL));
     }
 
     @Test
     void testUpdateUserEmail_NotFound() throws Exception {
         // Arrange
-        when(userService.updateUserEmail(nonExistentId, updateEmailRequest))
-                .thenThrow(new ResourceNotFoundException(User.class, "id", nonExistentId));
+        when(userService.updateUserEmail(nonExistentId, updateEmailRequest)).thenThrow(
+                new ResourceNotFoundException(User.class, "id", nonExistentId)
+        );
 
         // Act & Assert
-        mockMvc.perform(put("/email")
-                        .header(USER_ID_HEADER, nonExistentId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateEmailRequest)))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(
+                put("/email").header(USER_ID_HEADER, nonExistentId).contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(updateEmailRequest)
+                )
+        ).andExpect(status().isNotFound());
     }
 
 }

@@ -35,8 +35,7 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     ) {
         if (request.getEmail().isBlank()) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("email" + CANNOT_BE_BLANK)
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("email" + CANNOT_BE_BLANK).asRuntimeException()
             );
             return;
         }
@@ -60,8 +59,7 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     ) {
         if (request.getUserId().isBlank()) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK)
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException()
             );
             return;
         }
@@ -71,8 +69,7 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             userId = UUID.fromString(request.getUserId());
         } catch (IllegalArgumentException e) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format")
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException()
             );
             return;
         }
@@ -90,14 +87,10 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     }
 
     @Override
-    public void getUser(
-            GetUserRequest request,
-            StreamObserver<UserResponse> responseObserver
-    ) {
+    public void getUser(GetUserRequest request, StreamObserver<UserResponse> responseObserver) {
         if (request.getUserId().isBlank()) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK)
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException()
             );
             return;
         }
@@ -107,19 +100,16 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             userId = UUID.fromString(request.getUserId());
         } catch (IllegalArgumentException e) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format")
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException()
             );
             return;
         }
 
         try {
             var dto = userService.getUser(userId);
-            var response = UserResponse.newBuilder()
-                    .setFirstName(dto.firstName())
-                    .setLastName(dto.lastName())
-                    .setEmail(dto.email())
-                    .build();
+            var response = UserResponse.newBuilder().setFirstName(dto.firstName()).setLastName(dto.lastName()).setEmail(
+                    dto.email()
+            ).build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
         } catch (ResourceNotFoundException e) {
@@ -130,38 +120,28 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
         }
     }
 
-    private AuthDetailsResponse toProto(
-            com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse dto
-    ) {
-        return AuthDetailsResponse.newBuilder()
-                .setUserId(dto.userId().toString())
-                .addAllRoles(dto.roles().stream().map(this::toProtoRole).toList())
-                .addAllAuthorities(dto.authorities().stream().map(this::toProtoAuthority).toList())
-                .setStatus(toProtoStatus(dto.status()))
-                .build();
+    private AuthDetailsResponse toProto(com.mariuszilinskas.streamix.users.account.dto.AuthDetailsResponse dto) {
+        return AuthDetailsResponse.newBuilder().setUserId(dto.userId().toString()).addAllRoles(
+                dto.roles().stream().map(this::toProtoRole).toList()
+        ).addAllAuthorities(dto.authorities().stream().map(this::toProtoAuthority).toList()).setStatus(
+                toProtoStatus(dto.status())
+        ).build();
     }
 
-    private UserRole toProtoRole(
-            com.mariuszilinskas.streamix.users.account.model.UserRole role
-    ) {
+    private UserRole toProtoRole(com.mariuszilinskas.streamix.users.account.model.UserRole role) {
         return switch (role) {
             case USER -> UserRole.USER_ROLE_USER;
             case ADMIN -> UserRole.USER_ROLE_ADMIN;
         };
     }
 
-    private UserAuthority toProtoAuthority(
-            com.mariuszilinskas.streamix.users.account.model.UserAuthority authority
-    ) {
+    private UserAuthority toProtoAuthority(com.mariuszilinskas.streamix.users.account.model.UserAuthority authority) {
         return switch (authority) {
-            case MANAGE_SETTINGS ->
-                    UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS;
+            case MANAGE_SETTINGS -> UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS;
         };
     }
 
-    private UserStatus toProtoStatus(
-            com.mariuszilinskas.streamix.users.account.model.UserStatus status
-    ) {
+    private UserStatus toProtoStatus(com.mariuszilinskas.streamix.users.account.model.UserStatus status) {
         return switch (status) {
             case PENDING -> UserStatus.USER_STATUS_PENDING;
             case ACTIVE -> UserStatus.USER_STATUS_ACTIVE;
