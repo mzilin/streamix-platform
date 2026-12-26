@@ -64,7 +64,7 @@ class GatewayRoutesTest {
             var request = forwarded.getRequest();
             var headers = request.getHeaders();
             assertEquals(List.of(expectedKey), headers.get(API_KEY_HEADER));
-            assertEquals(List.of("infra-gateway"), headers.get(SERVICE_NAME_HEADER));
+            assertEquals(List.of("core-gateway"), headers.get(SERVICE_NAME_HEADER));
             assertEquals(suffix.isEmpty() ? "/" : suffix, request.getURI().getPath());
             return Mono.empty();
         };

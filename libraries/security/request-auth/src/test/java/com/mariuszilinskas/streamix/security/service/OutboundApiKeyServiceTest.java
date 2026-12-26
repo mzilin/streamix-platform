@@ -30,7 +30,7 @@ class OutboundApiKeyServiceTest {
     @Test
     void usesExactDestinationForGatewayAndServiceCalls() {
         // Arrange
-        var gateway = new OutboundApiKeyServiceImpl(INFRA_GATEWAY, properties);
+        var gateway = new OutboundApiKeyServiceImpl(CORE_GATEWAY, properties);
 
         // Act & Assert
         assertThat(service.getApiKey(USERS_ACCOUNT)).isEqualTo("users-test");
@@ -44,7 +44,7 @@ class OutboundApiKeyServiceTest {
     void replacesBothHttpHeaders() {
         // Arrange
         var headers = new HttpHeaders();
-        headers.add("X-Service-Name", "infra-gateway");
+        headers.add("X-Service-Name", "core-gateway");
         headers.add("X-API-Key", "untrusted");
         headers.add("X-API-Key", "duplicate");
 
@@ -60,7 +60,7 @@ class OutboundApiKeyServiceTest {
     void neverFallsBackToAnotherKey() {
         // Act & Assert
         assertThatThrownBy(() -> service.getApiKey("unknown")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> service.getApiKey(USERS_WATCHLIST)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> service.getApiKey(BILLING_SUBSCRIPTIONS)).isInstanceOf(IllegalStateException.class);
         for (String invalid : new String[]{"", "  ", "${UNSET}"}) {
             var outbound = Map.of("auth-identity", invalid);
             assertThatThrownBy(() -> new SecurityProperties(null, outbound)).isInstanceOf(IllegalStateException.class);

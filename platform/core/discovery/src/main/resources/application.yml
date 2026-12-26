@@ -12,7 +12,7 @@ info:
 # Spring application and infrastructure configuration
 spring:
   application:
-    name: infra-discovery
+    name: core-discovery
 
 # Eureka server configuration
 eureka:

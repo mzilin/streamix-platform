@@ -43,8 +43,8 @@ a `StreamixService` entry. For example, both `auth` and `accounts` route to
 `streamix.security.outbound-keys` lookup. External route overrides use the same
 two fields, `path` and `service`.
 
-The gateway requires `spring.application.name=infra-gateway`. Configure an outbound
-key for each destination. The receiver's `inbound-keys.infra-gateway` must match.
+The gateway requires `spring.application.name=core-gateway`. Configure an outbound
+key for each destination. The receiver's `inbound-keys.core-gateway` must match.
 The bundled configuration reuses environment variables across several destinations.
 Each mapping can change independently if the receiver changes with it.
 `OutboundApiKeyService` overwrites incoming service credentials. Public routes
@@ -137,11 +137,11 @@ Ensure you have the following installed on your machine:
 
 1. Build the image from the `streamix-platform` repository root:
     ```bash
-    docker build -f platform/core/gateway/Dockerfile -t streamix-infra-gateway:latest .
+    docker build -f platform/core/gateway/Dockerfile -t streamix-core-gateway:latest .
     ```
 2. Run the container:
     ```bash
-    docker run --rm --name streamix_gateway -p 8080:8080 streamix-infra-gateway:latest
+    docker run --rm --name streamix_gateway -p 8080:8080 streamix-core-gateway:latest
     ```
 
 

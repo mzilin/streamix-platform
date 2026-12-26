@@ -12,7 +12,7 @@ info:
 # Spring application and infrastructure configuration
 spring:
   application:
-    name: infra-gateway
+    name: core-gateway
   main:
     web-application-type: reactive
   config:

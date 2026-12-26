@@ -146,7 +146,7 @@ This microservice requires the following environment variables to be configured:
 
 | Variable          | Description                                              |
 |-------------------|----------------------------------------------------------|
-| `GATEWAY_PROFILE_API_KEY` | Inbound API key for `infra-gateway` in the bundled configuration. |
+| `GATEWAY_PROFILE_API_KEY` | Inbound API key for `core-gateway` in the bundled configuration. |
 | `AWS_ACCESS_KEY`  | AWS access key ID for authenticating with AWS services.  |
 | `AWS_SECRET_KEY`  | AWS secret access key for authenticating with AWS services. |
 

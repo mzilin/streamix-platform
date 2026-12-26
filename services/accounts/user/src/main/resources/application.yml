@@ -80,7 +80,7 @@ kafka:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: ${GATEWAY_ACCOUNT_API_KEY}
+      core-gateway: ${GATEWAY_ACCOUNT_API_KEY}
       auth-identity: ${IDENTITY_ACCOUNT_API_KEY}
       auth-session: ${SESSION_ACCOUNT_API_KEY}
     outbound-keys:

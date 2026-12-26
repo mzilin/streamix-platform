@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class InboundApiKeyServiceImplTest {
 
-    private static final String SERVICE_NAME = "infra-gateway";
+    private static final String SERVICE_NAME = "core-gateway";
     private static final String VALID_KEY = "inbound-secret";
 
     private final SecurityProperties properties = new SecurityProperties(

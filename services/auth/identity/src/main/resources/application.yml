@@ -91,7 +91,7 @@ rabbitmq:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: ${GATEWAY_IDENTITY_API_KEY}
+      core-gateway: ${GATEWAY_IDENTITY_API_KEY}
       users-account: ${ACCOUNT_IDENTITY_API_KEY}
     outbound-keys:
       users-account: ${IDENTITY_ACCOUNT_API_KEY}

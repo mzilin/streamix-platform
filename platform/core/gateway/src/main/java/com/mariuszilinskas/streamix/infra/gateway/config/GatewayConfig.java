@@ -30,7 +30,7 @@ public class GatewayConfig {
 
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
-        if (keys.caller() != StreamixService.INFRA_GATEWAY) {
+        if (keys.caller() != StreamixService.CORE_GATEWAY) {
             throw new IllegalStateException("Unexpected gateway application name");
         }
         var routes = builder.routes();

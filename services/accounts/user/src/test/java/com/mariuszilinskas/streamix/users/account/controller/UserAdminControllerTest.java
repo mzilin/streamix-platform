@@ -41,7 +41,7 @@ public class UserAdminControllerTest {
     @MockitoBean
     private UserAdminService userAdminService;
 
-    @Value("${streamix.security.inbound-keys.infra-gateway}")
+    @Value("${streamix.security.inbound-keys.core-gateway}")
     private String gatewayApiKey;
 
     private UUID userId;
@@ -55,7 +55,7 @@ public class UserAdminControllerTest {
         nonExistentId = UUID.randomUUID();
 
         headers = new HttpHeaders();
-        headers.set(SERVICE_NAME_HEADER, "infra-gateway");
+        headers.set(SERVICE_NAME_HEADER, "core-gateway");
         headers.set(API_KEY_HEADER, gatewayApiKey);
         headers.set(USER_ID_HEADER, userId.toString());
         headers.set(USER_ROLE_HEADER, UserRole.ADMIN.name());

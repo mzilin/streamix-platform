@@ -310,7 +310,7 @@ spring:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: ${AUTH_CLUSTER_KEY}
+      core-gateway: ${AUTH_CLUSTER_KEY}
       users-account: ${AUTH_CLUSTER_KEY}
     outbound-keys:
       users-account: ${USERS_CLUSTER_KEY}
@@ -760,7 +760,7 @@ spring:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: ${USERS_CLUSTER_KEY}
+      core-gateway: ${USERS_CLUSTER_KEY}
 ```
 
 The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`.

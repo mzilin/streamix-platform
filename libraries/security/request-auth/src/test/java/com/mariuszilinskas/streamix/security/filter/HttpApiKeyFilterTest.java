@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 class HttpApiKeyFilterTest {
 
-    private static final String SERVICE_NAME = "infra-gateway";
+    private static final String SERVICE_NAME = "core-gateway";
     private static final String VALID_KEY = "secret-api-key";
 
     private final SecurityProperties properties = new SecurityProperties(
