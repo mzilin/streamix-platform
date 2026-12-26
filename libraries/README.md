@@ -5,11 +5,6 @@
 ![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
 
 
-This repository contains shared Java libraries used across all **Streamix** (Video Streaming Platform) microservices. Each library has its own version and can be published independently to Maven Local (for local development), GitHub Packages or AWS CodeArtifact.
-
-For a complete system overview and links to all microservices, please refer to the [Microservices Hub Repository](https://github.com/mzilin/streamix-microservices-hub).
-
-
 ## Table of Contents
 
 * [Introduction](#introduction)
@@ -28,10 +23,6 @@ For a complete system overview and links to all microservices, please refer to t
   * [streamix-observability](#streamix-observability)
   * [streamix-security](#streamix-security)
   * [streamix-web-commons](#streamix-web-commons)
-* [Publishing Packages](#publishing-packages)
-  * [Publish to Maven Local](#publish-to-maven-local)
-  * [Publish to GitHub Packages](#publish-to-github-packages)
-  * [Publish to AWS CodeArtifact](#publish-to-aws-codeartifact)
 * [Formatting](#formatting)
 * [Testing](#testing)
 * [License](#license)
@@ -41,8 +32,8 @@ For a complete system overview and links to all microservices, please refer to t
 ## Introduction
 
 The `libraries/` directory is a Gradle multi-project build for shared Streamix code and contracts.
-Applications in the monorepo resolve the modules through a composite build. External consumers can
-use the published Maven artifacts.
+Applications resolve these modules from the same checkout through the Gradle composite build.
+Run the Gradle commands below from the `streamix-platform` repository root.
 
 The [module layout](../plans/monorepo_migration_plan.md#2-group-library-directories-by-responsibility)
 groups directories by responsibility and lists their existing Gradle project names and Maven artifact IDs.
@@ -53,9 +44,6 @@ groups directories by responsibility and lists their existing Gradle project nam
 - **Java** `21`: LTS version with enhanced performance and modern language features.
 - **Spring Boot** `4.1.0`: Rapid development framework for standalone, production-ready Java apps.
 - **Gradle** `9.5.1`: Powerful build tool with fast incremental builds and dependency management.
-- **Maven Publish Plugin**: Packages and publishes each library as a Maven artifact.
-- **GitHub Packages**: Hosts published artifacts for shared access across services and CI/CD pipelines.
-- **AWS CodeArtifact**: Alternative artifact registry for AWS-native CI/CD environments.
 
 
 ## Packages
@@ -302,7 +290,8 @@ provides the discovery ID and `StreamixCluster` for each service.
 ID for discovery. Enum names identify route targets in gateway configuration.
 
 HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never
-creates a route or grants permission. Publish new entries before using them in consumers.
+creates a route or grants permission. Add new IDs to the catalog in the same change as
+any consumers that reference them.
 
 ### streamix-grpc-commons
 
@@ -879,194 +868,30 @@ private String email;
 private String password;
 ```
 
-## Publishing Packages
-
-Each module declares its own version in its `build.gradle`:
-
-```groovy
-version = '1.0.1'
-```
-
-For a release, update and commit the versions of only the modules you intend to publish.
-
-Internal project dependencies use their own module versions. Publishing one module does
-not publish its dependencies.
-
----
-
-### Publish to Maven Local
-
-Maven Local publishes artifacts to `~/.m2/repository/` on your machine. It is used for local development and testing before pushing to a shared registry. Re-publishing overwrites the existing artifact at the same version — no version bump is needed during development.
-
-**1. Publish all packages**
-```bash
-./gradlew publishToMavenLocal
-```
-
-**2. Publish a single package**
-```bash
-./gradlew :streamix-contracts-grpc:publishToMavenLocal
-./gradlew :streamix-contracts-kafka:publishToMavenLocal
-./gradlew :streamix-contracts-rabbitmq:publishToMavenLocal
-./gradlew :streamix-cryptography:publishToMavenLocal
-./gradlew :streamix-data-masking:publishToMavenLocal
-./gradlew :streamix-service-catalog:publishToMavenLocal
-./gradlew :streamix-grpc-commons:publishToMavenLocal
-./gradlew :streamix-messaging-core:publishToMavenLocal
-./gradlew :streamix-messaging-kafka:publishToMavenLocal
-./gradlew :streamix-messaging-rabbitmq:publishToMavenLocal
-./gradlew :streamix-observability:publishToMavenLocal
-./gradlew :streamix-security:publishToMavenLocal
-./gradlew :streamix-web-commons:publishToMavenLocal
-```
-
-To consume a locally published artifact in another service, add `mavenLocal()` to its `repositories` block:
-
-```groovy
-repositories {
-  mavenLocal()
-  mavenCentral()
-}
-```
-
-> `mavenLocal()` should appear before `mavenCentral()` so Gradle resolves the local artifact first.
-
----
-
-### Publish to GitHub Packages
-
-In **Actions → Publish → Run workflow**, select the release branch or tag and choose
-the package. Gradle uses the version in each selected module's `build.gradle` at that
-revision. Choose `all` only when every module is ready for publication.
-
-For command-line publication, set `GITHUB_ACTOR` and `GITHUB_TOKEN` with package write
-access. To publish one module, run only its command from the list below.
-
-**1. Export credentials**
-```bash
-export GITHUB_ACTOR=<your-github-username>
-export GITHUB_TOKEN=<your-github-token>
-```
-
-**2. Publish all packages**
-```bash
-./gradlew publishMavenJavaPublicationToGitHubPackagesRepository
-```
-
-**3. Publish a single package**
-```bash
-./gradlew :streamix-contracts-grpc:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-contracts-kafka:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-contracts-rabbitmq:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-cryptography:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-data-masking:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-service-catalog:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-grpc-commons:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-messaging-core:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-messaging-kafka:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-messaging-rabbitmq:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-observability:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-security:publishMavenJavaPublicationToGitHubPackagesRepository
-./gradlew :streamix-web-commons:publishMavenJavaPublicationToGitHubPackagesRepository
-```
-
-> The `GitHubPackages` repository is only registered when both `GITHUB_ACTOR` and `GITHUB_TOKEN` are present in the environment (or `.env` file).
-
-**To consume from GitHub Packages in a microservice**, add the repository to that service's `build.gradle`:
-
-```groovy
-repositories {
-  maven {
-    url = uri('https://maven.pkg.github.com/mzilin/streamix-libraries')
-    credentials {
-      username = System.getenv("GITHUB_ACTOR") ?: ""
-      password = System.getenv("GITHUB_TOKEN") ?: ""
-    }
-  }
-  mavenCentral()
-}
-```
-
----
-
-### Publish to AWS CodeArtifact
-
-Publishing requires a valid CodeArtifact token and repository URL, provided as environment variables.
-
-**1. Authenticate with CodeArtifact and export credentials:**
-```bash
-export CODE_ARTIFACT_URL=https://<domain>-<account-id>.d.codeartifact.<region>.amazonaws.com/maven/<repo>/
-export CODE_ARTIFACT_TOKEN=$(aws codeartifact get-authorization-token \
-    --domain <domain> \
-    --domain-owner <account-id> \
-    --query authorizationToken \
-    --output text)
-```
-
-**2. Publish all packages:**
-```bash
-./gradlew publish
-```
-
-**3. Publish a single package**
-```bash
-./gradlew :streamix-contracts-grpc:publish
-./gradlew :streamix-contracts-kafka:publish
-./gradlew :streamix-contracts-rabbitmq:publish
-./gradlew :streamix-cryptography:publish
-./gradlew :streamix-data-masking:publish
-./gradlew :streamix-service-catalog:publish
-./gradlew :streamix-grpc-commons:publish
-./gradlew :streamix-messaging-core:publish
-./gradlew :streamix-messaging-kafka:publish
-./gradlew :streamix-messaging-rabbitmq:publish
-./gradlew :streamix-observability:publish
-./gradlew :streamix-security:publish
-./gradlew :streamix-web-commons:publish
-```
-
-> The `publish` task targets the `CodeArtifact` repository configured in `build.gradle`. It only runs if both `CODE_ARTIFACT_URL` and `CODE_ARTIFACT_TOKEN` are present in the environment.
-
-**To consume from CodeArtifact in a microservice**, add the repository to that service's `build.gradle`:
-
-```groovy
-repositories {
-  maven {
-    url = uri(System.getenv("CODE_ARTIFACT_URL") ?: "")
-    credentials {
-      username = "aws"
-      password = System.getenv("CODE_ARTIFACT_TOKEN") ?: ""
-    }
-  }
-  mavenCentral()
-}
-```
-
-
 ## Testing
 
 Each subproject has its own test suite. To run all tests:
 
 ```bash
-./gradlew test
+./gradlew -p libraries test
 ```
 
 To run tests for a specific package:
 
 ```bash
-./gradlew :streamix-contracts-grpc:test
-./gradlew :streamix-contracts-kafka:test
-./gradlew :streamix-contracts-rabbitmq:test
-./gradlew :streamix-cryptography:test
-./gradlew :streamix-data-masking:test
-./gradlew :streamix-service-catalog:test
-./gradlew :streamix-grpc-commons:test
-./gradlew :streamix-messaging-core:test
-./gradlew :streamix-messaging-kafka:test
-./gradlew :streamix-messaging-rabbitmq:test
-./gradlew :streamix-observability:test
-./gradlew :streamix-security:test
-./gradlew :streamix-web-commons:test
+./gradlew -p libraries :streamix-contracts-grpc:test
+./gradlew -p libraries :streamix-contracts-kafka:test
+./gradlew -p libraries :streamix-contracts-rabbitmq:test
+./gradlew -p libraries :streamix-cryptography:test
+./gradlew -p libraries :streamix-data-masking:test
+./gradlew -p libraries :streamix-service-catalog:test
+./gradlew -p libraries :streamix-grpc-commons:test
+./gradlew -p libraries :streamix-messaging-core:test
+./gradlew -p libraries :streamix-messaging-kafka:test
+./gradlew -p libraries :streamix-messaging-rabbitmq:test
+./gradlew -p libraries :streamix-observability:test
+./gradlew -p libraries :streamix-security:test
+./gradlew -p libraries :streamix-web-commons:test
 ```
 
 JaCoCo coverage reports are generated automatically after each test run at:

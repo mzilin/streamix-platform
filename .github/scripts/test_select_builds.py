@@ -31,6 +31,7 @@ class BuildSelectionTest(unittest.TestCase):
     def test_application_changes_select_only_that_application(self):
         source = f"{PROFILE}/src/main/java/Profile.java"
         self.assert_selection([source], services=[PROFILE])
+        self.assert_selection([f"{PROFILE}/gradle/wrapper/gradle-wrapper.properties"], services=[PROFILE])
         self.assert_selection([f"{DISCOVERY}/gradle/wrapper/gradle-wrapper.properties"], platform=[DISCOVERY])
 
     def test_mixed_changes_select_both_applications(self):
@@ -42,7 +43,7 @@ class BuildSelectionTest(unittest.TestCase):
 
     def test_shared_inputs_require_full_build(self):
         for path in (
-            "libraries/gradle/wrapper/gradle-wrapper.properties",
+            "libraries/settings.gradle",
             ".github/workflows/build.yml",
             ".github/actions/setup-java/action.yml",
             ".github/scripts/select-builds.py",
@@ -73,7 +74,6 @@ class BuildSelectionTest(unittest.TestCase):
         for path in (
             ".github/workflows/spotless.yml",
             ".github/scripts/select-spotless.py",
-            ".github/workflows/publish.yml",
             ".github/actions/upload-coverage/action.yml",
             ".github/scripts/test_select_builds.py",
             ".github/scripts/test_spotless.py",
@@ -81,16 +81,24 @@ class BuildSelectionTest(unittest.TestCase):
             ".gitattributes",
             "build.gradle",
             "settings.gradle",
-            "gradlew",
-            "gradlew.bat",
-            "gradle/wrapper/gradle-wrapper.jar",
-            "gradle/wrapper/gradle-wrapper.properties",
             "gradle/formatting/spotless.gradle",
             "gradle/formatting/eclipse-formatter.properties",
             "gradle/formatting/shared/extra.properties",
         ):
             with self.subTest(path=path):
                 self.assert_selection([path])
+
+    def test_root_wrapper_changes_select_libraries(self):
+        for path in (
+            "gradlew",
+            "gradlew.bat",
+            "gradle/wrapper/gradle-wrapper.jar",
+            "gradle/wrapper/gradle-wrapper.properties",
+            "gradle/wrapper/checksums/gradle.sha256",
+        ):
+            with self.subTest(path=path):
+                self.assert_selection([path], libraries=True)
+        self.assert_selection(["gradlew", f"{PROFILE}/build.gradle"], libraries=True, services=[PROFILE])
 
     def test_independent_tooling_does_not_override_other_changes(self):
         tooling = [".github/workflows/spotless.yml", "codecov.yml"]
