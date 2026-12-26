@@ -16,16 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Validate title prefix
+      - name: Validate Title Format
         shell: bash
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          case "$PR_TITLE" in
-            "test: "[![:space:]]*|"feat: "[![:space:]]*|"fix: "[![:space:]]*|"refactor: "[![:space:]]*|"chore: "[![:space:]]*|"docs: "[![:space:]]*)
-              ;;
-            *)
-              echo '::error::Use an allowed prefix followed by a non-empty description.'
-              exit 1
-              ;;
-          esac
+          allowed_types='test|feat|fix|refactor|chore|docs|ci|build|iac'
+          title_pattern="^($allowed_types)(\([^()[:space:]]+\))?!: [^[:space:]].*$"
+
+          if [[ ! $PR_TITLE =~ $title_pattern ]]; then
+            echo "::error::Expected type(scope)!: description, with optional scope and !."
+            echo "::error::Allowed types: ${allowed_types//|/, }."
+            exit 1
+          fi
