@@ -28,7 +28,7 @@ class StreamixSecurityAutoConfigurationTest {
             )
     ).withPropertyValues(
             "spring.application.name=auth-identity",
-            "streamix.security.inbound-keys.infra-gateway=gateway-test"
+            "streamix.security.inbound-keys.core-gateway=gateway-test"
     );
 
     @Test
@@ -52,7 +52,7 @@ class StreamixSecurityAutoConfigurationTest {
     @Test
     void servletRejectsBlankInboundKey() {
         // Act & Assert
-        contextRunner.withPropertyValues("streamix.security.inbound-keys.infra-gateway=").run(
+        contextRunner.withPropertyValues("streamix.security.inbound-keys.core-gateway=").run(
                 context -> assertThat(context).hasFailed()
         );
     }
@@ -63,7 +63,7 @@ class StreamixSecurityAutoConfigurationTest {
         new ApplicationContextRunner().withConfiguration(
                 AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class, StreamixSecurityAutoConfiguration.class)
         ).withPropertyValues(
-                "spring.application.name=infra-gateway",
+                "spring.application.name=core-gateway",
                 "streamix.security.outbound-keys.auth-identity=auth-test"
         ).run(context -> {
             assertThat(context).doesNotHaveBean(HttpApiKeyFilter.class);

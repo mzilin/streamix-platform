@@ -67,7 +67,7 @@ kafka:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: ${GATEWAY_PROFILE_API_KEY}
+      core-gateway: ${GATEWAY_PROFILE_API_KEY}
   messaging:
     kafka:
       listener:

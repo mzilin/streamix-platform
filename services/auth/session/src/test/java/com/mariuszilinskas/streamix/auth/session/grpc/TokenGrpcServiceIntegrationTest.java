@@ -41,7 +41,7 @@ class TokenGrpcServiceIntegrationTest {
     @Value("${streamix.security.inbound-keys.auth-identity}")
     private String identityApiKey;
 
-    @Value("${streamix.security.inbound-keys.infra-gateway}")
+    @Value("${streamix.security.inbound-keys.core-gateway}")
     private String gatewayApiKey;
 
     @MockitoBean
@@ -80,7 +80,7 @@ class TokenGrpcServiceIntegrationTest {
     @Test
     void rejectsGatewayTokenRequests() {
         // Arrange
-        var gateway = TokenServiceGrpc.newBlockingStub(caller("infra-gateway", gatewayApiKey)).withDeadlineAfter(
+        var gateway = TokenServiceGrpc.newBlockingStub(caller("core-gateway", gatewayApiKey)).withDeadlineAfter(
                 5,
                 TimeUnit.SECONDS
         );

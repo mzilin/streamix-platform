@@ -161,10 +161,10 @@ class StreamixGrpcAutoConfigurationTest {
         when(method.getFullMethodName()).thenReturn("test.Example/Read");
 
         // Act
-        var policy = GrpcAccessPolicy.builder().allow(method, INFRA_GATEWAY).build();
+        var policy = GrpcAccessPolicy.builder().allow(method, CORE_GATEWAY).build();
 
         // Assert
-        assertThat(policy.callersByMethod().get("test.Example/Read")).containsExactly("infra-gateway");
+        assertThat(policy.callersByMethod().get("test.Example/Read")).containsExactly("core-gateway");
 
         // Arrange
         var server = context.withConfiguration(
@@ -173,7 +173,7 @@ class StreamixGrpcAutoConfigurationTest {
                 GrpcServerFactory.class,
                 () -> mock(GrpcServerFactory.class)
         ).withBean(GrpcServerInterceptor.class, () -> new GrpcServerInterceptor("auth-identity", "test"));
-        String gatewayKey = "streamix.security.inbound-keys.infra-gateway=gateway-test";
+        String gatewayKey = "streamix.security.inbound-keys.core-gateway=gateway-test";
 
         // Act & Assert
         server.withPropertyValues(gatewayKey).run(app -> assertThat(app).hasFailed());

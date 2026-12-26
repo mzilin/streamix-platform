@@ -15,9 +15,6 @@ app:
     - path: profiles
       service: USERS_PROFILE
 
-    - path: watchlist
-      service: USERS_WATCHLIST
-
     - path: media
       service: MEDIA_CATALOG
 

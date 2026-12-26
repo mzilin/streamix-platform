@@ -29,7 +29,7 @@ eureka:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: gateway-identity-key
+      core-gateway: gateway-identity-key
       users-account: account-identity-key
     outbound-keys:
       users-account: identity-account-key

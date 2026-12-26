@@ -1,5 +1,12 @@
 package com.mariuszilinskas.streamix.catalog;
 
 public enum StreamixCluster {
-    INFRA, AUTH, USERS, MEDIA, DISCOVERY, STREAMING, BILLING, COMMS
+    CORE,
+    USERS,
+    AUTH,
+    BILLING,
+    COMMS,
+    DISCOVERY,
+    MEDIA,
+    STREAMING
 }

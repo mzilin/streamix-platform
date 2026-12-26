@@ -38,7 +38,7 @@ eureka:
 streamix:
   security:
     inbound-keys:
-      infra-gateway: ${GATEWAY_SESSION_API_KEY}
+      core-gateway: ${GATEWAY_SESSION_API_KEY}
       auth-identity: ${IDENTITY_SESSION_API_KEY}
     outbound-keys:
       users-account: ${SESSION_ACCOUNT_API_KEY}

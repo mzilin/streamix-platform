@@ -13,7 +13,6 @@ streamix:
       auth-session: dummy-auth-key
       users-account: dummy-users-key
       users-profile: dummy-users-key
-      users-watchlist: dummy-users-key
       media-catalog: dummy-media-key
       discovery-search: dummy-discovery-key
       streaming-playback: dummy-streaming-key
