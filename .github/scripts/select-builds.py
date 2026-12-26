@@ -43,6 +43,8 @@ def select(projects, paths):
             full_build = True
         elif path in BUILD_WORKFLOW_GROUPS:
             selected_groups.add(BUILD_WORKFLOW_GROUPS[path])
+        elif path in ("gradlew", "gradlew.bat") or path.startswith("gradle/wrapper/"):
+            selected_groups.add("libraries")
         elif path.startswith("libraries/"):
             full_build = True
         else:
@@ -52,7 +54,7 @@ def select(projects, paths):
                 if project in projects:
                     selected.add(project)
 
-    outputs = {"libraries": full_build}
+    outputs = {"libraries": full_build or "libraries" in selected_groups}
     for group in APPLICATIONS:
         candidates = projects if full_build or group in selected_groups else selected
         outputs[group] = sorted(p for p in candidates if p.startswith(group + "/"))

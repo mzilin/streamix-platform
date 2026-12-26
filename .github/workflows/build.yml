@@ -51,8 +51,7 @@ jobs:
       - uses: ./.github/actions/setup-java
 
       - name: Compile and Test
-        working-directory: libraries
-        run: ./gradlew build --no-daemon
+        run: ./gradlew -p libraries build --no-daemon
 
   services:
     name: Build Services
