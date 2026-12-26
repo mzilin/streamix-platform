@@ -1,6 +1,5 @@
 # Streamix – Discovery Service
 
-![Build](https://img.shields.io/github/actions/workflow/status/mzilin/streamix-infra-discovery/build.yml?label=Build&logo=github&logoColor=white&style=flat)
 ![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
 
 

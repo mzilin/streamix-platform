@@ -1,7 +1,5 @@
 # Streamix – Profile Service
 
-![Build](https://img.shields.io/github/actions/workflow/status/mzilin/streamix-users-profile/build.yml?label=Build&logo=github&logoColor=white&style=flat)
-![Coverage](https://img.shields.io/codecov/c/github/mzilin/streamix-users-profile?label=Coverage&logo=codecov&logoColor=white&style=flat)
 ![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
 
 
@@ -90,10 +88,6 @@ This project relies on a set of key libraries and frameworks that support its co
   - **Mockito**: Allows mocking and stubbing dependencies to isolate components during testing.
   - **H2**: In-memory relational database used for fast, isolated integration tests.
   - **Spring Kafka Test**: Provides embedded Kafka broker support for testing Kafka consumers and producers.
-
-- **Code Quality**
-  - **Jacoco**: Generates code coverage reports for ensuring test completeness.
-
 
 ## Setting Up Your Environment
 
@@ -203,7 +197,6 @@ All endpoints are served on port `8111`.
 This project uses **GitHub Actions** to automate the build, test and deployment processes, ensuring continuous integration and delivery.
 
 - The **Build** workflow runs on every push and pull request to the `main` branch. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
-- The **Codecov** workflow runs on pushes to the main branch, where it executes tests, generates a Jacoco coverage report and uploads the results to Codecov.
 - Finally, a **Deploy** workflow is triggered when a pull request is merged into the `prod` branch. It builds a Docker image of the microservice, pushes it to the **AWS ECR** container registry and deploys it to the **AWS ECS** environment.
 
 Branch protections and **GitHub Secrets** are used to manage credentials and safeguard the CI/CD pipelines.
