@@ -34,7 +34,7 @@ class GatewayRoutesTest {
 
     @ParameterizedTest
     @CsvSource({"auth, auth-identity", "accounts, auth-identity", "sessions, auth-session", "users, users-account",
-            "profiles, users-profile", "watchlist, users-watchlist", "media, media-catalog", "search, discovery-search",
+            "profiles, users-profile", "media, media-catalog", "search, discovery-search",
             "playback, streaming-playback", "watch-history, streaming-watch-history", "payments, billing-payments",
             "subscriptions, billing-subscriptions"})
     void usesCatalogDestinationAndReplacesUntrustedCredentials(String path, String target) {

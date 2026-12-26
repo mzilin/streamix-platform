@@ -156,7 +156,6 @@ The following environment variables must be set before running the service:
 | `GATEWAY_SESSION_API_KEY` | API key for calls to Session |
 | `GATEWAY_ACCOUNT_API_KEY` | API key for calls to Account |
 | `GATEWAY_PROFILE_API_KEY` | API key for calls to Profile |
-| `USERS_CLUSTER_KEY` | API key for calls to Watchlist |
 | `MEDIA_CLUSTER_KEY`    | API key for the Media cluster                |
 | `DISCOVERY_CLUSTER_KEY`| API key for the Discovery cluster            |
 | `STREAMING_CLUSTER_KEY`| API key for the Streaming cluster            |

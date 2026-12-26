@@ -18,11 +18,11 @@ public enum StreamixService {
     AUTH_SESSION("auth-session", AUTH),
     BILLING_PAYMENTS("billing-payments", BILLING),
     BILLING_SUBSCRIPTIONS("billing-subscriptions", BILLING),
-    COMMS_EMAIL("comms-email", COMMS);
+    COMMS_EMAIL("comms-email", COMMS),
     DISCOVERY_SEARCH("discovery-search", DISCOVERY),
     MEDIA_CATALOG("media-catalog", MEDIA),
     STREAMING_PLAYBACK("streaming-playback", STREAMING),
-    STREAMING_WATCH_HISTORY("streaming-watch-history", STREAMING),
+    STREAMING_WATCH_HISTORY("streaming-watch-history", STREAMING);
 
     private static final Map<String, StreamixService> BY_ID = Arrays.stream(values()).collect(
             Collectors.toUnmodifiableMap(StreamixService::id, Function.identity())
