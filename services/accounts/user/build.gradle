@@ -20,16 +20,8 @@ configurations {
 }
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven { url 'https://packages.confluent.io/maven/' }
-    maven {
-        url = uri('https://maven.pkg.github.com/mzilin/streamix-libraries')
-        credentials {
-            username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-            password = project.findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
-        }
-    }
 }
 
 ext {

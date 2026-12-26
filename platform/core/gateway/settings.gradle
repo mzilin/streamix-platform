@@ -1,1 +1,3 @@
 rootProject.name = 'streamix-infra-gateway'
+
+includeBuild('../../../libraries')

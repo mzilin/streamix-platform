@@ -1,1 +1,3 @@
 rootProject.name = 'streamix-users-profile'
+
+includeBuild('../../../libraries')
