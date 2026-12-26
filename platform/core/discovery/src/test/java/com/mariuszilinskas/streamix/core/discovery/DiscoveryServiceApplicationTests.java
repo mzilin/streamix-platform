@@ -1,4 +1,4 @@
-package com.mariuszilinskas.streamix.infra.discovery;
+package com.mariuszilinskas.streamix.core.discovery;
 
 import com.netflix.eureka.EurekaServerContext;
 import com.netflix.eureka.registry.PeerAwareInstanceRegistry;
