@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.infra.gateway.filter;
 
-import com.mariuszilinskas.streamix.infra.gateway.properties.AppProperties;
 import com.mariuszilinskas.streamix.infra.gateway.dto.JwtPayload;
+import com.mariuszilinskas.streamix.infra.gateway.properties.AppProperties;
 import com.mariuszilinskas.streamix.infra.gateway.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -60,24 +60,20 @@ public class AuthenticationFilter implements WebFilter {
         var authentication = new UsernamePasswordAuthenticationToken(userId, null, authorities);
         log.info("Set security context {}", payload);
 
-        ServerWebExchange mutatedExchange = exchange.mutate()
-                .request(r -> r.headers(h -> {
-                    h.set(USER_ID_HEADER, userId);
-                    if (primaryRole != null) {
-                        h.set(USER_ROLE_HEADER, primaryRole);
-                    }
-                }))
-                .build();
+        ServerWebExchange mutatedExchange = exchange.mutate().request(r -> r.headers(h -> {
+            h.set(USER_ID_HEADER, userId);
+            if (primaryRole != null) {
+                h.set(USER_ROLE_HEADER, primaryRole);
+            }
+        })).build();
 
-        return chain.filter(mutatedExchange)
-                .contextWrite(ctx -> {
-                    Map<String, String> merged = new HashMap<>(
-                            Objects.requireNonNull(ctx.getOrDefault(MDC_CONTEXT_KEY, Map.of()))
-                    );
-                    merged.put(MDC_USER_ID, userId);
-                    return ctx.put(MDC_CONTEXT_KEY, merged);
-                })
-                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
+        return chain.filter(mutatedExchange).contextWrite(ctx -> {
+            Map<String, String> merged = new HashMap<>(
+                    Objects.requireNonNull(ctx.getOrDefault(MDC_CONTEXT_KEY, Map.of()))
+            );
+            merged.put(MDC_USER_ID, userId);
+            return ctx.put(MDC_CONTEXT_KEY, merged);
+        }).contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
     }
 
     private boolean isPublicPath(ServerHttpRequest request) {
@@ -89,22 +85,20 @@ public class AuthenticationFilter implements WebFilter {
             case "PUT" -> security.publicPutPaths();
             default -> List.of();
         };
-        return Stream.concat(methodPaths.stream(), security.anyMethodPaths().stream())
-                .map(PathPatternParser.defaultInstance::parse)
-                .anyMatch(pattern -> pattern.matches(path));
+        return Stream.concat(methodPaths.stream(), security.anyMethodPaths().stream()).map(
+                PathPatternParser.defaultInstance::parse
+        ).anyMatch(pattern -> pattern.matches(path));
     }
 
     private List<GrantedAuthority> extractAuthorities(JwtPayload payload) {
         List<GrantedAuthority> authorities = new ArrayList<>();
         if (payload.roles() != null) {
-            authorities.addAll(payload.roles().stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                    .toList());
+            authorities.addAll(
+                    payload.roles().stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).toList()
+            );
         }
         if (payload.authorities() != null) {
-            authorities.addAll(payload.authorities().stream()
-                    .map(SimpleGrantedAuthority::new)
-                    .toList());
+            authorities.addAll(payload.authorities().stream().map(SimpleGrantedAuthority::new).toList());
         }
         return authorities;
     }

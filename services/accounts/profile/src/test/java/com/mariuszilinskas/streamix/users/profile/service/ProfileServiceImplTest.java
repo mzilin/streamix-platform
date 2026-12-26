@@ -56,11 +56,7 @@ public class ProfileServiceImplTest {
         profile2 = new Profile(userId);
         profile2.updateProfile("Profile 2", avatar, true);
 
-        request = new UserProfileRequest(
-                profile.getProfileName(),
-                avatarId,
-                profile.isKid()
-        );
+        request = new UserProfileRequest(profile.getProfileName(), avatarId, profile.isKid());
     }
 
     // ------------------------------------
@@ -168,7 +164,10 @@ public class ProfileServiceImplTest {
         when(profileRepository.findByIdAndUserId(nonExistentProfileId, userId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> profileService.getUserProfile(userId, nonExistentProfileId));
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> profileService.getUserProfile(userId, nonExistentProfileId)
+        );
 
         verify(profileRepository, times(1)).findByIdAndUserId(nonExistentProfileId, userId);
     }
@@ -182,7 +181,9 @@ public class ProfileServiceImplTest {
         UserProfileRequest updateRequest = new UserProfileRequest("Updated Profile", avatarId, true);
 
         when(profileRepository.findByIdAndUserId(profileId, userId)).thenReturn(Optional.of(profile));
-        when(profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId)).thenReturn(false);
+        when(
+                profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId)
+        ).thenReturn(false);
         when(avatarService.getAvatar(updateRequest.avatarId())).thenReturn(avatar);
         when(profileRepository.save(captor.capture())).thenReturn(profile);
 
@@ -193,7 +194,11 @@ public class ProfileServiceImplTest {
         assertNotNull(response);
 
         verify(profileRepository, times(1)).findByIdAndUserId(profileId, userId);
-        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(
+                userId,
+                updateRequest.profileName(),
+                profileId
+        );
         verify(avatarService, times(1)).getAvatar(avatarId);
         verify(profileRepository, times(1)).save(captor.capture());
 
@@ -207,7 +212,9 @@ public class ProfileServiceImplTest {
     void testUpdateUserProfile_SameName_Success() {
         // Arrange
         when(profileRepository.findByIdAndUserId(profileId, userId)).thenReturn(Optional.of(profile));
-        when(profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, request.profileName(), profileId)).thenReturn(false);
+        when(
+                profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, request.profileName(), profileId)
+        ).thenReturn(false);
         when(avatarService.getAvatar(request.avatarId())).thenReturn(avatar);
         when(profileRepository.save(any(Profile.class))).thenReturn(profile);
 
@@ -216,7 +223,11 @@ public class ProfileServiceImplTest {
 
         // Assert
         assertNotNull(response);
-        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(userId, request.profileName(), profileId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(
+                userId,
+                request.profileName(),
+                profileId
+        );
         verify(profileRepository, times(1)).save(any(Profile.class));
     }
 
@@ -226,13 +237,22 @@ public class ProfileServiceImplTest {
         UserProfileRequest updateRequest = new UserProfileRequest(profile2.getProfileName(), avatarId, false);
 
         when(profileRepository.findByIdAndUserId(profileId, userId)).thenReturn(Optional.of(profile));
-        when(profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId)).thenReturn(true);
+        when(
+                profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId)
+        ).thenReturn(true);
 
         // Act & Assert
-        assertThrows(EntityExistsException.class, () -> profileService.updateUserProfile(userId, profileId, updateRequest));
+        assertThrows(
+                EntityExistsException.class,
+                () -> profileService.updateUserProfile(userId, profileId, updateRequest)
+        );
 
         verify(profileRepository, times(1)).findByIdAndUserId(profileId, userId);
-        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(
+                userId,
+                updateRequest.profileName(),
+                profileId
+        );
         verify(avatarService, never()).getAvatar(any(UUID.class));
         verify(profileRepository, never()).save(any(Profile.class));
     }
@@ -244,10 +264,17 @@ public class ProfileServiceImplTest {
         when(profileRepository.findByIdAndUserId(nonExistentProfileId, userId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> profileService.updateUserProfile(userId, nonExistentProfileId, request));
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> profileService.updateUserProfile(userId, nonExistentProfileId, request)
+        );
 
         verify(profileRepository, times(1)).findByIdAndUserId(nonExistentProfileId, userId);
-        verify(profileRepository, never()).existsByUserIdAndProfileNameAndIdNot(any(UUID.class), anyString(), any(UUID.class));
+        verify(profileRepository, never()).existsByUserIdAndProfileNameAndIdNot(
+                any(UUID.class),
+                anyString(),
+                any(UUID.class)
+        );
         verify(avatarService, never()).getAvatar(any(UUID.class));
         verify(profileRepository, never()).save(any(Profile.class));
     }
@@ -278,7 +305,10 @@ public class ProfileServiceImplTest {
         when(profileRepository.findByIdAndUserId(nonExistentAvatarId, userId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> profileService.deleteUserProfile(userId, nonExistentAvatarId));
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> profileService.deleteUserProfile(userId, nonExistentAvatarId)
+        );
 
         // Assert
         verify(profileRepository, times(1)).findByIdAndUserId(nonExistentAvatarId, userId);

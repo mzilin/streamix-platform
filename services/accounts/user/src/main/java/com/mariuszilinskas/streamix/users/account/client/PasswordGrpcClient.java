@@ -21,17 +21,13 @@ public class PasswordGrpcClient {
 
     public void verifyPassword(UUID userId, String password) {
         try {
-            var request = VerifyPasswordRequest.newBuilder()
-                    .setUserId(userId.toString())
-                    .setPassword(password)
-                    .build();
+            var request = VerifyPasswordRequest.newBuilder().setUserId(userId.toString()).setPassword(password).build();
             stub.verifyPassword(request);
         } catch (StatusRuntimeException ex) {
             if (ex.getStatus().getCode() == Status.Code.UNAUTHENTICATED) {
                 throw new PasswordValidationException();
             }
-            log.error("gRPC failure verifying password [userId: '{}'], status: {}",
-                    userId, ex.getStatus().getCode());
+            log.error("gRPC failure verifying password [userId: '{}'], status: {}", userId, ex.getStatus().getCode());
             throw new ServiceUnavailableException("Identity", ex);
         }
     }

@@ -33,17 +33,16 @@ public final class GrpcApiKeyServerInterceptor implements ServerInterceptor {
 
         if ((apiKey != null && apiKey.startsWith("${"))
                 || !inboundApiKeyService.isValidApiKey(callerServiceName, apiKey)) {
-            call.close(
-                    Status.UNAUTHENTICATED.withDescription("Invalid or missing gRPC credentials"),
-                    new Metadata()
-            );
-            return new ServerCall.Listener<>() {};
+            call.close(Status.UNAUTHENTICATED.withDescription("Invalid or missing gRPC credentials"), new Metadata());
+            return new ServerCall.Listener<>() {
+            };
         }
 
         String method = call.getMethodDescriptor().getFullMethodName();
         if (!callersByMethod.getOrDefault(method, Set.of()).contains(callerServiceName)) {
             call.close(Status.PERMISSION_DENIED, new Metadata());
-            return new ServerCall.Listener<>() {};
+            return new ServerCall.Listener<>() {
+            };
         }
 
         return next.startCall(call, headers);

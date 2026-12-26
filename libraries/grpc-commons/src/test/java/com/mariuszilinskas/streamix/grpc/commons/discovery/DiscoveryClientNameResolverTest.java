@@ -1,6 +1,5 @@
 package com.mariuszilinskas.streamix.grpc.commons.discovery;
 
-import io.grpc.EquivalentAddressGroup;
 import io.grpc.NameResolver;
 import io.grpc.Status;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,27 +34,28 @@ class DiscoveryClientNameResolverTest {
 
     @BeforeEach
     void setUp() {
-        resolver = new DiscoveryClientNameResolver(
-                "my-service", discoveryClient, Runnable::run, Runnable::run
-        );
+        resolver = new DiscoveryClientNameResolver("my-service", discoveryClient, Runnable::run, Runnable::run);
     }
 
     @Test
     void neverRoutesToHttpPort() {
         // Arrange
-        when(discoveryClient.getInstances("my-service")).thenReturn(List.of(
-                instance("10.0.0.1", 8080, null),
-                instance("10.0.0.2", 8080, Map.of()),
-                instance("10.0.0.3", 8080, Map.of("gRPC_port", "65536")),
-                instance("10.0.0.4", 8080, Map.of("gRPC_port", "oops"))
-        ));
+        when(discoveryClient.getInstances("my-service")).thenReturn(
+                List.of(
+                        instance("10.0.0.1", 8080, null),
+                        instance("10.0.0.2", 8080, Map.of()),
+                        instance("10.0.0.3", 8080, Map.of("gRPC_port", "65536")),
+                        instance("10.0.0.4", 8080, Map.of("gRPC_port", "oops"))
+                )
+        );
 
         // Act
         resolver.start(listener);
 
         // Assert
-        verify(listener).onError(org.mockito.ArgumentMatchers.argThat(
-                status -> status.getCode() == Status.Code.UNAVAILABLE));
+        verify(listener).onError(
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE)
+        );
     }
 
     @Test
@@ -87,7 +87,9 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         NameResolver.ResolutionResult result = captureResult();
-        InetSocketAddress addr = (InetSocketAddress) result.getAddressesOrError().getValue().get(0).getAddresses().get(0);
+        InetSocketAddress addr = (InetSocketAddress) result.getAddressesOrError().getValue().get(0).getAddresses().get(
+                0
+        );
 
         // Assert
         assertThat(addr.getPort()).isEqualTo(9090);
@@ -116,8 +118,9 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         // Assert
-        verify(listener).onError(org.mockito.ArgumentMatchers.argThat(
-                status -> status.getCode() == Status.Code.UNAVAILABLE));
+        verify(listener).onError(
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE)
+        );
     }
 
     @Test
@@ -158,17 +161,16 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         // Assert
-        verify(listener).onError(org.mockito.ArgumentMatchers.argThat(
-                status -> status.getCode() == Status.Code.UNAVAILABLE));
+        verify(listener).onError(
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE)
+        );
     }
 
     @Test
     void shutdownDiscardsResultsQueuedForTheChannel() {
         // Arrange
         var callbacks = new java.util.ArrayDeque<Runnable>();
-        resolver = new DiscoveryClientNameResolver(
-                "my-service", discoveryClient, Runnable::run, callbacks::add
-        );
+        resolver = new DiscoveryClientNameResolver("my-service", discoveryClient, Runnable::run, callbacks::add);
 
         // Act
         resolver.start(listener);
@@ -186,14 +188,21 @@ class DiscoveryClientNameResolverTest {
     }
 
     private NameResolver.ResolutionResult captureResult() {
-        ArgumentCaptor<NameResolver.ResolutionResult> captor = ArgumentCaptor.forClass(NameResolver.ResolutionResult.class);
+        ArgumentCaptor<NameResolver.ResolutionResult> captor = ArgumentCaptor.forClass(
+                NameResolver.ResolutionResult.class
+        );
         verify(listener).onResult2(captor.capture());
         return captor.getValue();
     }
 
     private ServiceInstance instance(String host, int port, Map<String, String> metadata) {
         return new org.springframework.cloud.client.DefaultServiceInstance(
-                "id", "my-service", host, port, false, metadata
+                "id",
+                "my-service",
+                host,
+                port,
+                false,
+                metadata
         );
     }
 }

@@ -8,8 +8,8 @@ import com.mariuszilinskas.streamix.users.account.dto.request.InternalRegistrati
 import com.mariuszilinskas.streamix.users.account.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.users.account.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.users.account.mapper.UserMapper;
-import com.mariuszilinskas.streamix.users.account.model.UserStatus;
 import com.mariuszilinskas.streamix.users.account.model.User;
+import com.mariuszilinskas.streamix.users.account.model.UserStatus;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,8 +25,8 @@ import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -61,13 +61,7 @@ public class UserServiceImplTest {
         createdAt = Instant.parse("2024-01-01T00:00:00Z");
         Instant updatedAt = Instant.parse("2024-06-01T00:00:00Z");
 
-        createUserRequest = new InternalRegistrationRequest(
-                UUID.randomUUID(),
-                "John",
-                "Doe",
-                email,
-                "United Kingdom"
-        );
+        createUserRequest = new InternalRegistrationRequest(UUID.randomUUID(), "John", "Doe", email, "United Kingdom");
 
         user = new User(
                 userId,
@@ -97,9 +91,7 @@ public class UserServiceImplTest {
         stubEncryption();
         stubDecryption();
         when(deterministicHashService.hash(createUserRequest.email())).thenReturn(emailHash);
-        when(userRepository.saveAndFlush(any(User.class))).thenAnswer(
-                invocation -> invocation.getArgument(0)
-        );
+        when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
         UserResponse response = userService.createUser(createUserRequest);
@@ -248,14 +240,10 @@ public class UserServiceImplTest {
 
         var emailRequest = new UpdateEmailRequest(newEmail, password);
 
-        doThrow(new PasswordValidationException())
-                .when(passwordGrpcClient).verifyPassword(userId, password);
+        doThrow(new PasswordValidationException()).when(passwordGrpcClient).verifyPassword(userId, password);
 
         // Act & Assert
-        assertThrows(
-                PasswordValidationException.class,
-                () -> userService.updateUserEmail(userId, emailRequest)
-        );
+        assertThrows(PasswordValidationException.class, () -> userService.updateUserEmail(userId, emailRequest));
 
         // Assert
         verify(passwordGrpcClient, times(1)).verifyPassword(userId, password);
@@ -273,10 +261,7 @@ public class UserServiceImplTest {
         when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> userService.updateUserEmail(nonExistentId, emailRequest)
-        );
+        assertThrows(ResourceNotFoundException.class, () -> userService.updateUserEmail(nonExistentId, emailRequest));
 
         // Assert
         verify(passwordGrpcClient).verifyPassword(nonExistentId, emailRequest.password());
@@ -299,10 +284,7 @@ public class UserServiceImplTest {
         when(userRepository.existsByEmailHash(newEmailHash)).thenReturn(true);
 
         // Act & Assert
-        assertThrows(
-                RegistrationConflictException.class,
-                () -> userService.updateUserEmail(userId, emailRequest)
-        );
+        assertThrows(RegistrationConflictException.class, () -> userService.updateUserEmail(userId, emailRequest));
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
@@ -403,10 +385,7 @@ public class UserServiceImplTest {
         when(userRepository.findById(nonExistentUserEId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> userService.getUserAuthDetailsByUserId(nonExistentUserEId)
-        );
+        assertThrows(ResourceNotFoundException.class, () -> userService.getUserAuthDetailsByUserId(nonExistentUserEId));
 
         // Assert
         verify(userRepository, times(1)).findById(nonExistentUserEId);
@@ -421,13 +400,15 @@ public class UserServiceImplTest {
     }
 
     private void stubEncryption() {
-        when(encryptionService.encrypt(anyString()))
-                .thenAnswer(invocation -> "enc:" + invocation.<String>getArgument(0));
+        when(encryptionService.encrypt(anyString())).thenAnswer(
+                invocation -> "enc:" + invocation.<String>getArgument(0)
+        );
     }
 
     private void stubDecryption() {
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring("enc:".length()));
+        when(encryptionService.decrypt(anyString())).thenAnswer(
+                invocation -> invocation.<String>getArgument(0).substring("enc:".length())
+        );
     }
 
 }

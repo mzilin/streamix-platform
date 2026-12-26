@@ -15,9 +15,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.grpc.server.GlobalServerInterceptor;
 import org.springframework.grpc.server.GrpcServerFactory;
 
-@AutoConfiguration(
-        afterName = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration"
-)
+@AutoConfiguration(afterName = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration")
 @ConditionalOnClass({GlobalServerInterceptor.class, GrpcServerFactory.class})
 @ConditionalOnProperty(name = "spring.grpc.server.enabled", matchIfMissing = true)
 @ConditionalOnBean(GrpcServerFactory.class)
@@ -27,9 +25,7 @@ public class StreamixGrpcServerAutoConfiguration {
     @Bean
     @GlobalServerInterceptor
     @Order(1)
-    GrpcApiKeyServerInterceptor grpcApiKeyServerInterceptor(
-            GrpcAccessPolicy policy, InboundApiKeyService inbound
-    ) {
+    GrpcApiKeyServerInterceptor grpcApiKeyServerInterceptor(GrpcAccessPolicy policy, InboundApiKeyService inbound) {
         return new GrpcApiKeyServerInterceptor(inbound, policy.callersByMethod());
     }
 

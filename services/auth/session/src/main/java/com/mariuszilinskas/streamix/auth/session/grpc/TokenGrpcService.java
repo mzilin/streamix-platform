@@ -29,13 +29,10 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
     private final SessionService sessionService;
 
     @Override
-    public void issueTokens(
-            IssueTokensRequest request, StreamObserver<IssueTokensResponse> responseObserver
-    ) {
+    public void issueTokens(IssueTokensRequest request, StreamObserver<IssueTokensResponse> responseObserver) {
         if (request.getUserId().isBlank()) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id " + CANNOT_BE_BLANK)
-                            .asRuntimeException()
+                    Status.INVALID_ARGUMENT.withDescription("user_id " + CANNOT_BE_BLANK).asRuntimeException()
             );
             return;
         }
@@ -47,12 +44,10 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
                 responseObserver.onError(Status.INVALID_ARGUMENT.asRuntimeException());
                 return;
             }
-            List<UserRole> roles = request.getRolesList().stream()
-                    .map(TokenGrpcService::toJavaRole)
-                    .toList();
-            List<UserAuthority> authorities = request.getAuthoritiesList().stream()
-                    .map(TokenGrpcService::toJavaAuthority)
-                    .toList();
+            List<UserRole> roles = request.getRolesList().stream().map(TokenGrpcService::toJavaRole).toList();
+            List<UserAuthority> authorities = request.getAuthoritiesList().stream().map(
+                    TokenGrpcService::toJavaAuthority
+            ).toList();
             UserStatus status = toJavaStatus(request.getStatus());
 
             authDetails = new AuthDetails(userId, roles, authorities, status);
@@ -64,10 +59,9 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
         try {
             TokenIssueResponse result = sessionService.issueTokens(authDetails);
 
-            var response = IssueTokensResponse.newBuilder()
-                    .setAccessToken(result.accessToken())
-                    .setRefreshToken(result.refreshToken())
-                    .build();
+            var response = IssueTokensResponse.newBuilder().setAccessToken(result.accessToken()).setRefreshToken(
+                    result.refreshToken()
+            ).build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
         } catch (UserStatusAccessException e) {
@@ -78,9 +72,7 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
         }
     }
 
-    private static UserRole toJavaRole(
-            com.mariuszilinskas.streamix.contracts.grpc.user.UserRole role
-    ) {
+    private static UserRole toJavaRole(com.mariuszilinskas.streamix.contracts.grpc.user.UserRole role) {
         return switch (role) {
             case USER_ROLE_USER -> UserRole.USER;
             case USER_ROLE_ADMIN -> UserRole.ADMIN;
@@ -97,9 +89,7 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
         };
     }
 
-    private static UserStatus toJavaStatus(
-            com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus status
-    ) {
+    private static UserStatus toJavaStatus(com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus status) {
         return switch (status) {
             case USER_STATUS_PENDING -> UserStatus.PENDING;
             case USER_STATUS_ACTIVE -> UserStatus.ACTIVE;

@@ -54,12 +54,7 @@ public class VerificationToken {
         this.expiresAt = expiresAt;
     }
 
-    public void rotate(
-            String tokenHash,
-            String encryptedFirstName,
-            String encryptedEmail,
-            Instant expiresAt
-    ) {
+    public void rotate(String tokenHash, String encryptedFirstName, String encryptedEmail, Instant expiresAt) {
         this.tokenHash = tokenHash;
         this.encryptedFirstName = encryptedFirstName;
         this.encryptedEmail = encryptedEmail;

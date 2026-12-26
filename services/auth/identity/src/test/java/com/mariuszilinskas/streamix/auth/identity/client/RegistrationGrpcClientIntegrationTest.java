@@ -47,12 +47,11 @@ class RegistrationGrpcClientIntegrationTest {
         request = new AccountRegistrationRequest(UUID.randomUUID(), "ALEX", "Smith", "ALEX@example.org", "GB");
         expectedResponse = new AccountRegistrationResponse(UUID.randomUUID(), "alex@example.org", "Alex");
         downstreamStatus = Status.OK;
-        var reply = RegisterUserResponse.newBuilder()
-                .setUserId(expectedResponse.userId().toString())
-                .setEmail(expectedResponse.email())
-                .setFirstName(expectedResponse.firstName())
-                .build();
+        var reply = RegisterUserResponse.newBuilder().setUserId(expectedResponse.userId().toString()).setEmail(
+                expectedResponse.email()
+        ).setFirstName(expectedResponse.firstName()).build();
         var account = new RegistrationServiceGrpc.RegistrationServiceImplBase() {
+
             @Override
             public void registerUser(RegisterUserRequest incoming, StreamObserver<RegisterUserResponse> observer) {
                 receivedRequest = incoming;
@@ -65,10 +64,9 @@ class RegistrationGrpcClientIntegrationTest {
                 }
             }
         };
-        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
-                .addService(account)
-                .build()
-                .start();
+        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(
+                account
+        ).build().start();
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         var stub = RegistrationServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS);
         client = new RegistrationGrpcClient(stub);
@@ -87,13 +85,11 @@ class RegistrationGrpcClientIntegrationTest {
     @Test
     void mapsRegistrationRequestAndResponse() {
         // Arrange
-        var expectedRequest = RegisterUserRequest.newBuilder()
-                .setRegistrationId(request.registrationId().toString())
-                .setFirstName(request.firstName())
-                .setLastName(request.lastName())
-                .setEmail(request.email())
-                .setCountry(request.country())
-                .build();
+        var expectedRequest = RegisterUserRequest.newBuilder().setRegistrationId(
+                request.registrationId().toString()
+        ).setFirstName(request.firstName()).setLastName(request.lastName()).setEmail(request.email()).setCountry(
+                request.country()
+        ).build();
 
         // Act
         var response = client.registerUser(request);
@@ -120,7 +116,8 @@ class RegistrationGrpcClientIntegrationTest {
                 arguments(Status.ALREADY_EXISTS, DuplicateRegistrationException.class),
                 arguments(Status.UNAUTHENTICATED, DownstreamServiceException.class),
                 arguments(Status.PERMISSION_DENIED, DownstreamServiceException.class),
-                arguments(Status.UNAVAILABLE, AccountServiceUnavailableException.class));
+                arguments(Status.UNAVAILABLE, AccountServiceUnavailableException.class)
+        );
     }
 
 }

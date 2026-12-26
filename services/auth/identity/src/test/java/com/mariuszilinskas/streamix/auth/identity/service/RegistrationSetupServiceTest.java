@@ -166,21 +166,13 @@ class RegistrationSetupServiceTest {
     @Test
     void stopsVerificationSetupWhenPasswordSetupFails() {
         // Arrange
-        doThrow(EntityExistsException.class)
-                .when(passwordService).setupPassword(userId, passwordHash);
+        doThrow(EntityExistsException.class).when(passwordService).setupPassword(userId, passwordHash);
 
         // Act & Assert
-        assertThrows(
-                EntityExistsException.class,
-                () -> registrationSetupService.setupAndQueue(operationId)
-        );
+        assertThrows(EntityExistsException.class, () -> registrationSetupService.setupAndQueue(operationId));
 
         // Assert
-        verifyNoInteractions(
-                tokenGenerationService,
-                verificationTokenRepository,
-                rabbitMqOutboxService
-        );
+        verifyNoInteractions(tokenGenerationService, verificationTokenRepository, rabbitMqOutboxService);
         verify(registrationRepository, never()).save(registration);
         assertEquals(RegistrationState.ACCOUNT_CREATED, registration.getState());
     }
@@ -198,10 +190,7 @@ class RegistrationSetupServiceTest {
         );
 
         // Act & Assert
-        assertThrows(
-                DataIntegrityViolationException.class,
-                () -> registrationSetupService.setupAndQueue(operationId)
-        );
+        assertThrows(DataIntegrityViolationException.class, () -> registrationSetupService.setupAndQueue(operationId));
 
         // Assert
         verify(passwordService).setupPassword(userId, passwordHash);

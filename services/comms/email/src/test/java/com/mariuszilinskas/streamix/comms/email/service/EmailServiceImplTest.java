@@ -9,10 +9,10 @@ import com.mariuszilinskas.streamix.comms.email.model.EmailLogStatus;
 import com.mariuszilinskas.streamix.comms.email.model.EmailTemplate;
 import com.mariuszilinskas.streamix.comms.email.properties.EmailProperties;
 import com.mariuszilinskas.streamix.comms.email.repository.EmailLogRepository;
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -63,34 +63,21 @@ public class EmailServiceImplTest {
     void setup() {
         when(emailProperties.fromEmail()).thenReturn("noreply@example.com");
         when(templateEngine.process(anyString(), any(Context.class))).thenReturn("Mock template content");
-        when(fieldEncryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> "decrypted-" + invocation.getArgument(0));
+        when(fieldEncryptionService.decrypt(anyString())).thenAnswer(
+                invocation -> "decrypted-" + invocation.getArgument(0)
+        );
     }
 
     private VerificationEmailRequested createVerificationRequest() {
-        return new VerificationEmailRequested(
-                USER_ID,
-                FIRST_NAME,
-                EMAIL,
-                VERIFICATION_TOKEN
-        );
+        return new VerificationEmailRequested(USER_ID, FIRST_NAME, EMAIL, VERIFICATION_TOKEN);
     }
 
     private WelcomeEmailRequested createWelcomeRequest() {
-        return new WelcomeEmailRequested(
-                USER_ID,
-                FIRST_NAME,
-                EMAIL
-        );
+        return new WelcomeEmailRequested(USER_ID, FIRST_NAME, EMAIL);
     }
 
     private PasswordResetEmailRequested createPasswordResetRequest() {
-        return new PasswordResetEmailRequested(
-                USER_ID,
-                FIRST_NAME,
-                EMAIL,
-                RESET_TOKEN
-        );
+        return new PasswordResetEmailRequested(USER_ID, FIRST_NAME, EMAIL, RESET_TOKEN);
     }
 
     @Test
@@ -104,10 +91,7 @@ public class EmailServiceImplTest {
 
         // Assert
         verify(sesClient, times(1)).sendEmail(any(SendEmailRequest.class));
-        verify(templateEngine, times(1)).process(
-                eq(EmailTemplate.VERIFY_ACCOUNT.getTemplate()),
-                any(Context.class)
-        );
+        verify(templateEngine, times(1)).process(eq(EmailTemplate.VERIFY_ACCOUNT.getTemplate()), any(Context.class));
         verify(emailLogRepository, times(1)).save(any(EmailLog.class));
     }
 
@@ -155,10 +139,7 @@ public class EmailServiceImplTest {
         EmailLog savedLog = logCaptor.getValue();
 
         assertEquals(USER_ID, savedLog.getUserId());
-        assertEquals(
-                VerificationEmailRequested.class.getSimpleName(),
-                savedLog.getType()
-        );
+        assertEquals(VerificationEmailRequested.class.getSimpleName(), savedLog.getType());
         assertEquals(EmailLogStatus.SENT, savedLog.getStatus());
         assertNotNull(savedLog.getCreatedAt());
     }
@@ -173,10 +154,7 @@ public class EmailServiceImplTest {
 
         // Assert
         verify(sesClient, times(1)).sendEmail(any(SendEmailRequest.class));
-        verify(templateEngine, times(1)).process(
-                eq(EmailTemplate.WELCOME.getTemplate()),
-                any(Context.class)
-        );
+        verify(templateEngine, times(1)).process(eq(EmailTemplate.WELCOME.getTemplate()), any(Context.class));
         verify(emailLogRepository, times(1)).save(any(EmailLog.class));
     }
 
@@ -191,10 +169,7 @@ public class EmailServiceImplTest {
         // Assert
         ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
 
-        verify(templateEngine, times(1)).process(
-                eq(EmailTemplate.WELCOME.getTemplate()),
-                contextCaptor.capture()
-        );
+        verify(templateEngine, times(1)).process(eq(EmailTemplate.WELCOME.getTemplate()), contextCaptor.capture());
 
         Context context = contextCaptor.getValue();
 
@@ -218,10 +193,7 @@ public class EmailServiceImplTest {
         EmailLog savedLog = logCaptor.getValue();
 
         assertEquals(USER_ID, savedLog.getUserId());
-        assertEquals(
-                WelcomeEmailRequested.class.getSimpleName(),
-                savedLog.getType()
-        );
+        assertEquals(WelcomeEmailRequested.class.getSimpleName(), savedLog.getType());
         assertEquals(EmailLogStatus.SENT, savedLog.getStatus());
     }
 
@@ -249,7 +221,9 @@ public class EmailServiceImplTest {
     void sendWelcomeEmail_whenSesFails_persistsFailedLog() {
         // Arrange
         WelcomeEmailRequested request = createWelcomeRequest();
-        doThrow(new AmazonSimpleEmailServiceException("AWS SES Failure")).when(sesClient).sendEmail(any(SendEmailRequest.class));
+        doThrow(new AmazonSimpleEmailServiceException("AWS SES Failure")).when(sesClient).sendEmail(
+                any(SendEmailRequest.class)
+        );
 
         // Act
         assertThrows(EmailSendException.class, () -> emailService.sendWelcomeEmail(request));
@@ -260,10 +234,7 @@ public class EmailServiceImplTest {
 
         EmailLog savedLog = logCaptor.getValue();
         assertEquals(USER_ID, savedLog.getUserId());
-        assertEquals(
-                WelcomeEmailRequested.class.getSimpleName(),
-                savedLog.getType()
-        );
+        assertEquals(WelcomeEmailRequested.class.getSimpleName(), savedLog.getType());
         assertEquals(EmailLogStatus.FAILED, savedLog.getStatus());
         assertNotNull(savedLog.getCreatedAt());
     }
@@ -278,10 +249,7 @@ public class EmailServiceImplTest {
         emailService.sendResetPasswordEmail(request);
 
         verify(sesClient, times(1)).sendEmail(any(SendEmailRequest.class));
-        verify(templateEngine, times(1)).process(
-                eq(EmailTemplate.RESET_PASSWORD.getTemplate()),
-                any(Context.class)
-        );
+        verify(templateEngine, times(1)).process(eq(EmailTemplate.RESET_PASSWORD.getTemplate()), any(Context.class));
         verify(emailLogRepository, times(1)).save(any(EmailLog.class));
     }
 
@@ -331,10 +299,7 @@ public class EmailServiceImplTest {
         EmailLog savedLog = logCaptor.getValue();
 
         assertEquals(USER_ID, savedLog.getUserId());
-        assertEquals(
-                PasswordResetEmailRequested.class.getSimpleName(),
-                savedLog.getType()
-        );
+        assertEquals(PasswordResetEmailRequested.class.getSimpleName(), savedLog.getType());
         assertEquals(EmailLogStatus.SENT, savedLog.getStatus());
     }
 

@@ -29,11 +29,13 @@ public abstract class CommonExceptionHandler {
     // ----------------- Request Validations ----------------------
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<FieldErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+    public ResponseEntity<FieldErrorResponse> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException ex
+    ) {
         Map<String, String> errors = new LinkedHashMap<>();
 
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                errors.putIfAbsent(error.getField(), error.getDefaultMessage())
+        ex.getBindingResult().getFieldErrors().forEach(
+                error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage())
         );
 
         return buildFieldErrorResponse(errors);
@@ -43,8 +45,8 @@ public abstract class CommonExceptionHandler {
     public ResponseEntity<FieldErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
 
-        ex.getConstraintViolations().forEach(violation ->
-                errors.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage())
+        ex.getConstraintViolations().forEach(
+                violation -> errors.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage())
         );
 
         return buildFieldErrorResponse(errors);
@@ -52,10 +54,7 @@ public abstract class CommonExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleMessageNotReadable(HttpMessageNotReadableException ex) {
-        return buildErrorResponse(
-                "Request body is missing or contains invalid JSON.",
-                HttpStatus.BAD_REQUEST
-        );
+        return buildErrorResponse("Request body is missing or contains invalid JSON.", HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
@@ -110,9 +109,7 @@ public abstract class CommonExceptionHandler {
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
-    public ResponseEntity<ErrorResponse> handleOptimisticLocking(
-            OptimisticLockingFailureException ex
-    ) {
+    public ResponseEntity<ErrorResponse> handleOptimisticLocking(OptimisticLockingFailureException ex) {
         return buildErrorResponse(
                 "The resource was modified by another request. Please retry.",
                 HttpStatus.CONFLICT,

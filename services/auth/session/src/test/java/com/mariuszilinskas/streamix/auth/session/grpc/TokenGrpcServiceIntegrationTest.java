@@ -53,14 +53,8 @@ class TokenGrpcServiceIntegrationTest {
 
     @DynamicPropertySource
     static void signingKeys(DynamicPropertyRegistry properties) {
-        properties.add(
-                "jwt.access-token-secret",
-                TokenGrpcServiceIntegrationTest::testKey
-        );
-        properties.add(
-                "jwt.refresh-token-secret",
-                TokenGrpcServiceIntegrationTest::testKey
-        );
+        properties.add("jwt.access-token-secret", TokenGrpcServiceIntegrationTest::testKey);
+        properties.add("jwt.refresh-token-secret", TokenGrpcServiceIntegrationTest::testKey);
     }
 
     private static String testKey() {
@@ -71,13 +65,11 @@ class TokenGrpcServiceIntegrationTest {
 
     @BeforeEach
     void setUp(@Autowired GrpcServerLifecycle server) {
-        channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort())
-                .usePlaintext().build();
+        channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         identity = TokenServiceGrpc.newBlockingStub(caller("auth-identity", identityApiKey));
-        request = IssueTokensRequest.newBuilder()
-                .setUserId(UUID.randomUUID().toString())
-                .addRoles(UserRole.USER_ROLE_USER)
-                .setStatus(UserStatus.USER_STATUS_ACTIVE).build();
+        request = IssueTokensRequest.newBuilder().setUserId(UUID.randomUUID().toString()).addRoles(
+                UserRole.USER_ROLE_USER
+        ).setStatus(UserStatus.USER_STATUS_ACTIVE).build();
     }
 
     @AfterEach
@@ -88,8 +80,10 @@ class TokenGrpcServiceIntegrationTest {
     @Test
     void rejectsGatewayTokenRequests() {
         // Arrange
-        var gateway = TokenServiceGrpc.newBlockingStub(caller("infra-gateway", gatewayApiKey))
-                .withDeadlineAfter(5, TimeUnit.SECONDS);
+        var gateway = TokenServiceGrpc.newBlockingStub(caller("infra-gateway", gatewayApiKey)).withDeadlineAfter(
+                5,
+                TimeUnit.SECONDS
+        );
 
         // Act & Assert
         var denied = assertThrows(StatusRuntimeException.class, () -> gateway.issueTokens(request));
@@ -130,12 +124,9 @@ class TokenGrpcServiceIntegrationTest {
         var tokens = identity.withDeadlineAfter(5, TimeUnit.SECONDS).issueTokens(request);
 
         // Assert
-        assertEquals(id, jwt.extractUserIdFromToken(
-                tokens.getAccessToken(), SessionUtils.ACCESS_TOKEN_NAME));
-        assertEquals(id, jwt.extractUserIdFromToken(
-                tokens.getRefreshToken(), SessionUtils.REFRESH_TOKEN_NAME));
-        verify(refreshTokens).createRefreshToken(
-                jwt.extractRefreshTokenId(tokens.getRefreshToken()), id);
+        assertEquals(id, jwt.extractUserIdFromToken(tokens.getAccessToken(), SessionUtils.ACCESS_TOKEN_NAME));
+        assertEquals(id, jwt.extractUserIdFromToken(tokens.getRefreshToken(), SessionUtils.REFRESH_TOKEN_NAME));
+        verify(refreshTokens).createRefreshToken(jwt.extractRefreshTokenId(tokens.getRefreshToken()), id);
     }
 
     private Channel caller(String name, String key) {

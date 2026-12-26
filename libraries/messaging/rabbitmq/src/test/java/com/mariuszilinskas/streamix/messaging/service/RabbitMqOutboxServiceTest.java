@@ -29,7 +29,8 @@ class RabbitMqOutboxServiceTest {
     private static final Clock FIXED_CLOCK = Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
     private static final UUID AGGREGATE_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
-    @Mock private OutboxEventRepositoryBase<TestOutboxEvent> repository;
+    @Mock
+    private OutboxEventRepositoryBase<TestOutboxEvent> repository;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private TestRabbitMqOutboxService service;
@@ -42,15 +43,24 @@ class RabbitMqOutboxServiceTest {
     // --- Inner test infrastructure ---
 
     static class TestRabbitMqOutboxService extends RabbitMqOutboxService<TestOutboxEvent> {
-        TestRabbitMqOutboxService(OutboxEventRepositoryBase<TestOutboxEvent> repository,
-                                  ObjectMapper objectMapper,
-                                  Clock clock) {
+
+        TestRabbitMqOutboxService(
+                OutboxEventRepositoryBase<TestOutboxEvent> repository,
+                ObjectMapper objectMapper,
+                Clock clock
+        ) {
             super(repository, objectMapper, clock);
         }
 
         @Override
-        protected TestOutboxEvent createRabbitMqEvent(UUID aggregateId, String eventType,
-                String exchangeName, String routingKey, JsonNode payload, Instant createdAt) {
+        protected TestOutboxEvent createRabbitMqEvent(
+                UUID aggregateId,
+                String eventType,
+                String exchangeName,
+                String routingKey,
+                JsonNode payload,
+                Instant createdAt
+        ) {
             return new TestOutboxEvent(aggregateId, eventType, exchangeName, routingKey, payload, createdAt);
         }
     }
@@ -98,50 +108,51 @@ class RabbitMqOutboxServiceTest {
 
     @Test
     void save_throwsOnNullAggregateId() {
-        assertThatThrownBy(() -> service.save(null, "OrderPlaced", "events.exchange", "order.placed", Map.of()))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(
+                () -> service.save(null, "OrderPlaced", "events.exchange", "order.placed", Map.of())
+        ).isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void save_throwsOnNullEventType() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, null, "events.exchange", "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("eventType");
+        assertThatThrownBy(
+                () -> service.save(AGGREGATE_ID, null, "events.exchange", "order.placed", Map.of())
+        ).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("eventType");
     }
 
     @Test
     void save_throwsOnBlankEventType() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "  ", "events.exchange", "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("eventType");
+        assertThatThrownBy(
+                () -> service.save(AGGREGATE_ID, "  ", "events.exchange", "order.placed", Map.of())
+        ).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("eventType");
     }
 
     @Test
     void save_throwsOnNullExchangeName() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", null, "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("exchange");
+        assertThatThrownBy(
+                () -> service.save(AGGREGATE_ID, "OrderPlaced", null, "order.placed", Map.of())
+        ).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exchange");
     }
 
     @Test
     void save_throwsOnBlankExchangeName() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", "  ", "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("exchange");
+        assertThatThrownBy(
+                () -> service.save(AGGREGATE_ID, "OrderPlaced", "  ", "order.placed", Map.of())
+        ).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exchange");
     }
 
     @Test
     void save_throwsOnNullRoutingKey() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", null, Map.of()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("routing key");
+        assertThatThrownBy(
+                () -> service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", null, Map.of())
+        ).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("routing key");
     }
 
     @Test
     void save_throwsOnBlankRoutingKey() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", "  ", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("routing key");
+        assertThatThrownBy(
+                () -> service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", "  ", Map.of())
+        ).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("routing key");
     }
 
 }

@@ -1,10 +1,10 @@
 package com.mariuszilinskas.streamix.auth.session.service;
 
 import com.mariuszilinskas.streamix.auth.session.dto.*;
-import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
+import com.mariuszilinskas.streamix.auth.session.exception.*;
 import com.mariuszilinskas.streamix.auth.session.model.UserRole;
 import com.mariuszilinskas.streamix.auth.session.model.UserStatus;
-import com.mariuszilinskas.streamix.auth.session.exception.*;
+import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;

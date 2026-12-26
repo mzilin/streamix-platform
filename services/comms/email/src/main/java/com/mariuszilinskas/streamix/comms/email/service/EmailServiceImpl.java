@@ -13,10 +13,10 @@ import com.mariuszilinskas.streamix.comms.email.model.EmailLogStatus;
 import com.mariuszilinskas.streamix.comms.email.model.EmailTemplate;
 import com.mariuszilinskas.streamix.comms.email.properties.EmailProperties;
 import com.mariuszilinskas.streamix.comms.email.repository.EmailLogRepository;
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -46,18 +46,17 @@ public class EmailServiceImpl implements EmailService {
         EmailDetails details = decryptEmailDetails(request.firstName(), request.email());
         String verificationToken = fieldEncryptionService.decrypt(request.verificationToken());
 
-        String verificationUrl = UriComponentsBuilder
-                .fromUriString(emailProperties.frontendBaseUrl())
-                .path(VERIFY_ACCOUNT_PATH)
-                .queryParam("token", verificationToken)
-                .build()
-                .encode()
-                .toUriString();
+        String verificationUrl = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl()).path(
+                VERIFY_ACCOUNT_PATH
+        ).queryParam("token", verificationToken).build().encode().toUriString();
 
         Map<String, Object> model = Map.of(
-                "firstName", details.firstName(),
-                "email", details.email(),
-                "verificationUrl", verificationUrl
+                "firstName",
+                details.firstName(),
+                "email",
+                details.email(),
+                "verificationUrl",
+                verificationUrl
         );
 
         String body = buildEmail(EmailTemplate.VERIFY_ACCOUNT, model);
@@ -75,10 +74,7 @@ public class EmailServiceImpl implements EmailService {
     public void sendWelcomeEmail(WelcomeEmailRequested request) {
         EmailDetails details = decryptEmailDetails(request.firstName(), request.email());
 
-        Map<String, Object> model = Map.of(
-                "firstName", details.firstName(),
-                "email", details.email()
-        );
+        Map<String, Object> model = Map.of("firstName", details.firstName(), "email", details.email());
 
         String body = buildEmail(EmailTemplate.WELCOME, model);
 
@@ -96,18 +92,17 @@ public class EmailServiceImpl implements EmailService {
         EmailDetails details = decryptEmailDetails(request.firstName(), request.email());
         String resetToken = fieldEncryptionService.decrypt(request.resetToken());
 
-        String resetLink = UriComponentsBuilder
-                .fromUriString(emailProperties.frontendBaseUrl())
-                .path(RESET_PASSWORD_PATH)
-                .queryParam("token", resetToken)
-                .build()
-                .encode()
-                .toUriString();
+        String resetLink = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl()).path(
+                RESET_PASSWORD_PATH
+        ).queryParam("token", resetToken).build().encode().toUriString();
 
         Map<String, Object> model = Map.of(
-                "firstName", details.firstName(),
-                "email", details.email(),
-                "resetLink", resetLink
+                "firstName",
+                details.firstName(),
+                "email",
+                details.email(),
+                "resetLink",
+                resetLink
         );
 
         String body = buildEmail(EmailTemplate.RESET_PASSWORD, model);
@@ -122,10 +117,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     private EmailDetails decryptEmailDetails(String firstName, String email) {
-        return new EmailDetails(
-                fieldEncryptionService.decrypt(firstName),
-                fieldEncryptionService.decrypt(email)
-        );
+        return new EmailDetails(fieldEncryptionService.decrypt(firstName), fieldEncryptionService.decrypt(email));
     }
 
     private String buildEmail(EmailTemplate emailTemplate, Map<String, Object> model) {
@@ -135,37 +127,23 @@ public class EmailServiceImpl implements EmailService {
     }
 
     /**
-     * Dispatches the rendered email via SES and persists a delivery log entry.
-     * Log persistence failures are swallowed so they never mask or override the SES outcome.
+     * Dispatches the rendered email via SES and persists a delivery log entry. Log persistence failures are swallowed
+     * so they never mask or override the SES outcome.
      */
-    private void sendEmail(
-            UUID userId,
-            String type,
-            String recipient,
-            EmailTemplate emailTemplate,
-            String body
-    ) {
+    private void sendEmail(UUID userId, String type, String recipient, EmailTemplate emailTemplate, String body) {
         String fromFormatted = "Streamix <" + emailProperties.fromEmail() + ">";
 
-        Destination destination = new Destination()
-                .withToAddresses(recipient);
+        Destination destination = new Destination().withToAddresses(recipient);
 
-        Content subjectContent = new Content()
-                .withCharset("UTF-8")
-                .withData(emailTemplate.getSubject());
+        Content subjectContent = new Content().withCharset("UTF-8").withData(emailTemplate.getSubject());
 
-        Content htmlBodyContent = new Content()
-                .withCharset("UTF-8")
-                .withData(body);
+        Content htmlBodyContent = new Content().withCharset("UTF-8").withData(body);
 
-        Message message = new Message()
-                .withBody(new Body().withHtml(htmlBodyContent))
-                .withSubject(subjectContent);
+        Message message = new Message().withBody(new Body().withHtml(htmlBodyContent)).withSubject(subjectContent);
 
-        SendEmailRequest sendEmailRequest = new SendEmailRequest()
-                .withDestination(destination)
-                .withMessage(message)
-                .withSource(fromFormatted);
+        SendEmailRequest sendEmailRequest = new SendEmailRequest().withDestination(destination).withMessage(
+                message
+        ).withSource(fromFormatted);
 
         try {
             sesClient.sendEmail(sendEmailRequest);
@@ -183,12 +161,7 @@ public class EmailServiceImpl implements EmailService {
         try {
             emailLogRepository.save(new EmailLog(userId, type, status));
         } catch (Exception ex) {
-            log.error(
-                    "Failed to persist {} email log [userId: {}]",
-                    status,
-                    userId,
-                    ex
-            );
+            log.error("Failed to persist {} email log [userId: {}]", status, userId, ex);
         }
     }
 

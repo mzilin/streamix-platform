@@ -2,10 +2,10 @@ package com.mariuszilinskas.streamix.auth.session.service;
 
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
 import com.mariuszilinskas.streamix.auth.session.dto.TokenIssueResponse;
-import com.mariuszilinskas.streamix.auth.session.model.UserStatus;
 import com.mariuszilinskas.streamix.auth.session.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.auth.session.exception.SessionExpiredException;
 import com.mariuszilinskas.streamix.auth.session.exception.UserStatusAccessException;
+import com.mariuszilinskas.streamix.auth.session.model.UserStatus;
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;

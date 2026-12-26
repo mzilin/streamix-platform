@@ -23,6 +23,7 @@ public final class GrpcClientInterceptor implements ClientInterceptor {
         String userId = MDC.get(LogContext.MDC_USER_ID);
 
         return new ForwardingClientCall.SimpleForwardingClientCall<>(next.newCall(method, callOptions)) {
+
             @Override
             public void start(Listener<RespT> responseListener, io.grpc.Metadata headers) {
                 if (correlationId != null) {

@@ -37,17 +37,17 @@ public class GatewayConfig {
 
         registerRootRoute(routes);
 
-        appProperties.routes()
-                .forEach(route -> registerServiceRoute(routes, route));
+        appProperties.routes().forEach(route -> registerServiceRoute(routes, route));
 
         return routes.build();
     }
 
     private void registerRootRoute(RouteLocatorBuilder.Builder routes) {
-        routes.route(route -> route
-                .path("/")
-                .filters(filters -> filters.redirect(302, frontendProperties.baseUrl()))
-                .uri(frontendProperties.baseUrl()));
+        routes.route(
+                route -> route.path("/").filters(filters -> filters.redirect(302, frontendProperties.baseUrl())).uri(
+                        frontendProperties.baseUrl()
+                )
+        );
     }
 
     private void registerServiceRoute(RouteLocatorBuilder.Builder routes, RouteDefinition route) {
@@ -57,10 +57,11 @@ public class GatewayConfig {
         keys.getApiKey(route.service());
         String serviceUri = "lb://" + route.service().id();
 
-        routes.route(builder -> builder
-                .path(prefix + "/**")
-                .filters(filters -> applyServiceFilters(filters, pathPattern, route.service()))
-                .uri(serviceUri));
+        routes.route(
+                builder -> builder.path(prefix + "/**").filters(
+                        filters -> applyServiceFilters(filters, pathPattern, route.service())
+                ).uri(serviceUri)
+        );
     }
 
     private GatewayFilterSpec applyServiceFilters(
@@ -68,17 +69,16 @@ public class GatewayConfig {
             String pathPattern,
             StreamixService target
     ) {
-        return filters
-                .rewritePath(pathPattern, "/${segment}")
-                .filter(serviceCredentials(target))
-                .filter(responseTimeFilter());
+        return filters.rewritePath(pathPattern, "/${segment}").filter(serviceCredentials(target)).filter(
+                responseTimeFilter()
+        );
     }
 
     // Keep the key out of route filter descriptions exposed by actuator.
     private GatewayFilter serviceCredentials(StreamixService target) {
-        return (exchange, chain) -> chain.filter(exchange.mutate()
-                .request(request -> request.headers(headers -> keys.apply(target, headers)))
-                .build());
+        return (exchange, chain) -> chain.filter(
+                exchange.mutate().request(request -> request.headers(headers -> keys.apply(target, headers))).build()
+        );
     }
 
     private GatewayFilter responseTimeFilter() {
@@ -89,9 +89,7 @@ public class GatewayConfig {
                 long duration = System.nanoTime() - startTime;
                 long durationMillis = duration / 1_000_000;
 
-                exchange.getResponse()
-                        .getHeaders()
-                        .set(RESPONSE_TIME_HEADER, durationMillis + "ms");
+                exchange.getResponse().getHeaders().set(RESPONSE_TIME_HEADER, durationMillis + "ms");
 
                 return Mono.empty();
             });

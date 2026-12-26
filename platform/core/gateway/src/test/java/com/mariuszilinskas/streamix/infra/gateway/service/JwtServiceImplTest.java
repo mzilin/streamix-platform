@@ -90,8 +90,10 @@ public class JwtServiceImplTest {
     void testSafelyExtractListFromClaims() {
         // Arrange
         Map<String, Object> claims = Map.of(
-                "roles", List.of(UserRole.USER.name(), UserRole.ADMIN.name()),
-                "authorities", List.of(UserAuthority.MANAGE_SETTINGS.name())
+                "roles",
+                List.of(UserRole.USER.name(), UserRole.ADMIN.name()),
+                "authorities",
+                List.of(UserAuthority.MANAGE_SETTINGS.name())
         );
 
         // Act

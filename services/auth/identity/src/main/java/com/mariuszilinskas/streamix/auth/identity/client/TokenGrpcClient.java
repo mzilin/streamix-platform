@@ -25,16 +25,11 @@ public class TokenGrpcClient {
 
     public TokenIssueResponse issueTokens(AuthDetails authDetails) {
         try {
-            IssueTokensRequest request = IssueTokensRequest.newBuilder()
-                    .setUserId(authDetails.userId().toString())
-                    .addAllRoles(authDetails.roles().stream()
-                            .map(TokenGrpcClient::toProtoRole)
-                            .toList())
-                    .addAllAuthorities(authDetails.authorities().stream()
-                            .map(TokenGrpcClient::toProtoAuthority)
-                            .toList())
-                    .setStatus(toProtoStatus(authDetails.status()))
-                    .build();
+            IssueTokensRequest request = IssueTokensRequest.newBuilder().setUserId(
+                    authDetails.userId().toString()
+            ).addAllRoles(authDetails.roles().stream().map(TokenGrpcClient::toProtoRole).toList()).addAllAuthorities(
+                    authDetails.authorities().stream().map(TokenGrpcClient::toProtoAuthority).toList()
+            ).setStatus(toProtoStatus(authDetails.status())).build();
             IssueTokensResponse response = stub.issueTokens(request);
             return new TokenIssueResponse(response.getAccessToken(), response.getRefreshToken());
         } catch (StatusRuntimeException ex) {
@@ -43,9 +38,7 @@ public class TokenGrpcClient {
         }
     }
 
-    private static UserRole toProtoRole(
-            com.mariuszilinskas.streamix.auth.identity.model.UserRole role
-    ) {
+    private static UserRole toProtoRole(com.mariuszilinskas.streamix.auth.identity.model.UserRole role) {
         return switch (role) {
             case USER -> UserRole.USER_ROLE_USER;
             case ADMIN -> UserRole.USER_ROLE_ADMIN;
@@ -56,14 +49,11 @@ public class TokenGrpcClient {
             com.mariuszilinskas.streamix.auth.identity.model.UserAuthority authority
     ) {
         return switch (authority) {
-            case MANAGE_SETTINGS ->
-                    UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS;
+            case MANAGE_SETTINGS -> UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS;
         };
     }
 
-    private static UserStatus toProtoStatus(
-            com.mariuszilinskas.streamix.auth.identity.model.UserStatus status
-    ) {
+    private static UserStatus toProtoStatus(com.mariuszilinskas.streamix.auth.identity.model.UserStatus status) {
         return switch (status) {
             case PENDING -> UserStatus.USER_STATUS_PENDING;
             case ACTIVE -> UserStatus.USER_STATUS_ACTIVE;

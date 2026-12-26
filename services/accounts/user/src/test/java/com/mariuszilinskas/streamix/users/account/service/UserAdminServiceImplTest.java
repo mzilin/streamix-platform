@@ -3,10 +3,10 @@ package com.mariuszilinskas.streamix.users.account.service;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.users.account.dto.UserAdminResponse;
 import com.mariuszilinskas.streamix.users.account.mapper.UserAdminMapper;
+import com.mariuszilinskas.streamix.users.account.model.User;
 import com.mariuszilinskas.streamix.users.account.model.UserAuthority;
 import com.mariuszilinskas.streamix.users.account.model.UserRole;
 import com.mariuszilinskas.streamix.users.account.model.UserStatus;
-import com.mariuszilinskas.streamix.users.account.model.User;
 import com.mariuszilinskas.streamix.users.account.repository.UserRepository;
 import com.mariuszilinskas.streamix.users.account.service.admin.UserAdminServiceImp;
 import org.junit.jupiter.api.BeforeEach;
@@ -83,8 +83,9 @@ public class UserAdminServiceImplTest {
         List<User> users = List.of(user, user2);
 
         when(userRepository.findAll()).thenReturn(users);
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring(4));
+        when(encryptionService.decrypt(anyString())).thenAnswer(
+                invocation -> invocation.<String>getArgument(0).substring(4)
+        );
 
         // Act
         List<UserAdminResponse> response = userAdminService.getUsers();

@@ -14,10 +14,10 @@ class InboundApiKeyServiceImplTest {
     private static final String VALID_KEY = "inbound-secret";
 
     private final SecurityProperties properties = new SecurityProperties(
-            Map.of(SERVICE_NAME, VALID_KEY, "users-account", "users-key"), null
+            Map.of(SERVICE_NAME, VALID_KEY, "users-account", "users-key"),
+            null
     );
-    private final InboundApiKeyServiceImpl service =
-            new InboundApiKeyServiceImpl(properties);
+    private final InboundApiKeyServiceImpl service = new InboundApiKeyServiceImpl(properties);
 
     @Test
     void requiresTheConfiguredKeyForTheDeclaredCaller() {
@@ -29,9 +29,7 @@ class InboundApiKeyServiceImplTest {
     @Test
     void acceptsExplicitlySharedKeys() {
         // Arrange
-        var shared = new SecurityProperties(
-                Map.of(SERVICE_NAME, VALID_KEY, "users-account", VALID_KEY), null
-        );
+        var shared = new SecurityProperties(Map.of(SERVICE_NAME, VALID_KEY, "users-account", VALID_KEY), null);
         var inbound = new InboundApiKeyServiceImpl(shared);
 
         // Act & Assert
@@ -80,8 +78,8 @@ class InboundApiKeyServiceImplTest {
         var outbound = new SecurityProperties(null, Map.of("users-account", "users-key"));
 
         // Act & Assert
-        assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("inbound");
+        assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound)).isInstanceOf(
+                IllegalStateException.class
+        ).hasMessageContaining("inbound");
     }
 }

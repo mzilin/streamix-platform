@@ -42,35 +42,28 @@ public class UserGrpcClient {
 
     public AuthDetails getAuthDetailsByUserId(UUID userId) {
         try {
-            var request = GetAuthDetailsByUserIdRequest.newBuilder()
-                    .setUserId(userId.toString())
-                    .build();
+            var request = GetAuthDetailsByUserIdRequest.newBuilder().setUserId(userId.toString()).build();
             AuthDetailsResponse response = stub.getAuthDetailsByUserId(request);
             return toAuthDetails(response);
         } catch (StatusRuntimeException ex) {
             if (ex.getStatus().getCode() == Status.Code.NOT_FOUND) {
                 throw new ResourceNotFoundException(AuthDetails.class, "id", userId);
             }
-            log.error("gRPC failure getting auth details [userId: '{}'], status: {}",
-                    userId, ex.getStatus().getCode());
+            log.error("gRPC failure getting auth details [userId: '{}'], status: {}", userId, ex.getStatus().getCode());
             throw new UserRetrievalException();
         }
     }
 
     private AuthDetails toAuthDetails(AuthDetailsResponse response) {
-        List<UserRole> roles = response.getRolesList().stream()
-                .map(UserGrpcClient::toJavaRole)
-                .toList();
-        List<UserAuthority> authorities = response.getAuthoritiesList().stream()
-                .map(UserGrpcClient::toJavaAuthority)
-                .toList();
+        List<UserRole> roles = response.getRolesList().stream().map(UserGrpcClient::toJavaRole).toList();
+        List<UserAuthority> authorities = response.getAuthoritiesList().stream().map(
+                UserGrpcClient::toJavaAuthority
+        ).toList();
         UserStatus status = toJavaStatus(response.getStatus());
         return new AuthDetails(UUID.fromString(response.getUserId()), roles, authorities, status);
     }
 
-    private static UserRole toJavaRole(
-            com.mariuszilinskas.streamix.contracts.grpc.user.UserRole role
-    ) {
+    private static UserRole toJavaRole(com.mariuszilinskas.streamix.contracts.grpc.user.UserRole role) {
         return switch (role) {
             case USER_ROLE_USER -> UserRole.USER;
             case USER_ROLE_ADMIN -> UserRole.ADMIN;
@@ -87,9 +80,7 @@ public class UserGrpcClient {
         };
     }
 
-    private static UserStatus toJavaStatus(
-            com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus status
-    ) {
+    private static UserStatus toJavaStatus(com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus status) {
         return switch (status) {
             case USER_STATUS_PENDING -> UserStatus.PENDING;
             case USER_STATUS_ACTIVE -> UserStatus.ACTIVE;

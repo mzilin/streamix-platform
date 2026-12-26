@@ -25,10 +25,8 @@ import java.util.UUID;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_SESSION;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-                + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"
-})
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
+        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"})
 abstract class AccountGrpcTestSupport {
 
     @Value("${streamix.security.inbound-keys.auth-identity}")
@@ -47,21 +45,14 @@ abstract class AccountGrpcTestSupport {
 
     @BeforeEach
     void setUp(@Autowired GrpcServerLifecycle server) {
-        channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort())
-                .usePlaintext().build();
-        identityRegistration = RegistrationServiceGrpc.newBlockingStub(
-                caller(AUTH_IDENTITY, identityApiKey)
-        );
+        channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
+        identityRegistration = RegistrationServiceGrpc.newBlockingStub(caller(AUTH_IDENTITY, identityApiKey));
         sessionChannel = caller(AUTH_SESSION, sessionApiKey);
 
         var registrationId = UUID.randomUUID();
-        request = RegisterUserRequest.newBuilder()
-                .setRegistrationId(registrationId.toString())
-                .setFirstName("Alex")
-                .setLastName("Smith")
-                .setEmail(registrationId + "@example.org")
-                .setCountry("GB")
-                .build();
+        request = RegisterUserRequest.newBuilder().setRegistrationId(registrationId.toString()).setFirstName(
+                "Alex"
+        ).setLastName("Smith").setEmail(registrationId + "@example.org").setCountry("GB").build();
     }
 
     @AfterEach

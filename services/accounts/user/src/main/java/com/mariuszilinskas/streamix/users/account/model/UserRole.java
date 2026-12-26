@@ -10,8 +10,7 @@ import java.util.Set;
 @Getter
 public enum UserRole {
 
-    USER(Set.of()),
-    ADMIN(Set.of(UserAuthority.MANAGE_SETTINGS));
+    USER(Set.of()), ADMIN(Set.of(UserAuthority.MANAGE_SETTINGS));
 
     private final Set<UserAuthority> authorities;
 

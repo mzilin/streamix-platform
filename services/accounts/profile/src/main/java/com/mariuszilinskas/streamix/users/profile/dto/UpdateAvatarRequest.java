@@ -7,9 +7,8 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record UpdateAvatarRequest(
 
-        @NotBlank(message = "avatarName " + CANNOT_BE_BLANK)
-        String avatarName,
+        @NotBlank(message = "avatarName " + CANNOT_BE_BLANK) String avatarName,
 
         MultipartFile file
 
-){}
+) {}

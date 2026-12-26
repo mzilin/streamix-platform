@@ -1,22 +1,16 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.auth.identity.util.TokenHasher;
-import com.mariuszilinskas.streamix.contracts.kafka.user.UserEmailVerified;
-import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeletionRequested;
 import com.mariuszilinskas.streamix.auth.identity.client.RegistrationGrpcClient;
 import com.mariuszilinskas.streamix.auth.identity.dto.AccountRegistrationRequest;
 import com.mariuszilinskas.streamix.auth.identity.dto.AccountRegistrationResponse;
 import com.mariuszilinskas.streamix.auth.identity.dto.PasswordVerificationRequest;
-import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import com.mariuszilinskas.streamix.auth.identity.dto.request.AccountDeletionRequest;
 import com.mariuszilinskas.streamix.auth.identity.dto.request.RegistrationRequest;
 import com.mariuszilinskas.streamix.auth.identity.dto.response.RegistrationResponse;
 import com.mariuszilinskas.streamix.auth.identity.exception.DuplicateRegistrationException;
 import com.mariuszilinskas.streamix.auth.identity.exception.VerificationTokenValidationException;
-import com.mariuszilinskas.streamix.auth.identity.model.Registration;
 import com.mariuszilinskas.streamix.auth.identity.model.OutboxEvent;
-import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
-import com.mariuszilinskas.streamix.messaging.service.RabbitMqOutboxService;
+import com.mariuszilinskas.streamix.auth.identity.model.Registration;
 import com.mariuszilinskas.streamix.auth.identity.model.RegistrationState;
 import com.mariuszilinskas.streamix.auth.identity.model.VerificationToken;
 import com.mariuszilinskas.streamix.auth.identity.properties.KafkaProperties;
@@ -24,9 +18,15 @@ import com.mariuszilinskas.streamix.auth.identity.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.auth.identity.repository.RegistrationRepository;
 import com.mariuszilinskas.streamix.auth.identity.repository.VerificationTokenRepository;
 import com.mariuszilinskas.streamix.auth.identity.util.IdentityUtils;
+import com.mariuszilinskas.streamix.auth.identity.util.TokenHasher;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeletionRequested;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserEmailVerified;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.masking.service.MaskingService;
+import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
+import com.mariuszilinskas.streamix.messaging.service.RabbitMqOutboxService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -42,8 +42,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Duplicate registration attempts in blocking states silently return the generic response
- * to prevent email enumeration.
+ * Duplicate registration attempts in blocking states silently return the generic response to prevent email enumeration.
  */
 @Slf4j
 @Service
@@ -69,7 +68,8 @@ public class AccountServiceImpl implements AccountService {
     private static final String GENERIC_RESPONSE = "Registration initiated. Check your email.";
 
     private static final List<RegistrationState> UNCONFIRMED_STATES = List.of(
-            RegistrationState.INITIATED, RegistrationState.FAILED_REQUIRES_RECONCILIATION
+            RegistrationState.INITIATED,
+            RegistrationState.FAILED_REQUIRES_RECONCILIATION
     );
 
     @Override
@@ -78,8 +78,7 @@ public class AccountServiceImpl implements AccountService {
         String emailHash = deterministicHashService.hash(request.email().toLowerCase(Locale.ROOT));
         Registration registration = selectRegistration(request, emailHash);
         if (registration.getState() == RegistrationState.ACCOUNT_CREATED
-                || (UNCONFIRMED_STATES.contains(registration.getState())
-                        && createAccount(registration))) {
+                || (UNCONFIRMED_STATES.contains(registration.getState()) && createAccount(registration))) {
             registrationSetupService.setupAndQueue(registration.getId());
         }
         return new RegistrationResponse(GENERIC_RESPONSE);
@@ -101,8 +100,10 @@ public class AccountServiceImpl implements AccountService {
     }
 
     private Registration findRegistration(String emailHash) {
-        return registrationRepository.findResumableOrBlocking(emailHash, PageRequest.of(0, 1))
-                .stream().findFirst().orElse(null);
+        return registrationRepository.findResumableOrBlocking(
+                emailHash,
+                PageRequest.of(0, 1)
+        ).stream().findFirst().orElse(null);
     }
 
     private Registration prepareRegistration(RegistrationRequest request, String emailHash) {
@@ -168,8 +169,9 @@ public class AccountServiceImpl implements AccountService {
 
         String tokenHash = TokenHasher.hash(rawToken);
 
-        VerificationToken token = verificationTokenRepository.findByTokenHash(tokenHash)
-                .orElseThrow(VerificationTokenValidationException::new);
+        VerificationToken token = verificationTokenRepository.findByTokenHash(tokenHash).orElseThrow(
+                VerificationTokenValidationException::new
+        );
 
         Instant now = clock.instant();
 
@@ -183,8 +185,9 @@ public class AccountServiceImpl implements AccountService {
 
         log.info("Verifying email for User [userId: '{}']", userId);
 
-        Registration registration = registrationRepository.findByUserId(userId)
-                .orElseThrow(VerificationTokenValidationException::new);
+        Registration registration = registrationRepository.findByUserId(userId).orElseThrow(
+                VerificationTokenValidationException::new
+        );
 
         registration.markVerified(now);
         registrationRepository.save(registration);
@@ -193,13 +196,7 @@ public class AccountServiceImpl implements AccountService {
         verificationTokenRepository.delete(token);
 
         // Kafka event
-        var userEmailVerifiedEvent = new UserEmailVerified(
-                UUID.randomUUID(),
-                "1.0",
-                now,
-                userId,
-                email
-        );
+        var userEmailVerifiedEvent = new UserEmailVerified(UUID.randomUUID(), "1.0", now, userId, email);
 
         kafkaOutboxService.save(
                 userId,
@@ -234,12 +231,7 @@ public class AccountServiceImpl implements AccountService {
 
         Instant now = clock.instant();
 
-        UserDeletionRequested event = new UserDeletionRequested(
-                UUID.randomUUID(),
-                "1.0",
-                now,
-                userId
-        );
+        UserDeletionRequested event = new UserDeletionRequested(UUID.randomUUID(), "1.0", now, userId);
 
         kafkaOutboxService.save(
                 userId,

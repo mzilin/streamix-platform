@@ -41,7 +41,17 @@ class KafkaConsumerInterceptorTest {
             headers.add(Headers.USER_ID_HEADER, userId.getBytes(StandardCharsets.UTF_8));
         }
         return new ConsumerRecord<Object, Object>(
-                "topic", 0, 0L, 0L, TimestampType.NO_TIMESTAMP_TYPE, 0, 0, null, null, headers, Optional.empty()
+                "topic",
+                0,
+                0L,
+                0L,
+                TimestampType.NO_TIMESTAMP_TYPE,
+                0,
+                0,
+                null,
+                null,
+                headers,
+                Optional.empty()
         );
     }
 
@@ -78,9 +88,7 @@ class KafkaConsumerInterceptorTest {
     void clearsMdcOnSuccess() {
         // Arrange
         MDC.put("pre-existing", "value");
-        ConsumerRecord<Object, Object> record = recordWithHeaders(
-                "a1b2c3d4-e5f6-7890-abcd-ef1234567890", null
-        );
+        ConsumerRecord<Object, Object> record = recordWithHeaders("a1b2c3d4-e5f6-7890-abcd-ef1234567890", null);
 
         // Act
         interceptor.intercept(record, consumer);
@@ -96,9 +104,7 @@ class KafkaConsumerInterceptorTest {
     void clearsMdcOnFailure() {
         // Arrange
         MDC.put("pre-existing", "value");
-        ConsumerRecord<Object, Object> record = recordWithHeaders(
-                "a1b2c3d4-e5f6-7890-abcd-ef1234567890", null
-        );
+        ConsumerRecord<Object, Object> record = recordWithHeaders("a1b2c3d4-e5f6-7890-abcd-ef1234567890", null);
 
         // Act
         interceptor.intercept(record, consumer);
@@ -113,9 +119,7 @@ class KafkaConsumerInterceptorTest {
     @Test
     void returnsRecordUnmodified() {
         // Arrange
-        ConsumerRecord<Object, Object> record = recordWithHeaders(
-                "a1b2c3d4-e5f6-7890-abcd-ef1234567890", null
-        );
+        ConsumerRecord<Object, Object> record = recordWithHeaders("a1b2c3d4-e5f6-7890-abcd-ef1234567890", null);
 
         // Act
         ConsumerRecord<Object, Object> result = interceptor.intercept(record, consumer);

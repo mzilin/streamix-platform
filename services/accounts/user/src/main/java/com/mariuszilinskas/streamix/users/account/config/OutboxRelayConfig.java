@@ -1,12 +1,12 @@
 package com.mariuszilinskas.streamix.users.account.config;
 
-import com.mariuszilinskas.streamix.users.account.model.OutboxEvent;
-import com.mariuszilinskas.streamix.users.account.repository.OutboxEventRepository;
 import com.mariuszilinskas.streamix.messaging.metrics.OutboxMetrics;
 import com.mariuszilinskas.streamix.messaging.properties.OutboxRelayProperties;
 import com.mariuszilinskas.streamix.messaging.publisher.OutboxPublisher;
 import com.mariuszilinskas.streamix.messaging.relay.OutboxRelayTemplate;
 import com.mariuszilinskas.streamix.messaging.relay.OutboxRetryPolicy;
+import com.mariuszilinskas.streamix.users.account.model.OutboxEvent;
+import com.mariuszilinskas.streamix.users.account.repository.OutboxEventRepository;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
@@ -31,8 +31,12 @@ public class OutboxRelayConfig {
     @Bean
     public OutboxRelayTemplate<OutboxEvent> outboxRelayTemplate() {
         return new OutboxRelayTemplate<>(
-                repository, publishers, properties, retryPolicy,
-                transactionTemplate, metricsProvider.getIfAvailable()
+                repository,
+                publishers,
+                properties,
+                retryPolicy,
+                transactionTemplate,
+                metricsProvider.getIfAvailable()
         );
     }
 

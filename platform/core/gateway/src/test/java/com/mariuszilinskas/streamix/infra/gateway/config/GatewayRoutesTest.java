@@ -33,33 +33,24 @@ class GatewayRoutesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "auth, auth-identity",
-            "accounts, auth-identity",
-            "sessions, auth-session",
-            "users, users-account",
-            "profiles, users-profile",
-            "watchlist, users-watchlist",
-            "media, media-catalog",
-            "search, discovery-search",
-            "playback, streaming-playback",
-            "watch-history, streaming-watch-history",
-            "payments, billing-payments",
-            "subscriptions, billing-subscriptions"
-    })
+    @CsvSource({"auth, auth-identity", "accounts, auth-identity", "sessions, auth-session", "users, users-account",
+            "profiles, users-profile", "watchlist, users-watchlist", "media, media-catalog", "search, discovery-search",
+            "playback, streaming-playback", "watch-history, streaming-watch-history", "payments, billing-payments",
+            "subscriptions, billing-subscriptions"})
     void usesCatalogDestinationAndReplacesUntrustedCredentials(String path, String target) {
         String expectedKey = environment.getRequiredProperty("streamix.security.outbound-keys." + target);
 
         for (String suffix : List.of("", "/nested/path")) {
-            var exchange = MockServerWebExchange.from(MockServerHttpRequest
-                    .get("http://localhost/api/v1/" + path + suffix)
-                    .header(API_KEY_HEADER, "untrusted", "duplicate")
-                    .header(SERVICE_NAME_HEADER, "auth-session")
-                    .build());
-            var route = routes.getRoutes()
-                    .filterWhen(candidate -> candidate.getPredicate().apply(exchange))
-                    .single()
-                    .block();
+            var exchange = MockServerWebExchange.from(
+                    MockServerHttpRequest.get("http://localhost/api/v1/" + path + suffix).header(
+                            API_KEY_HEADER,
+                            "untrusted",
+                            "duplicate"
+                    ).header(SERVICE_NAME_HEADER, "auth-session").build()
+            );
+            var route = routes.getRoutes().filterWhen(
+                    candidate -> candidate.getPredicate().apply(exchange)
+            ).single().block();
             assertNotNull(route);
             assertEquals("lb://" + target, route.getUri().toString());
 

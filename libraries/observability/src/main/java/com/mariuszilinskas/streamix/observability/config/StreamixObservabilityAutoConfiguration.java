@@ -29,11 +29,8 @@ public class StreamixObservabilityAutoConfiguration {
         }
 
         @Bean
-        public FilterRegistrationBean<@NonNull LoggingFilter> loggingFilterRegistration(
-                LoggingFilter filter
-        ) {
-            FilterRegistrationBean<@NonNull LoggingFilter> registration =
-                    new FilterRegistrationBean<>();
+        public FilterRegistrationBean<@NonNull LoggingFilter> loggingFilterRegistration(LoggingFilter filter) {
+            FilterRegistrationBean<@NonNull LoggingFilter> registration = new FilterRegistrationBean<>();
             registration.setFilter(filter);
             registration.setOrder(Integer.MIN_VALUE + 10);
             return registration;

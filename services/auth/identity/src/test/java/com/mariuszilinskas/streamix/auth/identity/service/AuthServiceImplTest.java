@@ -66,12 +66,7 @@ class AuthServiceImplTest {
     void authenticatesAndSetsCookiesAfterPasswordVerification(UserStatus status) {
         // Arrange
         var tokens = new TokenIssueResponse("access-token", "refresh-token");
-        var user = new AuthDetails(
-                authDetails.userId(),
-                authDetails.roles(),
-                authDetails.authorities(),
-                status
-        );
+        var user = new AuthDetails(authDetails.userId(), authDetails.roles(), authDetails.authorities(), status);
         when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(user);
         when(tokenGrpcClient.issueTokens(user)).thenReturn(tokens);
 
@@ -82,25 +77,17 @@ class AuthServiceImplTest {
         var order = inOrder(passwordService, tokenGrpcClient, jwtService);
         order.verify(passwordService).verifyPassword(passwordRequest);
         order.verify(tokenGrpcClient).issueTokens(user);
-        order.verify(jwtService).setAuthCookies(
-                response,
-                tokens.accessToken(),
-                tokens.refreshToken()
-        );
+        order.verify(jwtService).setAuthCookies(response, tokens.accessToken(), tokens.refreshToken());
     }
 
     @Test
     void rejectsInvalidCredentialsBeforeIssuingTokens() {
         // Arrange
         when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(authDetails);
-        doThrow(CredentialsValidationException.class)
-                .when(passwordService).verifyPassword(passwordRequest);
+        doThrow(CredentialsValidationException.class).when(passwordService).verifyPassword(passwordRequest);
 
         // Act & Assert
-        assertThrows(
-                CredentialsValidationException.class,
-                () -> authService.authenticateUser(loginRequest, response)
-        );
+        assertThrows(CredentialsValidationException.class, () -> authService.authenticateUser(loginRequest, response));
 
         // Assert
         verifyNoInteractions(tokenGrpcClient, jwtService);
@@ -109,14 +96,10 @@ class AuthServiceImplTest {
     @Test
     void rejectsMissingUserAsInvalidCredentials() {
         // Arrange
-        when(userService.getUserAuthDetailsWithEmail(loginRequest.email()))
-                .thenThrow(ResourceNotFoundException.class);
+        when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenThrow(ResourceNotFoundException.class);
 
         // Act & Assert
-        assertThrows(
-                CredentialsValidationException.class,
-                () -> authService.authenticateUser(loginRequest, response)
-        );
+        assertThrows(CredentialsValidationException.class, () -> authService.authenticateUser(loginRequest, response));
 
         // Assert
         verifyNoInteractions(passwordService, tokenGrpcClient, jwtService);
@@ -126,19 +109,11 @@ class AuthServiceImplTest {
     @EnumSource(names = {"INACTIVE", "LOCKED", "SUSPENDED"})
     void rejectsBlockedUserBeforeVerifyingPassword(UserStatus status) {
         // Arrange
-        var user = new AuthDetails(
-                authDetails.userId(),
-                authDetails.roles(),
-                authDetails.authorities(),
-                status
-        );
+        var user = new AuthDetails(authDetails.userId(), authDetails.roles(), authDetails.authorities(), status);
         when(userService.getUserAuthDetailsWithEmail(loginRequest.email())).thenReturn(user);
 
         // Act & Assert
-        assertThrows(
-                UserStatusAccessException.class,
-                () -> authService.authenticateUser(loginRequest, response)
-        );
+        assertThrows(UserStatusAccessException.class, () -> authService.authenticateUser(loginRequest, response));
 
         // Assert
         verifyNoInteractions(passwordService, tokenGrpcClient, jwtService);

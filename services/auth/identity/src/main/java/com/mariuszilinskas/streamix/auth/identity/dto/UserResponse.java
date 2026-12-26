@@ -7,14 +7,10 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record UserResponse(
 
-        @NotBlank(message = "firstName " + CANNOT_BE_BLANK)
-        String firstName,
+        @NotBlank(message = "firstName " + CANNOT_BE_BLANK) String firstName,
 
-        @NotBlank(message = "lastName " + CANNOT_BE_BLANK)
-        String lastName,
+        @NotBlank(message = "lastName " + CANNOT_BE_BLANK) String lastName,
 
-        @NotBlank(message = "email " + CANNOT_BE_BLANK)
-        @Email(message = INVALID_EMAIL)
-        String email
+        @NotBlank(message = "email " + CANNOT_BE_BLANK) @Email(message = INVALID_EMAIL) String email
 
 ) {}

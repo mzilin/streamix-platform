@@ -7,10 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.Map;
 
 @ConfigurationProperties(prefix = "streamix.security")
-public record SecurityProperties(
-        Map<String, String> inboundKeys,
-        Map<String, String> outboundKeys
-) {
+public record SecurityProperties(Map<String, String> inboundKeys, Map<String, String> outboundKeys) {
+
     public SecurityProperties {
         inboundKeys = validatedKeys("inbound", inboundKeys);
         outboundKeys = validatedKeys("outbound", outboundKeys);
@@ -33,8 +31,7 @@ public record SecurityProperties(
 
     @Override
     public @NonNull String toString() {
-        return "SecurityProperties[inbound=" + inboundKeys.keySet()
-                + ", outbound=" + outboundKeys.keySet() + "]";
+        return "SecurityProperties[inbound=" + inboundKeys.keySet() + ", outbound=" + outboundKeys.keySet() + "]";
     }
 
 }

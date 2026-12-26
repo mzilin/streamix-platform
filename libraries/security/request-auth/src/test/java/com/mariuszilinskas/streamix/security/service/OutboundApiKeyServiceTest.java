@@ -13,15 +13,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OutboundApiKeyServiceTest {
 
     private final SecurityProperties properties = new SecurityProperties(
-            null, Map.of(
-                    "auth-identity", "auth-test",
-                    "auth-session", "auth-test",
-                    "users-account", "users-test",
-                    "users-profile", "profile-test"
+            null,
+            Map.of(
+                    "auth-identity",
+                    "auth-test",
+                    "auth-session",
+                    "auth-test",
+                    "users-account",
+                    "users-test",
+                    "users-profile",
+                    "profile-test"
             )
     );
-    private final OutboundApiKeyService service =
-            new OutboundApiKeyServiceImpl(AUTH_IDENTITY, properties);
+    private final OutboundApiKeyService service = new OutboundApiKeyServiceImpl(AUTH_IDENTITY, properties);
 
     @Test
     void usesExactDestinationForGatewayAndServiceCalls() {
@@ -55,14 +59,11 @@ class OutboundApiKeyServiceTest {
     @Test
     void neverFallsBackToAnotherKey() {
         // Act & Assert
-        assertThatThrownBy(() -> service.getApiKey("unknown"))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> service.getApiKey(USERS_WATCHLIST))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> service.getApiKey("unknown")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.getApiKey(USERS_WATCHLIST)).isInstanceOf(IllegalStateException.class);
         for (String invalid : new String[]{"", "  ", "${UNSET}"}) {
             var outbound = Map.of("auth-identity", invalid);
-            assertThatThrownBy(() -> new SecurityProperties(null, outbound))
-                    .isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> new SecurityProperties(null, outbound)).isInstanceOf(IllegalStateException.class);
         }
         assertThat(properties.toString()).doesNotContain("users-test", "auth-test");
     }

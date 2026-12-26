@@ -14,11 +14,7 @@ import java.util.UUID;
 @Service
 public class IdentityRabbitMqOutboxService extends RabbitMqOutboxService<OutboxEvent> {
 
-    public IdentityRabbitMqOutboxService(
-            OutboxEventRepository repository,
-            ObjectMapper objectMapper,
-            Clock clock
-    ) {
+    public IdentityRabbitMqOutboxService(OutboxEventRepository repository, ObjectMapper objectMapper, Clock clock) {
         super(repository, objectMapper, clock);
     }
 

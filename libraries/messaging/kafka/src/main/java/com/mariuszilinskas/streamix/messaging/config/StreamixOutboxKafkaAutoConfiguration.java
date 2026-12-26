@@ -21,10 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @AutoConfiguration(after = StreamixOutboxAutoConfiguration.class)
-@ConditionalOnClass({
-        KafkaTemplate.class,
-        KafkaProperties.class
-})
+@ConditionalOnClass({KafkaTemplate.class, KafkaProperties.class})
 @EnableConfigurationProperties(OutboxRelayKafkaProperties.class)
 public class StreamixOutboxKafkaAutoConfiguration {
 

@@ -19,10 +19,7 @@ public final class KafkaProducerInterceptor implements ProducerInterceptor<Objec
         String userId = MDC.get(LogContext.MDC_USER_ID);
 
         if (correlationId != null) {
-            record.headers().add(
-                    Headers.CORRELATION_ID_HEADER,
-                    correlationId.getBytes(StandardCharsets.UTF_8)
-            );
+            record.headers().add(Headers.CORRELATION_ID_HEADER, correlationId.getBytes(StandardCharsets.UTF_8));
         }
         if (userId != null) {
             record.headers().add(Headers.USER_ID_HEADER, userId.getBytes(StandardCharsets.UTF_8));

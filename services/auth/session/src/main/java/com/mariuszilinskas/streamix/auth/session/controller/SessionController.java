@@ -22,10 +22,7 @@ public class SessionController {
     private final SessionService sessionService;
 
     @PostMapping("/token")
-    public ResponseEntity<Void> refreshTokens(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) {
+    public ResponseEntity<Void> refreshTokens(HttpServletRequest request, HttpServletResponse response) {
         sessionService.refreshTokens(request, response);
         return ResponseEntity.noContent().build();
     }

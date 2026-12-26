@@ -13,12 +13,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 
+import static com.mariuszilinskas.streamix.observability.grpc.GrpcMetadataKeys.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
-import static com.mariuszilinskas.streamix.observability.grpc.GrpcMetadataKeys.*;
 
 @ExtendWith(MockitoExtension.class)
 class GrpcClientInterceptorTest {
@@ -55,8 +54,7 @@ class GrpcClientInterceptorTest {
         call.start(responseListener, sentHeaders);
 
         // Assert
-        assertThat(sentHeaders.get(CORRELATION_ID_KEY))
-                .isEqualTo("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
+        assertThat(sentHeaders.get(CORRELATION_ID_KEY)).isEqualTo("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
         assertThat(sentHeaders.get(USER_ID_KEY)).isEqualTo("user-7");
     }
 

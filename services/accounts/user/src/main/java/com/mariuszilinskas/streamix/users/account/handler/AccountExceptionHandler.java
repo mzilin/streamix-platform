@@ -1,9 +1,9 @@
 package com.mariuszilinskas.streamix.users.account.handler;
 
+import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
+import com.mariuszilinskas.streamix.users.account.exception.*;
 import com.mariuszilinskas.streamix.web.handler.CommonExceptionHandler;
 import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
-import com.mariuszilinskas.streamix.users.account.exception.*;
-import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;

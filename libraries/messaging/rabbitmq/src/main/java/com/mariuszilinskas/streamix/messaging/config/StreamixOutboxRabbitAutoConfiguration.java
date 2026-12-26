@@ -43,9 +43,7 @@ public class StreamixOutboxRabbitAutoConfiguration {
     @Bean("rabbitPublisherConfigurationCheck")
     @ConditionalOnBean(ConnectionFactory.class)
     @ConditionalOnMissingBean(name = "rabbitPublisherConfigurationCheck")
-    public SmartInitializingSingleton rabbitPublisherConfigurationCheck(
-            ConnectionFactory connectionFactory
-    ) {
+    public SmartInitializingSingleton rabbitPublisherConfigurationCheck(ConnectionFactory connectionFactory) {
         return () -> validatePublisherConfiguration(connectionFactory);
     }
 

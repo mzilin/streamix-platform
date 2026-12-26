@@ -11,12 +11,10 @@ class UserGrpcServiceIntegrationTest extends AccountGrpcTestSupport {
     @Test
     void sessionCanReadRegisteredUsers() {
         // Arrange
-        var userId = identityRegistration.withDeadlineAfter(5, SECONDS)
-                .registerUser(request).getUserId();
+        var userId = identityRegistration.withDeadlineAfter(5, SECONDS).registerUser(request).getUserId();
         var users = UserServiceGrpc.newBlockingStub(sessionChannel);
         var authById = GetAuthDetailsByUserIdRequest.newBuilder().setUserId(userId).build();
-        var authByEmail = GetAuthDetailsByEmailRequest.newBuilder()
-                .setEmail(request.getEmail()).build();
+        var authByEmail = GetAuthDetailsByEmailRequest.newBuilder().setEmail(request.getEmail()).build();
         var userRequest = GetUserRequest.newBuilder().setUserId(userId).build();
 
         // Act

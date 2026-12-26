@@ -10,18 +10,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixOutboxMetricsAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                    StreamixOutboxAutoConfiguration.class,
-                    StreamixOutboxMetricsAutoConfiguration.class
-            ));
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class, StreamixOutboxMetricsAutoConfiguration.class)
+    );
 
     @Test
     void registersOutboxMetrics_whenMicrometerIsPresent() {
         // Act & Assert
-        contextRunner
-                .withBean(SimpleMeterRegistry.class)
-                .run(context -> assertThat(context).hasSingleBean(OutboxMetrics.class));
+        contextRunner.withBean(SimpleMeterRegistry.class).run(
+                context -> assertThat(context).hasSingleBean(OutboxMetrics.class)
+        );
     }
 
     @Test
@@ -33,10 +31,10 @@ class StreamixOutboxMetricsAutoConfigurationTest {
     @Test
     void allowsCustomOutboxMetricsToTakePrecedence() {
         // Act & Assert
-        contextRunner
-                .withBean(SimpleMeterRegistry.class)
-                .withBean(OutboxMetrics.class, () -> new OutboxMetrics(new SimpleMeterRegistry()))
-                .run(context -> assertThat(context).hasSingleBean(OutboxMetrics.class));
+        contextRunner.withBean(SimpleMeterRegistry.class).withBean(
+                OutboxMetrics.class,
+                () -> new OutboxMetrics(new SimpleMeterRegistry())
+        ).run(context -> assertThat(context).hasSingleBean(OutboxMetrics.class));
     }
 
 }

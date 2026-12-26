@@ -41,7 +41,8 @@ public class StreamixKafkaObservabilityAutoConfiguration {
             if (!existing.contains(className)) {
                 configs.put(
                         ProducerConfig.INTERCEPTOR_CLASSES_CONFIG,
-                        existing.isEmpty() ? className : existing + "," + className);
+                        existing.isEmpty() ? className : existing + "," + className
+                );
                 producerFactory.updateConfigs(configs);
             }
         };

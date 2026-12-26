@@ -1,8 +1,8 @@
 package com.mariuszilinskas.streamix.auth.session.handler;
 
+import com.mariuszilinskas.streamix.auth.session.exception.*;
 import com.mariuszilinskas.streamix.web.handler.CommonExceptionHandler;
 import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
-import com.mariuszilinskas.streamix.auth.session.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;

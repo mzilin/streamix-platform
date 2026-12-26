@@ -1,11 +1,11 @@
 package com.mariuszilinskas.streamix.observability.logging;
 
-import org.springframework.boot.SpringApplication;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.EnvironmentPostProcessor;
+import org.springframework.boot.SpringApplication;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
-import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
 
@@ -21,7 +21,7 @@ public class StreamixLoggingEnvironmentPostProcessor implements EnvironmentPostP
     ) {
         if (!environment.getPropertySources().contains(PROPERTY_SOURCE_NAME)) {
             environment.getPropertySources().addLast(
-                new MapPropertySource(PROPERTY_SOURCE_NAME, Map.of("logging.structured.format.console", "ecs"))
+                    new MapPropertySource(PROPERTY_SOURCE_NAME, Map.of("logging.structured.format.console", "ecs"))
             );
         }
     }

@@ -6,4 +6,5 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 
 @AutoConfiguration
 @EnableConfigurationProperties(GrpcProperties.class)
-public class GrpcCommonsAutoConfiguration {}
+public class GrpcCommonsAutoConfiguration {
+}

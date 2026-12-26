@@ -95,7 +95,11 @@ public class AvatarServiceImplTest {
     void testCreateAvatar_S3BucketError() throws IOException {
         // Arrange
         when(avatarRepository.existsByAvatarName(createRequest.avatarName())).thenReturn(false);
-        doThrow(FileUploadException.class).when(s3Service).uploadFile(anyString(), anyString(), eq(createRequest.file()));
+        doThrow(FileUploadException.class).when(s3Service).uploadFile(
+                anyString(),
+                anyString(),
+                eq(createRequest.file())
+        );
 
         // Act & Assert
         assertThrows(FileUploadException.class, () -> avatarService.createAvatar(createRequest));
@@ -259,7 +263,10 @@ public class AvatarServiceImplTest {
         when(avatarRepository.findById(nonExistentAvatarId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> avatarService.updateAvatar(nonExistentAvatarId, updateRequest));
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> avatarService.updateAvatar(nonExistentAvatarId, updateRequest)
+        );
 
         verify(avatarRepository, times(1)).findById(nonExistentAvatarId);
         verify(avatarRepository, never()).existsByAvatarNameAndIdNot(anyString(), any(UUID.class));

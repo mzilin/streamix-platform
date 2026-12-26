@@ -22,18 +22,14 @@ public class PasswordController {
     private final PasswordService passwordService;
 
     @PutMapping("/recovery-requests")
-    public ResponseEntity<Void> requestPasswordRecovery(
-            @Valid @RequestBody PasswordRecoveryRequest request
-    ){
+    public ResponseEntity<Void> requestPasswordRecovery(@Valid @RequestBody PasswordRecoveryRequest request) {
         passwordService.requestPasswordRecovery(request);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/resets")
     // TODO: this needs to be a link
-    public ResponseEntity<Void> resetPassword(
-            @Valid @RequestBody PasswordResetRequest request
-    ){
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody PasswordResetRequest request) {
         passwordService.resetPassword(request);
         return ResponseEntity.noContent().build();
     }
@@ -42,7 +38,7 @@ public class PasswordController {
     public ResponseEntity<Void> updatePassword(
             @RequestHeader(USER_ID_HEADER) UUID userId,
             @Valid @RequestBody PasswordUpdateRequest request
-    ){
+    ) {
         passwordService.updatePassword(userId, request);
         return ResponseEntity.noContent().build();
     }

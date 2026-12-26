@@ -46,6 +46,7 @@ class PasswordGrpcClientIntegrationTest {
         password = "test-only Password1!";
         downstreamStatus = Status.OK;
         var identity = new PasswordServiceGrpc.PasswordServiceImplBase() {
+
             @Override
             public void verifyPassword(VerifyPasswordRequest incoming, StreamObserver<Empty> observer) {
                 receivedRequest = incoming;
@@ -58,10 +59,9 @@ class PasswordGrpcClientIntegrationTest {
                 }
             }
         };
-        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
-                .addService(identity)
-                .build()
-                .start();
+        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(
+                identity
+        ).build().start();
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         client = new PasswordGrpcClient(PasswordServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS));
     }
@@ -100,7 +100,8 @@ class PasswordGrpcClientIntegrationTest {
     private static Stream<Arguments> passwordVerificationFailures() {
         return Stream.of(
                 arguments(Status.UNAUTHENTICATED, PasswordValidationException.class),
-                arguments(Status.UNAVAILABLE, ServiceUnavailableException.class));
+                arguments(Status.UNAVAILABLE, ServiceUnavailableException.class)
+        );
     }
 
 }

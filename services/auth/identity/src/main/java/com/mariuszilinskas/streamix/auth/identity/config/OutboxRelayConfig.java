@@ -31,8 +31,12 @@ public class OutboxRelayConfig {
     @Bean
     public OutboxRelayTemplate<OutboxEvent> outboxRelayTemplate() {
         return new OutboxRelayTemplate<>(
-                repository, publishers, properties, retryPolicy,
-                transactionTemplate, metricsProvider.getIfAvailable()
+                repository,
+                publishers,
+                properties,
+                retryPolicy,
+                transactionTemplate,
+                metricsProvider.getIfAvailable()
         );
     }
 

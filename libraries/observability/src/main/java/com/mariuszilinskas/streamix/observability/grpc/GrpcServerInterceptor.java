@@ -28,11 +28,10 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
             Metadata inboundHeaders,
             ServerCallHandler<ReqT, RespT> next
     ) {
-        String correlationId = LogContextManager.resolveCorrelationId(
-                inboundHeaders.get(CORRELATION_ID_KEY)
-        );
+        String correlationId = LogContextManager.resolveCorrelationId(inboundHeaders.get(CORRELATION_ID_KEY));
         String userId = inboundHeaders.get(USER_ID_KEY);
         var wrappedCall = new ForwardingServerCall.SimpleForwardingServerCall<>(call) {
+
             @Override
             public void sendHeaders(Metadata responseHeaders) {
                 responseHeaders.put(CORRELATION_ID_KEY, correlationId);
@@ -51,6 +50,7 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
         }
 
         return new ForwardingServerCallListener.SimpleForwardingServerCallListener<>(listener) {
+
             private void invoke(Runnable action) {
                 var saved = MDC.getCopyOfContextMap();
                 try {

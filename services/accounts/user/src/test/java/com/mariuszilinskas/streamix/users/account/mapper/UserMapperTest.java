@@ -132,10 +132,9 @@ public class UserMapperTest {
     }
 
     private void stubDecryption() {
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> {
-                    String encrypted = invocation.getArgument(0);
-                    return encrypted.substring("enc:".length());
-                });
+        when(encryptionService.decrypt(anyString())).thenAnswer(invocation -> {
+            String encrypted = invocation.getArgument(0);
+            return encrypted.substring("enc:".length());
+        });
     }
 }

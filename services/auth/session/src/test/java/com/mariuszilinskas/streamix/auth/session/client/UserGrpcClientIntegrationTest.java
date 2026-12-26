@@ -54,21 +54,21 @@ class UserGrpcClientIntegrationTest {
         UUID userId = UUID.randomUUID();
         email = "alex@example.org";
         expectedDetails = new AuthDetails(
-                userId, List.of(UserRole.USER, UserRole.ADMIN),
-                List.of(UserAuthority.MANAGE_SETTINGS), UserStatus.ACTIVE
+                userId,
+                List.of(UserRole.USER, UserRole.ADMIN),
+                List.of(UserAuthority.MANAGE_SETTINGS),
+                UserStatus.ACTIVE
         );
         downstreamStatus = Status.OK;
-        var reply = AuthDetailsResponse.newBuilder()
-                .setUserId(userId.toString())
-                .addRoles(USER_ROLE_USER)
-                .addRoles(USER_ROLE_ADMIN)
-                .addAuthorities(USER_AUTHORITY_MANAGE_SETTINGS)
-                .setStatus(USER_STATUS_ACTIVE)
-                .build();
+        var reply = AuthDetailsResponse.newBuilder().setUserId(userId.toString()).addRoles(USER_ROLE_USER).addRoles(
+                USER_ROLE_ADMIN
+        ).addAuthorities(USER_AUTHORITY_MANAGE_SETTINGS).setStatus(USER_STATUS_ACTIVE).build();
         var account = new UserServiceGrpc.UserServiceImplBase() {
+
             @Override
             public void getAuthDetailsByEmail(
-                    GetAuthDetailsByEmailRequest incoming, StreamObserver<AuthDetailsResponse> observer
+                    GetAuthDetailsByEmailRequest incoming,
+                    StreamObserver<AuthDetailsResponse> observer
             ) {
                 receivedEmail = incoming.getEmail();
                 respond(observer, reply);
@@ -76,16 +76,16 @@ class UserGrpcClientIntegrationTest {
 
             @Override
             public void getAuthDetailsByUserId(
-                    GetAuthDetailsByUserIdRequest incoming, StreamObserver<AuthDetailsResponse> observer
+                    GetAuthDetailsByUserIdRequest incoming,
+                    StreamObserver<AuthDetailsResponse> observer
             ) {
                 receivedUserId = incoming.getUserId();
                 respond(observer, reply);
             }
         };
-        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
-                .addService(account)
-                .build()
-                .start();
+        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(
+                account
+        ).build().start();
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         client = new UserGrpcClient(UserServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS));
     }
@@ -136,7 +136,8 @@ class UserGrpcClientIntegrationTest {
     private static Stream<Arguments> lookupFailures() {
         return Stream.of(
                 arguments(Status.NOT_FOUND, ResourceNotFoundException.class),
-                arguments(Status.UNAVAILABLE, UserRetrievalException.class));
+                arguments(Status.UNAVAILABLE, UserRetrievalException.class)
+        );
     }
 
     private void respond(StreamObserver<AuthDetailsResponse> observer, AuthDetailsResponse reply) {

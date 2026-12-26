@@ -25,9 +25,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<UserResponse> getUser(
-            @RequestHeader(USER_ID_HEADER) UUID userId
-    ) {
+    public ResponseEntity<UserResponse> getUser(@RequestHeader(USER_ID_HEADER) UUID userId) {
         UserResponse response = userService.getUser(userId);
         return ResponseEntity.ok(response);
     }

@@ -12,8 +12,7 @@ import org.springframework.web.server.WebFilter;
 import reactor.core.publisher.Hooks;
 
 /**
- * Autoconfigures reactive context propagation and registers StreamixLoggingWebFilter
- * for observability.
+ * Autoconfigures reactive context propagation and registers StreamixLoggingWebFilter for observability.
  */
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)

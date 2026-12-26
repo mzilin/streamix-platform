@@ -17,11 +17,7 @@ public class KafkaConsumer {
 
     private final ProfileService profileService;
 
-    @KafkaListener(
-            topics = "${kafka.topics.user-deleted}",
-            groupId = "${kafka.groups.user-deletion}",
-            containerFactory = "kafkaListenerContainerFactory"
-    )
+    @KafkaListener(topics = "${kafka.topics.user-deleted}", groupId = "${kafka.groups.user-deletion}", containerFactory = "kafkaListenerContainerFactory")
     public void handleUserDeleted(UserDeleted event) {
         log.info("Received UserDeleted event for User [userId: '{}']", event.getUserId());
         profileService.deleteAllUserProfiles(event.getUserId());

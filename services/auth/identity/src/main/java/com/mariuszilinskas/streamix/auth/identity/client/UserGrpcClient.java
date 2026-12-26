@@ -46,30 +46,23 @@ public class UserGrpcClient {
         try {
             var request = GetUserRequest.newBuilder().setUserId(userId.toString()).build();
             var response = stub.getUser(request);
-            return new UserResponse(
-                    response.getFirstName(), response.getLastName(), response.getEmail()
-            );
+            return new UserResponse(response.getFirstName(), response.getLastName(), response.getEmail());
         } catch (StatusRuntimeException ex) {
-            log.error("gRPC failure getting user info [userId: '{}'], status: {}",
-                    userId, ex.getStatus().getCode());
+            log.error("gRPC failure getting user info [userId: '{}'], status: {}", userId, ex.getStatus().getCode());
             throw new UserRetrievalException();
         }
     }
 
     private AuthDetails toAuthDetails(AuthDetailsResponse response) {
-        List<UserRole> roles = response.getRolesList().stream()
-                .map(UserGrpcClient::toJavaRole)
-                .toList();
-        List<UserAuthority> authorities = response.getAuthoritiesList().stream()
-                .map(UserGrpcClient::toJavaAuthority)
-                .toList();
+        List<UserRole> roles = response.getRolesList().stream().map(UserGrpcClient::toJavaRole).toList();
+        List<UserAuthority> authorities = response.getAuthoritiesList().stream().map(
+                UserGrpcClient::toJavaAuthority
+        ).toList();
         UserStatus status = toJavaStatus(response.getStatus());
         return new AuthDetails(UUID.fromString(response.getUserId()), roles, authorities, status);
     }
 
-    private static UserRole toJavaRole(
-            com.mariuszilinskas.streamix.contracts.grpc.user.UserRole role
-    ) {
+    private static UserRole toJavaRole(com.mariuszilinskas.streamix.contracts.grpc.user.UserRole role) {
         return switch (role) {
             case USER_ROLE_USER -> UserRole.USER;
             case USER_ROLE_ADMIN -> UserRole.ADMIN;
@@ -86,9 +79,7 @@ public class UserGrpcClient {
         };
     }
 
-    private static UserStatus toJavaStatus(
-            com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus status
-    ) {
+    private static UserStatus toJavaStatus(com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus status) {
         return switch (status) {
             case USER_STATUS_PENDING -> UserStatus.PENDING;
             case USER_STATUS_ACTIVE -> UserStatus.ACTIVE;

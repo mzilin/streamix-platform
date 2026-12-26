@@ -1,6 +1,5 @@
 package com.mariuszilinskas.streamix.auth.identity.service;
 
-import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
 import com.mariuszilinskas.streamix.auth.identity.model.OutboxEvent;
 import com.mariuszilinskas.streamix.auth.identity.model.Registration;
 import com.mariuszilinskas.streamix.auth.identity.model.RegistrationState;
@@ -8,6 +7,7 @@ import com.mariuszilinskas.streamix.auth.identity.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.auth.identity.repository.RegistrationRepository;
 import com.mariuszilinskas.streamix.auth.identity.repository.VerificationTokenRepository;
 import com.mariuszilinskas.streamix.auth.identity.util.TokenHasher;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.messaging.service.RabbitMqOutboxService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
@@ -16,8 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.UUID;
 
 @Slf4j
@@ -38,9 +38,9 @@ public class RegistrationSetupService {
 
     @Transactional
     public void setupAndQueue(UUID operationId) {
-        Registration operation = registrationRepository
-                .lockById(operationId)
-                .orElseThrow(() -> new ResourceNotFoundException(Registration.class, "operationId", operationId));
+        Registration operation = registrationRepository.lockById(operationId).orElseThrow(
+                () -> new ResourceNotFoundException(Registration.class, "operationId", operationId)
+        );
 
         if (operation.getState() == RegistrationState.VERIFICATION_PENDING
                 || operation.getState() == RegistrationState.VERIFIED) {

@@ -36,12 +36,7 @@ public class AwsS3ServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        multipartFile = new MockMultipartFile(
-                "file",
-                "filename.jpg",
-                "image/jpeg",
-                "some content".getBytes()
-        );
+        multipartFile = new MockMultipartFile("file", "filename.jpg", "image/jpeg", "some content".getBytes());
     }
 
     // ------------------------------------
@@ -50,7 +45,9 @@ public class AwsS3ServiceImplTest {
     void testUploadFile_Success() throws IOException {
         // Arrange
         PutObjectResult putObjectResult = new PutObjectResult();
-        when(s3Client.putObject(anyString(), anyString(), any(), any(ObjectMetadata.class))).thenReturn(putObjectResult);
+        when(s3Client.putObject(anyString(), anyString(), any(), any(ObjectMetadata.class))).thenReturn(
+                putObjectResult
+        );
 
         // Act
         awsS3Service.uploadFile(bucketName, objectKey, multipartFile);

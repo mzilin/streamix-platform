@@ -21,10 +21,10 @@ public interface PasswordRepository extends JpaRepository<Password, UUID> {
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        SELECT p
-        FROM Password p
-        WHERE p.userId = :userId
-        """)
+            SELECT p
+            FROM Password p
+            WHERE p.userId = :userId
+            """)
     Optional<Password> findByUserIdForUpdate(@Param("userId") UUID userId);
 
     void deleteByUserId(UUID userId);

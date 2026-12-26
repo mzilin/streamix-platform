@@ -18,10 +18,7 @@ public final class GrpcApiKeyClientInterceptor implements ClientInterceptor {
     private final StreamixService targetService;
     private final OutboundApiKeyService outboundApiKeyService;
 
-    public GrpcApiKeyClientInterceptor(
-            StreamixService targetService,
-            OutboundApiKeyService outboundApiKeyService
-    ) {
+    public GrpcApiKeyClientInterceptor(StreamixService targetService, OutboundApiKeyService outboundApiKeyService) {
         this.targetService = targetService;
         this.outboundApiKeyService = outboundApiKeyService;
         outboundApiKeyService.getApiKey(targetService);
@@ -35,6 +32,7 @@ public final class GrpcApiKeyClientInterceptor implements ClientInterceptor {
     ) {
         var call = next.newCall(method, callOptions);
         return new ForwardingClientCall.SimpleForwardingClientCall<>(call) {
+
             @Override
             public void start(Listener<RespT> responseListener, Metadata headers) {
                 String caller = outboundApiKeyService.caller().id();

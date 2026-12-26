@@ -61,10 +61,7 @@ public class AddressServiceImpl implements AddressService {
     public List<AddressResponse> getAllAddresses(UUID userId) {
         log.info("Getting addresses for user [userId: '{}']", userId);
 
-        return addressRepository.findAllByUserId(userId)
-                .stream()
-                .map(addressMapper::toResponse)
-                .toList();
+        return addressRepository.findAllByUserId(userId).stream().map(addressMapper::toResponse).toList();
     }
 
     @Override
@@ -118,18 +115,15 @@ public class AddressServiceImpl implements AddressService {
     }
 
     private void checkAddressTypeExists(UUID userId, AddressType addressType, UUID excludedAddressId) {
-        if (addressRepository.existsByUserIdAndAddressTypeAndIdNot(
-                userId,
-                addressType,
-                excludedAddressId
-        )) {
+        if (addressRepository.existsByUserIdAndAddressTypeAndIdNot(userId, addressType, excludedAddressId)) {
             throw new EntityExistsException(Address.class, "addressType", addressType);
         }
     }
 
     private Address findAddress(UUID addressId, UUID userId) {
-        return addressRepository.findByIdAndUserId(addressId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException(Address.class, "id", addressId));
+        return addressRepository.findByIdAndUserId(addressId, userId).orElseThrow(
+                () -> new ResourceNotFoundException(Address.class, "id", addressId)
+        );
     }
 
     private String encrypt(String value) {

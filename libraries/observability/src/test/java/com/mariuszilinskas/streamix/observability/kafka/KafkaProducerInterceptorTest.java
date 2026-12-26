@@ -33,8 +33,9 @@ class KafkaProducerInterceptorTest {
         ProducerRecord<Object, Object> result = interceptor.onSend(record);
 
         // Assert
-        assertThat(headerValue(result, Headers.CORRELATION_ID_HEADER))
-                .isEqualTo("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
+        assertThat(headerValue(result, Headers.CORRELATION_ID_HEADER)).isEqualTo(
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        );
         assertThat(headerValue(result, Headers.USER_ID_HEADER)).isEqualTo("user-6");
     }
 

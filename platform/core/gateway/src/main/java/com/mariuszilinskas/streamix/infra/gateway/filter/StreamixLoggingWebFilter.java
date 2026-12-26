@@ -15,8 +15,7 @@ import static com.mariuszilinskas.streamix.observability.context.LogContext.*;
 import static com.mariuszilinskas.streamix.web.constant.Headers.*;
 
 /**
- * Assigns a correlation ID to every request and seeds the reactive MDC context with service
- * and environment metadata.
+ * Assigns a correlation ID to every request and seeds the reactive MDC context with service and environment metadata.
  */
 public final class StreamixLoggingWebFilter implements WebFilter, Ordered {
 
@@ -30,33 +29,27 @@ public final class StreamixLoggingWebFilter implements WebFilter, Ordered {
 
     @Override
     @NonNull
-    public Mono<Void> filter(
-            @NonNull ServerWebExchange exchange,
-            @NonNull WebFilterChain chain
-    ) {
-        String correlationId = resolveCorrelationId(
-                exchange.getRequest().getHeaders().getFirst(CORRELATION_ID_HEADER)
-        );
+    public Mono<Void> filter(@NonNull ServerWebExchange exchange, @NonNull WebFilterChain chain) {
+        String correlationId = resolveCorrelationId(exchange.getRequest().getHeaders().getFirst(CORRELATION_ID_HEADER));
 
         exchange.getResponse().getHeaders().set(CORRELATION_ID_HEADER, correlationId);
 
-        ServerWebExchange mutatedExchange = exchange.mutate()
-                .request(r -> r.headers(h -> {
-                    h.set(CORRELATION_ID_HEADER, correlationId);
-                    h.remove(USER_ID_HEADER);
-                    h.remove(USER_ROLE_HEADER);
-                }))
-                .build();
+        ServerWebExchange mutatedExchange = exchange.mutate().request(r -> r.headers(h -> {
+            h.set(CORRELATION_ID_HEADER, correlationId);
+            h.remove(USER_ID_HEADER);
+            h.remove(USER_ROLE_HEADER);
+        })).build();
 
         Map<String, String> mdcMap = Map.of(
-                MDC_CORRELATION_ID, correlationId,
-                MDC_SERVICE, serviceName,
-                MDC_ENVIRONMENT, environment
+                MDC_CORRELATION_ID,
+                correlationId,
+                MDC_SERVICE,
+                serviceName,
+                MDC_ENVIRONMENT,
+                environment
         );
 
-        return chain
-                .filter(mutatedExchange)
-                .contextWrite(ctx -> ctx.put(MDC_CONTEXT_KEY, mdcMap));
+        return chain.filter(mutatedExchange).contextWrite(ctx -> ctx.put(MDC_CONTEXT_KEY, mdcMap));
     }
 
     private static String resolveCorrelationId(@Nullable String value) {

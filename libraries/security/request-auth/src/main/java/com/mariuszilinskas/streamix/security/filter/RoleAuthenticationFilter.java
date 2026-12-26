@@ -18,17 +18,11 @@ import java.util.Map;
 @NullMarked
 public class RoleAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final Map<String, String> ALLOWED_ROLES = Map.of(
-            "USER", "ROLE_USER",
-            "ADMIN", "ROLE_ADMIN"
-    );
+    private static final Map<String, String> ALLOWED_ROLES = Map.of("USER", "ROLE_USER", "ADMIN", "ROLE_ADMIN");
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String userId = request.getHeader(Headers.USER_ID_HEADER);
         String role = request.getHeader(Headers.USER_ROLE_HEADER);
 
@@ -60,4 +54,3 @@ public class RoleAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
-

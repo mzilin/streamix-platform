@@ -36,8 +36,7 @@ import java.util.Optional;
 
 @AutoConfiguration(after = GrpcDiscoveryAutoConfiguration.class, afterName = {
         "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
-        "org.springframework.boot.grpc.client.autoconfigure.CompositeChannelFactoryAutoConfiguration"
-})
+        "org.springframework.boot.grpc.client.autoconfigure.CompositeChannelFactoryAutoConfiguration"})
 @ConditionalOnClass({GrpcClientProperties.class, GrpcChannelFactory.class})
 @ConditionalOnProperty(name = "spring.grpc.client.enabled", matchIfMissing = true)
 @ConditionalOnBean(GrpcChannelFactory.class)
@@ -77,9 +76,7 @@ public class StreamixGrpcClientAutoConfiguration {
             Optional<DiscoveryClientNameResolverProvider> discovery,
             GrpcChannelFactory factory
     ) {
-        var deadline = new DefaultDeadlineSetupClientInterceptor(
-                Duration.ofMillis(grpc.deadlineMs())
-        );
+        var deadline = new DefaultDeadlineSetupClientInterceptor(Duration.ofMillis(grpc.deadlineMs()));
         boolean discoveryAvailable = discovery.isPresent();
         targets.addresses().forEach((id, address) -> {
             requireDiscovery(id, address, discoveryAvailable);
@@ -92,8 +89,9 @@ public class StreamixGrpcClientAutoConfiguration {
             String address = targets.addresses().getOrDefault(id, discoveryAddress(id));
             requireDiscovery(id, address, discoveryAvailable);
             var authentication = new GrpcApiKeyClientInterceptor(target, keys);
-            var options = ChannelBuilderOptions.defaults()
-                    .withInterceptors(List.of(observability, authentication, deadline));
+            var options = ChannelBuilderOptions.defaults().withInterceptors(
+                    List.of(observability, authentication, deadline)
+            );
             return factory.createChannel(named ? id : address, options);
         });
     }
@@ -107,9 +105,8 @@ public class StreamixGrpcClientAutoConfiguration {
         }
         if (local && address.startsWith("static://")) {
             URI uri = URI.create(address);
-            if (uri.getHost() != null && uri.getPort() > 0 && uri.getPort() <= 65535
-                    && uri.getUserInfo() == null && uri.getPath().isEmpty()
-                    && uri.getQuery() == null && uri.getFragment() == null) {
+            if (uri.getHost() != null && uri.getPort() > 0 && uri.getPort() <= 65535 && uri.getUserInfo() == null
+                    && uri.getPath().isEmpty() && uri.getQuery() == null && uri.getFragment() == null) {
                 return uri.getRawAuthority();
             }
         }
@@ -126,9 +123,8 @@ public class StreamixGrpcClientAutoConfiguration {
         }
     }
 
-    private record StreamixGrpcTargets(
-            Map<String, String> addresses, GrpcClientProperties clients, Environment environment
-    ) implements VirtualTargets {
+    private record StreamixGrpcTargets(Map<String, String> addresses, GrpcClientProperties clients,
+            Environment environment) implements VirtualTargets {
 
         @Override
         public String getTarget(String name) {
@@ -138,8 +134,7 @@ public class StreamixGrpcClientAutoConfiguration {
             }
             // Preserve Boot's target lookup and normalization for unrelated channels.
             var channel = clients.getChannel().get(name);
-            String target = channel == null ? VirtualTargets.DEFAULT.getTarget(name)
-                    : channel.getTarget();
+            String target = channel == null ? VirtualTargets.DEFAULT.getTarget(name) : channel.getTarget();
             target = environment.resolvePlaceholders(target);
             if (channel == null && !target.contains(":/")) {
                 return target;

@@ -1,9 +1,9 @@
 package com.mariuszilinskas.streamix.auth.identity.handler;
 
-import com.mariuszilinskas.streamix.web.handler.CommonExceptionHandler;
-import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
 import com.mariuszilinskas.streamix.auth.identity.exception.*;
 import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
+import com.mariuszilinskas.streamix.web.handler.CommonExceptionHandler;
+import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,30 +21,22 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
     }
 
     @ExceptionHandler(CredentialsValidationException.class)
-    public ResponseEntity<ErrorResponse> handleCredentialsValidationException(
-            CredentialsValidationException ex
-    ) {
+    public ResponseEntity<ErrorResponse> handleCredentialsValidationException(CredentialsValidationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(EmailVerificationException.class)
-    public ResponseEntity<ErrorResponse> handleEmailVerificationException(
-            EmailVerificationException ex
-    ) {
+    public ResponseEntity<ErrorResponse> handleEmailVerificationException(EmailVerificationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(JwtTokenGenerationException.class)
-    public ResponseEntity<ErrorResponse> handleJwtTokenGenerationException(
-            JwtTokenGenerationException ex
-    ) {
+    public ResponseEntity<ErrorResponse> handleJwtTokenGenerationException(JwtTokenGenerationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(JwtTokenValidationException.class)
-    public ResponseEntity<ErrorResponse> handleJwtTokenValidationException(
-            JwtTokenValidationException ex
-    ) {
+    public ResponseEntity<ErrorResponse> handleJwtTokenValidationException(JwtTokenValidationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
@@ -59,16 +51,12 @@ public class IdentityExceptionHandler extends CommonExceptionHandler {
     }
 
     @ExceptionHandler(RefreshTokenValidationException.class)
-    public ResponseEntity<ErrorResponse> handleRefreshTokenValidationException(
-            RefreshTokenValidationException ex
-    ) {
+    public ResponseEntity<ErrorResponse> handleRefreshTokenValidationException(RefreshTokenValidationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(ResetTokenValidationException.class)
-    public ResponseEntity<ErrorResponse> handleResetTokenValidationException(
-            ResetTokenValidationException ex
-    ) {
+    public ResponseEntity<ErrorResponse> handleResetTokenValidationException(ResetTokenValidationException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 

@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.infra.gateway.handler;
 
-import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
 import com.mariuszilinskas.streamix.infra.gateway.exception.JwtTokenValidationException;
+import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

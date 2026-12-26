@@ -2,9 +2,9 @@ package com.mariuszilinskas.streamix.auth.session.service;
 
 import com.mariuszilinskas.streamix.auth.session.config.JwtProperties;
 import com.mariuszilinskas.streamix.auth.session.dto.AuthDetails;
+import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenValidationException;
 import com.mariuszilinskas.streamix.auth.session.model.UserRole;
 import com.mariuszilinskas.streamix.auth.session.model.UserStatus;
-import com.mariuszilinskas.streamix.auth.session.exception.JwtTokenValidationException;
 import com.mariuszilinskas.streamix.auth.session.util.SessionUtils;
 import com.mariuszilinskas.streamix.auth.session.util.TestUtils;
 import jakarta.servlet.http.Cookie;
@@ -53,7 +53,10 @@ public class JwtServiceImplTest {
 
     @BeforeEach
     void setup() {
-        jwtService = new JwtServiceImpl(new JwtProperties(secretKey, secretKey, SessionUtils.PRODUCTION_ENV), refreshTokenService);
+        jwtService = new JwtServiceImpl(
+                new JwtProperties(secretKey, secretKey, SessionUtils.PRODUCTION_ENV),
+                refreshTokenService
+        );
 
         authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.ACTIVE);
 
