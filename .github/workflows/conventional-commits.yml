@@ -22,7 +22,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           allowed_types='test|feat|fix|refactor|chore|docs|ci|build|iac'
-          title_pattern="^($allowed_types)(\([^()[:space:]]+\))?!: [^[:space:]].*$"
+          title_pattern="^($allowed_types)(\([^()[:space:]]+\))?(!)?: [^[:space:]].*$"
 
           if [[ ! $PR_TITLE =~ $title_pattern ]]; then
             echo "::error::Expected type(scope)!: description, with optional scope and !."
