@@ -1,0 +1,95 @@
+import groovy.json.JsonOutput
+import java.nio.file.Files
+
+def generatedSourcePaths = [
+    ':streamix-contracts-grpc': [
+        'generated/source/proto/main/java',
+        'generated/source/proto/main/grpc',
+    ],
+    ':streamix-contracts-kafka': ['generated-main-avro-java'],
+]
+
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('java') {
+        project.pluginManager.apply('jacoco')
+        def testTask = project.tasks.named('test')
+        def testExecFile = project.provider {
+            testTask.get().extensions.getByName('jacoco').destinationFile
+        }
+        project.tasks.named('jacocoTestReport') {
+            dependsOn testTask, project.tasks.named('classes')
+
+            setOnlyIf { true }
+            executionData.setFrom(project.provider {
+                testTask.get().state.noSource ? [] : [testExecFile.get()]
+            })
+            doFirst {
+                def execFile = testExecFile.get()
+                if (!testTask.get().state.noSource && (!execFile.isFile() || execFile.length() == 0)) {
+                    throw new GradleException("Missing JaCoCo execution data for ${project.path}")
+                }
+            }
+
+            def sourcePaths = generatedSourcePaths[project.path]
+            if (sourcePaths) {
+                def generatedDirectories = sourcePaths.collect { path ->
+                    project.layout.buildDirectory.dir(path).get().asFile
+                }
+                classDirectories.setFrom(project.sourceSets.main.output.classesDirs.asFileTree.matching {
+                    exclude { entry ->
+                        if (entry.directory || !entry.name.endsWith('.class')) {
+                            return false
+                        }
+                        // Nested classes share their enclosing class's generated Java source.
+                        def sourcePath = entry.path.replaceFirst(/(?:\$[^\/]*)?\.class$/, '.java')
+                        generatedDirectories.any { directory -> new File(directory, sourcePath).isFile() }
+                    }
+                })
+            }
+
+            reports {
+                xml.required = true
+                html.required = true
+            }
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    def buildRoot = gradle.rootProject
+    def reportTasks = buildRoot.allprojects.findAll { it.pluginManager.hasPlugin('java') }.collect {
+        it.tasks.named('jacocoTestReport')
+    }
+
+    buildRoot.tasks.register('collectCoverageReports') {
+        dependsOn reportTasks
+
+        doLast {
+            if (reportTasks.isEmpty()) {
+                throw new GradleException("No Java projects found in ${buildRoot.projectDir}")
+            }
+
+            def snapshot = buildRoot.layout.buildDirectory.dir('coverage-snapshot').get().asFile
+            buildRoot.delete(snapshot)
+            Files.createDirectories(snapshot.toPath())
+
+            def modules = [:]
+            reportTasks.each { reportTask ->
+                def report = reportTask.get()
+                def xml = report.reports.xml.outputLocation.get().asFile
+                if (!xml.isFile() || xml.length() == 0) {
+                    throw new GradleException("Missing JaCoCo XML for ${report.project.path}: ${xml}")
+                }
+
+                def filename = "jacoco-${modules.size() + 1}.xml".toString()
+                Files.copy(xml.toPath(), snapshot.toPath().resolve(filename))
+                modules[report.project.path] = [
+                    report: filename,
+                    noTests: report.project.tasks.named('test').get().state.noSource,
+                ]
+            }
+
+            new File(snapshot, 'modules.json').setText(JsonOutput.toJson(modules), 'UTF-8')
+        }
+    }
+}

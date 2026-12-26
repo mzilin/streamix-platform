@@ -1,0 +1,155 @@
+name: Codecov
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codecov-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  projects:
+    name: Select Coverage Projects
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Select Gradle Builds
+        id: select
+        run: python3 .github/scripts/select-builds.py
+
+      - name: Assemble Coverage Matrix
+        id: matrix
+        env:
+          SERVICES: ${{ steps.select.outputs.services }}
+          PLATFORM: ${{ steps.select.outputs.platform }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          platform = json.loads(os.environ["PLATFORM"])
+          paths = ["libraries", *json.loads(os.environ["SERVICES"]), *platform]
+          projects = [{"path": path, "name": path.replace("/", "-")} for path in paths]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"projects={json.dumps(projects)}", file=output)
+          PY
+
+  coverage:
+    name: Test with JaCoCo / ${{ matrix.project.name }}
+    needs: projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        project: ${{ fromJSON(needs.projects.outputs.matrix) }}
+    env:
+      SPRING_PROFILES_ACTIVE: ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-java
+
+      - name: Run Library Tests and Generate JaCoCo Report
+        if: matrix.project.path == 'libraries'
+        run: ./gradlew -p libraries --init-script "$GITHUB_WORKSPACE/gradle/jacoco.init.gradle" :collectCoverageReports --no-daemon
+
+      - name: Run Services/Platform Tests and Generate JaCoCo Report
+        if: matrix.project.path != 'libraries'
+        working-directory: ${{ matrix.project.path }}
+        run: ./gradlew --init-script "$GITHUB_WORKSPACE/gradle/jacoco.init.gradle" :collectCoverageReports --no-daemon
+
+      - name: Save Coverage Snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.project.name }}
+          path: ${{ matrix.project.path }}/build/coverage-snapshot/
+          if-no-files-found: error
+          overwrite: true
+
+  upload:
+    name: Upload Monorepo Coverage
+    needs: [projects, coverage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download JaCoCo Reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: ${{ runner.temp }}/coverage
+
+      - name: Collect the Full Snapshot
+        id: files
+        env:
+          PROJECTS: ${{ needs.projects.outputs.matrix }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "coverage"
+          reports = []
+          for project in json.loads(os.environ["PROJECTS"]):
+              artifact = root / f"coverage-{project['name']}"
+              manifest = artifact / "modules.json"
+              if not manifest.is_file():
+                  raise SystemExit(f"Missing coverage manifest for {project['path']}")
+              modules = json.loads(manifest.read_text(encoding="utf-8"))
+              if not modules:
+                  raise SystemExit(f"No modules listed for {project['path']}")
+
+              for module, entry in modules.items():
+                  name = f"{project['path']} ({module})"
+                  path = artifact / entry["report"]
+                  try:
+                      report = ElementTree.parse(path).getroot()
+                  except (OSError, ElementTree.ParseError) as error:
+                      raise SystemExit(f"Invalid JaCoCo XML for {name}: {error}") from error
+                  if report.tag != "report":
+                      raise SystemExit(f"Expected a JaCoCo report for {name}: {path}")
+
+                  lines = report.find("./counter[@type='LINE']")
+                  if lines is None:
+                      print(f"{name}: no eligible production lines")
+                      continue
+                  if entry["noTests"]:
+                      if int(lines.attrib["covered"]) != 0:
+                          raise SystemExit(f"Unexpected covered lines for {name} without tests")
+                      print(f"{name}: no tests, included as uncovered")
+                  reports.append(path)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("files=" + ",".join(map(str, reports)), file=output)
+          PY
+
+      - name: Upload Coverage to Codecov
+        if: steps.files.outputs.files != ''
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ${{ steps.files.outputs.files }}
+          override_branch: ${{ github.ref_name }}
+          override_commit: ${{ github.sha }}
+          disable_search: true
+          fail_ci_if_error: true
