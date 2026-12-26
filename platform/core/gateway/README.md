@@ -154,7 +154,7 @@ The following environment variables must be set before running the service:
 | `ACCESS_TOKEN_SECRET`  | Secret key used to verify JWT access tokens  |
 | `GATEWAY_IDENTITY_API_KEY` | API key for calls to Identity |
 | `GATEWAY_SESSION_API_KEY` | API key for calls to Session |
-| `GATEWAY_ACCOUNT_API_KEY` | API key for calls to Account |
+| `GATEWAY_USER_API_KEY` | API key for calls to Account |
 | `GATEWAY_PROFILE_API_KEY` | API key for calls to Profile |
 | `MEDIA_CLUSTER_KEY`    | API key for the Media cluster                |
 | `DISCOVERY_CLUSTER_KEY`| API key for the Discovery cluster            |

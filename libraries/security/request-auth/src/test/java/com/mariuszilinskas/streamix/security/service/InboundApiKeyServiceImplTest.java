@@ -14,27 +14,27 @@ class InboundApiKeyServiceImplTest {
     private static final String VALID_KEY = "inbound-secret";
 
     private final SecurityProperties properties = new SecurityProperties(
-            Map.of(SERVICE_NAME, VALID_KEY, "users-account", "users-key"),
+            Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", "users-key"),
             null
     );
     private final InboundApiKeyServiceImpl service = new InboundApiKeyServiceImpl(properties);
 
     @Test
     void requiresTheConfiguredKeyForTheDeclaredCaller() {
-        assertThat(service.isValidApiKey("users-account", VALID_KEY)).isFalse();
+        assertThat(service.isValidApiKey("accounts-user", VALID_KEY)).isFalse();
         assertThat(service.isValidApiKey("auth-session", VALID_KEY)).isFalse();
-        assertThat(service.isValidApiKey("users-account", "users-key")).isTrue();
+        assertThat(service.isValidApiKey("accounts-user", "users-key")).isTrue();
     }
 
     @Test
     void acceptsExplicitlySharedKeys() {
         // Arrange
-        var shared = new SecurityProperties(Map.of(SERVICE_NAME, VALID_KEY, "users-account", VALID_KEY), null);
+        var shared = new SecurityProperties(Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", VALID_KEY), null);
         var inbound = new InboundApiKeyServiceImpl(shared);
 
         // Act & Assert
         assertThat(inbound.isValidApiKey(SERVICE_NAME, VALID_KEY)).isTrue();
-        assertThat(inbound.isValidApiKey("users-account", VALID_KEY)).isTrue();
+        assertThat(inbound.isValidApiKey("accounts-user", VALID_KEY)).isTrue();
     }
 
     @Test
@@ -75,7 +75,7 @@ class InboundApiKeyServiceImplTest {
     @Test
     void outboundKeysCannotReplaceInboundKeys() {
         // Arrange
-        var outbound = new SecurityProperties(null, Map.of("users-account", "users-key"));
+        var outbound = new SecurityProperties(null, Map.of("accounts-user", "users-key"));
 
         // Act & Assert
         assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound)).isInstanceOf(

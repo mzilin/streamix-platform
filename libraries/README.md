@@ -61,9 +61,9 @@ No auto-configuration. The library exposes generated Java classes only; channel 
 
 | Service               | RPC Methods                                                     | Server                    | Callers                                           |
 |-----------------------|-----------------------------------------------------------------|---------------------------|---------------------------------------------------|
-| `UserService`         | `GetAuthDetailsByEmail`, `GetAuthDetailsByUserId`, `GetUser`    | `streamix-users-account`  | `streamix-auth-identity`, `streamix-auth-session` |
-| `RegistrationService` | `RegisterUser`                                                  | `streamix-users-account`  | `streamix-auth-identity`                          |
-| `PasswordService`     | `VerifyPassword`                                                | `streamix-auth-identity`  | `streamix-users-account`                          |
+| `UserService`         | `GetAuthDetailsByEmail`, `GetAuthDetailsByUserId`, `GetUser`    | `streamix-accounts-user`  | `streamix-auth-identity`, `streamix-auth-session` |
+| `RegistrationService` | `RegisterUser`                                                  | `streamix-accounts-user`  | `streamix-auth-identity`                          |
+| `PasswordService`     | `VerifyPassword`                                                | `streamix-auth-identity`  | `streamix-accounts-user`                          |
 | `TokenService`        | `IssueTokens`                                                   | `streamix-auth-session`   | `streamix-auth-identity`                          |
 
 Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `com.mariuszilinskas.streamix.contracts.grpc.user` and imported by any service-level message that references them.
@@ -101,7 +101,7 @@ No auto-configuration. The library exposes generated Java classes only; wiring i
 | `UserRegistered`        | `streamix-auth-identity`     | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email`, `firstName`, `lastName`, `country` |
 | `UserEmailyVerified`  | `streamix-auth-identity`     | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email` |
 | `UserDeletionRequested` | `streamix-auth-identity`     | `eventId`, `eventVersion`, `occurredAt`, `userId`         |
-| `UserDeleted`           | `streamix-users-account`     | `eventId`, `eventVersion`, `occurredAt`, `userId`         |
+| `UserDeleted`           | `streamix-accounts-user`     | `eventId`, `eventVersion`, `occurredAt`, `userId`         |
 
 All events share the same envelope fields (`eventId` UUID, `eventVersion` string, `occurredAt` timestamp-millis) and are defined as Avro schemas (`.avsc`) under `src/main/avro/`. Java classes are generated at build time by the [Avro Gradle plugin](https://github.com/davidmc24/gradle-avro-plugin).
 
@@ -284,7 +284,7 @@ The default `MaskingServiceImpl` bean is guarded with `@ConditionalOnMissingBean
 
 The catalog is a Java library with no runtime dependencies. `StreamixService`
 provides the discovery ID and `StreamixCluster` for each service.
-`StreamixService.fromId("users-account")` performs an exact lookup. Use the declared
+`StreamixService.fromId("accounts-user")` performs an exact lookup. Use the declared
 ID for discovery. Enum names identify route targets in gateway configuration.
 
 HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never
@@ -310,11 +310,11 @@ spring:
 streamix:
   security:
     inbound-keys:
-      core-gateway: ${AUTH_CLUSTER_KEY}
-      users-account: ${AUTH_CLUSTER_KEY}
+      core-gateway: ${GATEWAY_IDENTITY_API_KEY}
+      accounts-user: ${USER_IDENTITY_API_KEY}
     outbound-keys:
-      users-account: ${USERS_CLUSTER_KEY}
-      auth-session: ${AUTH_CLUSTER_KEY}
+      accounts-user: ${IDENTITY_USER_API_KEY}
+      auth-session: ${IDENTITY_SESSION_API_KEY}
 ```
 
 Declare the service's own policy and stub beans in its configuration.
@@ -323,13 +323,13 @@ Declare the service's own policy and stub beans in its configuration.
 @Bean
 GrpcAccessPolicy grpcAccessPolicy() {
     return GrpcAccessPolicy.builder()
-            .allow(PasswordServiceGrpc.getVerifyPasswordMethod(), StreamixService.USERS_ACCOUNT)
+            .allow(PasswordServiceGrpc.getVerifyPasswordMethod(), StreamixService.ACCOUNTS_USER)
             .build();
 }
 
 @Bean
 UserServiceGrpc.UserServiceBlockingStub userServiceStub(StreamixGrpcChannelFactory channels) {
-    return UserServiceGrpc.newBlockingStub(channels.get(StreamixService.USERS_ACCOUNT));
+    return UserServiceGrpc.newBlockingStub(channels.get(StreamixService.ACCOUNTS_USER));
 }
 ```
 
@@ -338,7 +338,7 @@ key and checks the claimed caller against the method allowlist before populating
 logging context. Unlisted methods are denied. Any catalog entry, including the
 gateway, can be explicitly allowed. Missing policies and required keys fail startup.
 
-The factory derives `discovery:///users-account` from `StreamixService.USERS_ACCOUNT`
+The factory derives `discovery:///accounts-user` from `StreamixService.ACCOUNTS_USER`
 and reuses one Spring-managed channel per destination. No client YAML is required.
 The client attaches correlation metadata, the local ID and destination key,
 and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000.
@@ -756,18 +756,18 @@ as the gateway can omit inbound keys.
 ```yaml
 spring:
   application:
-    name: users-profile
+    name: accounts-profile
 streamix:
   security:
     inbound-keys:
-      core-gateway: ${USERS_CLUSTER_KEY}
+      core-gateway: ${GATEWAY_PROFILE_API_KEY}
 ```
 
 The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`.
 For example, an HTTP client calling Account can use the following request customiser.
 
 ```java
-.headers(headers -> keys.apply(StreamixService.USERS_ACCOUNT, headers))
+.headers(headers -> keys.apply(StreamixService.ACCOUNTS_USER, headers))
 ```
 
 `apply` replaces both `X-Service-Name` and `X-API-Key`. `getApiKey(target)` uses the

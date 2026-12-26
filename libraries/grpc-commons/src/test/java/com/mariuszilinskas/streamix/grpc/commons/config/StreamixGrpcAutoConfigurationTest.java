@@ -75,7 +75,7 @@ class StreamixGrpcAutoConfigurationTest {
         // Arrange
         var factory = mock(GrpcChannelFactory.class);
         var channel = mock(ManagedChannel.class);
-        when(factory.createChannel(eq("users-account"), any())).thenReturn(channel);
+        when(factory.createChannel(eq("accounts-user"), any())).thenReturn(channel);
 
         // Act & Assert
         client(factory, "static://localhost:9110", "account-test").withBean(
@@ -84,12 +84,12 @@ class StreamixGrpcAutoConfigurationTest {
         ).run(app -> {
             var channels = app.getBean(StreamixGrpcChannelFactory.class);
             verifyNoInteractions(factory);
-            var first = channels.get(USERS_ACCOUNT);
+            var first = channels.get(ACCOUNTS_USER);
             assertThat(first).isSameAs(channel);
-            assertThat(channels.get(USERS_ACCOUNT)).isSameAs(first);
+            assertThat(channels.get(ACCOUNTS_USER)).isSameAs(first);
             assertThatThrownBy(() -> channels.get(AUTH_SESSION)).isInstanceOf(IllegalStateException.class);
             var options = ArgumentCaptor.forClass(ChannelBuilderOptions.class);
-            verify(factory).createChannel(eq("users-account"), options.capture());
+            verify(factory).createChannel(eq("accounts-user"), options.capture());
             var interceptors = options.getValue().interceptors();
             assertThat(interceptors).hasSize(3);
             assertThat(interceptors.get(0)).isInstanceOf(GrpcClientInterceptor.class);
@@ -103,24 +103,24 @@ class StreamixGrpcAutoConfigurationTest {
         // Arrange
         var factory = mock(GrpcChannelFactory.class);
         var channel = mock(ManagedChannel.class);
-        when(factory.createChannel(eq("users-account"), any())).thenReturn(channel);
+        when(factory.createChannel(eq("accounts-user"), any())).thenReturn(channel);
 
         // Act & Assert
         client(factory, null, "account-test").withBean(
                 DiscoveryClientNameResolverProvider.class,
                 () -> mock(DiscoveryClientNameResolverProvider.class)
         ).run(app -> {
-            var config = app.getBean(GrpcClientProperties.class).getChannel().get("users-account");
+            var config = app.getBean(GrpcClientProperties.class).getChannel().get("accounts-user");
             assertThat(config.getSsl().getBundle()).isEqualTo("account-tls");
             var networkFactory = mock(DefaultGrpcChannelFactory.class);
             app.getBean(GrpcChannelFactoryCustomizer.class).customize(networkFactory);
             var targets = ArgumentCaptor.forClass(VirtualTargets.class);
             verify(networkFactory).setVirtualTargets(targets.capture());
-            assertThat(targets.getValue().getTarget("users-account")).isEqualTo("discovery:///users-account");
+            assertThat(targets.getValue().getTarget("accounts-user")).isEqualTo("discovery:///accounts-user");
             assertThat(config.getTarget()).isEqualTo(new GrpcClientProperties.Channel().getTarget());
             verifyNoInteractions(factory);
-            assertThat(app.getBean(StreamixGrpcChannelFactory.class).get(USERS_ACCOUNT)).isSameAs(channel);
-            verify(factory).createChannel(eq("users-account"), any());
+            assertThat(app.getBean(StreamixGrpcChannelFactory.class).get(ACCOUNTS_USER)).isSameAs(channel);
+            verify(factory).createChannel(eq("accounts-user"), any());
         });
     }
 
@@ -142,16 +142,16 @@ class StreamixGrpcAutoConfigurationTest {
                 AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class)
         ).withPropertyValues(
                 "spring.application.name=auth-identity",
-                "streamix.security.outbound-keys.users-account=" + key,
+                "streamix.security.outbound-keys.accounts-user=" + key,
                 "spring.profiles.active=test",
-                "spring.grpc.client.channel.users-account.ssl.bundle=account-tls"
+                "spring.grpc.client.channel.accounts-user.ssl.bundle=account-tls"
         ).withBean(GrpcChannelFactory.class, () -> factory).withBean(
                 GrpcClientInterceptor.class,
                 GrpcClientInterceptor::new
         );
         return uri == null
                 ? runner
-                : runner.withPropertyValues("spring.grpc.client.channel.users-account.target=" + uri);
+                : runner.withPropertyValues("spring.grpc.client.channel.accounts-user.target=" + uri);
     }
 
     @Test
@@ -178,7 +178,7 @@ class StreamixGrpcAutoConfigurationTest {
         // Act & Assert
         server.withPropertyValues(gatewayKey).run(app -> assertThat(app).hasFailed());
         server.withBean(GrpcAccessPolicy.class, () -> policy).withPropertyValues(
-                "streamix.security.outbound-keys.users-account=users-test"
+                "streamix.security.outbound-keys.accounts-user=users-test"
         ).run(app -> assertThat(app).hasFailed());
         server.withBean(GrpcAccessPolicy.class, () -> policy).withPropertyValues(gatewayKey).run(app -> {
             assertThat(app).hasSingleBean(GrpcApiKeyServerInterceptor.class);

@@ -12,7 +12,7 @@ info:
 # Spring application and infrastructure configuration
 spring:
   application:
-    name: users-profile
+    name: accounts-profile
   datasource:
     url: jdbc:postgresql://localhost:5433/streamixdb
     driver-class-name: org.postgresql.Driver
@@ -61,7 +61,7 @@ kafka:
   topics:
     user-deleted: streamix.user.deleted
   groups:
-    user-deletion: streamix.users-profile.user-deletion
+    user-deletion: streamix.accounts-profile.user-deletion
 
 # Streamix libraries configuration
 streamix:

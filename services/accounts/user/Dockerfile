@@ -17,7 +17,7 @@ RUN addgroup -S -g 10001 appgroup && adduser -S -u 10001 -G appgroup appuser
 
 WORKDIR /app
 COPY --from=build --chmod=0444 \
-    /app/services/accounts/user/build/libs/streamix-users-account-*.jar app.jar
+    /app/services/accounts/user/build/libs/streamix-accounts-user-*.jar app.jar
 
 USER 10001:10001
 EXPOSE 8110

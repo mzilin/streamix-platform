@@ -18,7 +18,7 @@ streamix:
       core-gateway: gateway-session-key
       auth-identity: identity-session-key
     outbound-keys:
-      users-account: session-account-key
+      accounts-user: session-account-key
 
 # Security configuration
 jwt:

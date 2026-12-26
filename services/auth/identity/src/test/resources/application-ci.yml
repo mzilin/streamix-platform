@@ -30,9 +30,9 @@ streamix:
   security:
     inbound-keys:
       core-gateway: gateway-identity-key
-      users-account: account-identity-key
+      accounts-user: account-identity-key
     outbound-keys:
-      users-account: identity-account-key
+      accounts-user: identity-account-key
       auth-session: identity-session-key
   cryptography:
     provider: local
