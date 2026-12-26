@@ -64,14 +64,6 @@ Gateway and Discovery are under `platform/core/`. The table also includes planne
 
 Third-party infrastructure components, such as Kafka, RabbitMQ, databases, Prometheus and Grafana, are provisioned and configured through Infrastructure as Code rather than treated as Streamix platform services.
 
-## Coverage
-
-To refresh the Java Coverage badge, set the `CODECOV_TOKEN` Actions secret and select
-**Actions → Codecov → Run workflow** on `main`. The [Codecov workflow](.github/workflows/codecov.yml)
-runs the tests with JaCoCo, then uploads the reports together for that commit. The badge reflects
-the latest uploaded snapshot. [Coverage exclusions](codecov.yml) apply to the upload.
-
-The regular [Build workflow](.github/workflows/build.yml) runs tests without JaCoCo.
 
 ## License
 
