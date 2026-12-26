@@ -102,14 +102,14 @@ Ensure you have the following installed on your machine:
 
 ### Installation & Running
 
-1. Clone the repository:
+1. Clone the monorepo:
     ```bash
-    git clone https://github.com/mzilin/streamix-auth-session.git
+    git clone https://github.com/mzilin/streamix-platform.git
     ```
 
 2. Navigate into the project directory:
     ```bash
-    cd streamix-auth-session
+    cd streamix-platform/services/auth/session
     ```
 
 3. Build the project and run tests:
@@ -127,20 +127,13 @@ Ensure you have the following installed on your machine:
 
 ### Running with Docker
 
-1. Create ~/.gradle/gradle.properties with your GitHub credentials:
-    ```properties
-    gpr.user=your_github_username
-    gpr.key=your_pat_token
-    ```
-2. Build the Docker image:
+1. Build the image from the `streamix-platform` repository root:
     ```bash
-    docker build \
-      --secret id=gradle_properties,src=${HOME}/.gradle/gradle.properties \
-      -t streamix-auth-session:latest .
+    docker build -f services/auth/session/Dockerfile -t streamix-auth-session:latest .
     ```
-3. Run the container:
+2. Run the container:
     ```bash
-   docker run --rm --name streamix_session -p 8101:8101 streamix-auth-session:latest
+    docker run --rm --name streamix_session -p 8101:8101 streamix-auth-session:latest
     ```
 
 
