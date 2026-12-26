@@ -1,7 +1,5 @@
 # Streamix – Shared Libraries
 
-![Build](https://img.shields.io/github/actions/workflow/status/mzilin/streamix-libraries/build.yml?label=Build&logo=github&logoColor=white&style=flat)
-![Coverage](https://img.shields.io/codecov/c/github/mzilin/streamix-libraries?label=Coverage&logo=codecov&logoColor=white&style=flat)
 ![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
 
 
@@ -893,12 +891,6 @@ To run tests for a specific package:
 ./gradlew -p libraries :streamix-security:test
 ./gradlew -p libraries :streamix-web-commons:test
 ```
-
-JaCoCo coverage reports are generated automatically after each test run at:
-```
-<subproject>/build/reports/jacoco/test/html/index.html
-```
-
 
 ## License
 

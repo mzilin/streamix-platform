@@ -74,10 +74,11 @@ class BuildSelectionTest(unittest.TestCase):
         for path in (
             ".github/workflows/spotless.yml",
             ".github/scripts/select-spotless.py",
-            ".github/actions/upload-coverage/action.yml",
+            ".github/workflows/codecov.yml",
             ".github/scripts/test_select_builds.py",
             ".github/scripts/test_spotless.py",
             "codecov.yml",
+            "gradle/jacoco.init.gradle",
             ".gitattributes",
             "build.gradle",
             "settings.gradle",

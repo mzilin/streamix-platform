@@ -1,0 +1,4 @@
+ignore:
+  - '**/*Properties.java'
+  - '**/*Application.java'
+  - '**/*Constants.java'

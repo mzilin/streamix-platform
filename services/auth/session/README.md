@@ -1,7 +1,5 @@
 # Video Streaming Platform – Session Service
 
-![Build](https://img.shields.io/github/actions/workflow/status/mzilin/streamix-auth-session/build.yml?label=Build&logo=github&logoColor=white&style=flat)
-![Coverage](https://img.shields.io/codecov/c/github/mzilin/streamix-auth-session?label=Coverage&logo=codecov&logoColor=white&style=flat)
 ![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
 
 
@@ -81,10 +79,6 @@ This project relies on a set of key libraries and frameworks that support its co
 - **Testing**
     - **JUnit**: Framework for writing and running unit and integration tests in Java.
     - **Mockito**: Allows mocking and stubbing dependencies to isolate components during testing.
-
-- **Code Quality**
-    - **Jacoco**: Generates code coverage reports for ensuring test completeness.
-
 
 ## Setting Up Your Environment
 
@@ -166,7 +160,6 @@ TBC
 This project uses **GitHub Actions** to automate the build, test and deployment processes, ensuring continuous integration and delivery.
 
 - The **Build** workflow runs on every push and pull request to the `main` branch. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
-- The **Codecov** workflow runs on pushes to the main branch, where it executes tests, generates a Jacoco coverage report and uploads the results to Codecov.
 - Finally, a **Deploy** workflow is triggered when a pull request is merged into the `prod` branch. It builds a Docker image of the microservice, pushes it to the **AWS ECR** container registry and deploys it to the **AWS ECS** environment.
 
 Branch protections and **GitHub Secrets** are used to manage credentials and safeguard the CI/CD pipelines.
