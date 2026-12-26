@@ -12,15 +12,15 @@ public enum StreamixService {
 
     CORE_DISCOVERY("core-discovery", CORE),
     CORE_GATEWAY("core-gateway", CORE),
-    USERS_ACCOUNT("users-account", USERS),
-    USERS_PROFILE("users-profile", USERS),
+    ACCOUNTS_USER("accounts-user", ACCOUNTS),
+    ACCOUNTS_PROFILE("accounts-profile", ACCOUNTS),
     AUTH_IDENTITY("auth-identity", AUTH),
     AUTH_SESSION("auth-session", AUTH),
     BILLING_PAYMENTS("billing-payments", BILLING),
     BILLING_SUBSCRIPTIONS("billing-subscriptions", BILLING),
     COMMS_EMAIL("comms-email", COMMS),
+    CONTENT_CATALOG("content-catalog", CONTENT),
     DISCOVERY_SEARCH("discovery-search", DISCOVERY),
-    MEDIA_CATALOG("media-catalog", MEDIA),
     STREAMING_PLAYBACK("streaming-playback", STREAMING),
     STREAMING_WATCH_HISTORY("streaming-watch-history", STREAMING);
 
