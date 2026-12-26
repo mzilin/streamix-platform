@@ -1,21 +1,25 @@
 # --- Build stage ---
 FROM eclipse-temurin:21-jdk AS build
 
-WORKDIR /app
-COPY . .
-RUN chmod +x gradlew
-RUN --mount=type=secret,id=gradle_properties,target=/root/.gradle/gradle.properties \
-    ./gradlew clean build -x test --no-daemon
+COPY libraries/ /app/libraries/
+
+WORKDIR /app/services/comms/email
+COPY services/comms/email/ ./
+
+RUN chmod +x gradlew && ./gradlew bootJar --no-daemon
 
 # --- Runtime stage ---
-FROM eclipse-temurin:21-jdk-alpine
+FROM eclipse-temurin:21-jre-alpine
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN apk upgrade --no-cache
+
+RUN addgroup -S -g 10001 appgroup && adduser -S -u 10001 -G appgroup appuser
 
 WORKDIR /app
-COPY --from=build /app/build/libs/streamix-comms-email-*.jar app.jar
-RUN chown appuser:appgroup app.jar
+COPY --from=build --chmod=0444 \
+    /app/services/comms/email/build/libs/streamix-comms-email-*.jar app.jar
 
-USER appuser
+USER 10001:10001
 EXPOSE 8160
+
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

@@ -1,0 +1,13 @@
+# Include Gradle inputs and main sources at any project depth.
+**
+!**/*.gradle
+!**/gradlew
+!**/gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.properties
+!**/src/main
+
+**/.git
+**/.gradle
+**/.env
+**/.env.*
+**/env.properties
