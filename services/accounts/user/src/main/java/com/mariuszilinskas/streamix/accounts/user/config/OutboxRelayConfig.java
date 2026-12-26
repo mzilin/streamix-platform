@@ -1,12 +1,12 @@
 package com.mariuszilinskas.streamix.accounts.user.config;
 
+import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
+import com.mariuszilinskas.streamix.accounts.user.repository.OutboxEventRepository;
 import com.mariuszilinskas.streamix.messaging.metrics.OutboxMetrics;
 import com.mariuszilinskas.streamix.messaging.properties.OutboxRelayProperties;
 import com.mariuszilinskas.streamix.messaging.publisher.OutboxPublisher;
 import com.mariuszilinskas.streamix.messaging.relay.OutboxRelayTemplate;
 import com.mariuszilinskas.streamix.messaging.relay.OutboxRetryPolicy;
-import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
-import com.mariuszilinskas.streamix.accounts.user.repository.OutboxEventRepository;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;

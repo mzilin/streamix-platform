@@ -1,7 +1,5 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.accounts.user.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.accounts.user.dto.*;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
@@ -11,6 +9,8 @@ import com.mariuszilinskas.streamix.accounts.user.mapper.UserMapper;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
 import com.mariuszilinskas.streamix.accounts.user.model.UserStatus;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

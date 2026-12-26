@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.accounts.user.config;
 
-import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
+import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import com.netflix.appinfo.EurekaInstanceConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

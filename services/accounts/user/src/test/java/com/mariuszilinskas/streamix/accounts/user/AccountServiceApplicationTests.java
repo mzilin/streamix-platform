@@ -1,7 +1,5 @@
 package com.mariuszilinskas.streamix.accounts.user;
 
-import com.mariuszilinskas.streamix.contracts.grpc.auth.PasswordServiceGrpc;
-import com.mariuszilinskas.streamix.grpc.commons.client.StreamixGrpcChannelFactory;
 import com.mariuszilinskas.streamix.accounts.user.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.accounts.user.config.GrpcConfig;
 import com.mariuszilinskas.streamix.accounts.user.config.OutboxRelayConfig;
@@ -19,6 +17,8 @@ import com.mariuszilinskas.streamix.accounts.user.service.AddressService;
 import com.mariuszilinskas.streamix.accounts.user.service.RegistrationService;
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.accounts.user.service.admin.UserAdminService;
+import com.mariuszilinskas.streamix.contracts.grpc.auth.PasswordServiceGrpc;
+import com.mariuszilinskas.streamix.grpc.commons.client.StreamixGrpcChannelFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

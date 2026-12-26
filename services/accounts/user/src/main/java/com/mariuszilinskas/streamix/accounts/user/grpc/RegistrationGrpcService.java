@@ -1,13 +1,13 @@
 package com.mariuszilinskas.streamix.accounts.user.grpc;
 
-import com.mariuszilinskas.streamix.contracts.grpc.user.RegisterUserRequest;
-import com.mariuszilinskas.streamix.contracts.grpc.user.RegisterUserResponse;
-import com.mariuszilinskas.streamix.contracts.grpc.user.RegistrationServiceGrpc;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.accounts.user.service.RegistrationService;
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
+import com.mariuszilinskas.streamix.contracts.grpc.user.RegisterUserRequest;
+import com.mariuszilinskas.streamix.contracts.grpc.user.RegisterUserResponse;
+import com.mariuszilinskas.streamix.contracts.grpc.user.RegistrationServiceGrpc;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import jakarta.validation.Validator;

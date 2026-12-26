@@ -2,9 +2,9 @@ package com.mariuszilinskas.streamix.accounts.user.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
 import com.mariuszilinskas.streamix.accounts.user.repository.OutboxEventRepository;
+import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import org.springframework.stereotype.Service;
 

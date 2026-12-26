@@ -1,9 +1,5 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.contracts.kafka.user.UserRegistered;
-import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
-import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import com.mariuszilinskas.streamix.accounts.user.dto.RegistrationResult;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
@@ -13,6 +9,10 @@ import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
 import com.mariuszilinskas.streamix.accounts.user.properties.KafkaProperties;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserRegistered;
+import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;

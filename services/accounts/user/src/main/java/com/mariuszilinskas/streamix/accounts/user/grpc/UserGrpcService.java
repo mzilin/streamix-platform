@@ -1,5 +1,6 @@
 package com.mariuszilinskas.streamix.accounts.user.grpc;
 
+import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.contracts.grpc.user.AuthDetailsResponse;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByEmailRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByUserIdRequest;
@@ -9,7 +10,6 @@ import com.mariuszilinskas.streamix.contracts.grpc.user.UserResponse;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserRole;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus;
-import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;

@@ -1,9 +1,9 @@
 package com.mariuszilinskas.streamix.accounts.user.client;
 
 import com.google.protobuf.Empty;
+import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.contracts.grpc.auth.PasswordServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.auth.VerifyPasswordRequest;
-import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.web.exception.ServiceUnavailableException;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;

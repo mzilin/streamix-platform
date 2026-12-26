@@ -1,10 +1,10 @@
 
 package com.mariuszilinskas.streamix.accounts.user.mapper;
 
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.accounts.user.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.accounts.user.model.Address;
 import com.mariuszilinskas.streamix.accounts.user.model.AddressType;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

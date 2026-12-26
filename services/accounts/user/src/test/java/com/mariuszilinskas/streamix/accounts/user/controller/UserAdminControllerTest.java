@@ -1,12 +1,12 @@
 package com.mariuszilinskas.streamix.accounts.user.controller;
 
-import com.mariuszilinskas.streamix.security.config.StreamixApiKeyAutoConfiguration;
-import com.mariuszilinskas.streamix.security.config.StreamixSecurityAutoConfiguration;
 import com.mariuszilinskas.streamix.accounts.user.controller.admin.UserAdminController;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserAdminResponse;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
 import com.mariuszilinskas.streamix.accounts.user.model.UserRole;
 import com.mariuszilinskas.streamix.accounts.user.service.admin.UserAdminService;
+import com.mariuszilinskas.streamix.security.config.StreamixApiKeyAutoConfiguration;
+import com.mariuszilinskas.streamix.security.config.StreamixSecurityAutoConfiguration;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

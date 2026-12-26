@@ -1,8 +1,6 @@
 
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.accounts.user.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.accounts.user.dto.AuthDetailsResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailRequest;
@@ -14,6 +12,8 @@ import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflict
 import com.mariuszilinskas.streamix.accounts.user.mapper.UserMapper;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

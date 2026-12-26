@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.accounts.profile.consumer;
 
-import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeleted;
 import com.mariuszilinskas.streamix.accounts.profile.service.ProfileService;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeleted;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;

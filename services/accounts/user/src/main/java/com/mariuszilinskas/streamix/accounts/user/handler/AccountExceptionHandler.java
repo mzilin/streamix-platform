@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.accounts.user.handler;
 
-import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
 import com.mariuszilinskas.streamix.accounts.user.exception.*;
+import com.mariuszilinskas.streamix.cryptography.exception.CryptographyException;
 import com.mariuszilinskas.streamix.web.handler.CommonExceptionHandler;
 import com.mariuszilinskas.streamix.web.response.error.ErrorResponse;
 import org.springframework.http.HttpStatus;

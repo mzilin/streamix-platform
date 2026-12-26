@@ -1,8 +1,8 @@
 package com.mariuszilinskas.streamix.accounts.user.mapper;
 
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserAdminResponse;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

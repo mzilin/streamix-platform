@@ -1,12 +1,12 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateAddressRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.response.AddressResponse;
 import com.mariuszilinskas.streamix.accounts.user.mapper.AddressMapper;
 import com.mariuszilinskas.streamix.accounts.user.model.Address;
 import com.mariuszilinskas.streamix.accounts.user.model.AddressType;
 import com.mariuszilinskas.streamix.accounts.user.repository.AddressRepository;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;

@@ -1,6 +1,5 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserAdminResponse;
 import com.mariuszilinskas.streamix.accounts.user.mapper.UserAdminMapper;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
@@ -9,6 +8,7 @@ import com.mariuszilinskas.streamix.accounts.user.model.UserRole;
 import com.mariuszilinskas.streamix.accounts.user.model.UserStatus;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
 import com.mariuszilinskas.streamix.accounts.user.service.admin.UserAdminServiceImp;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,12 +1,12 @@
 package com.mariuszilinskas.streamix.accounts.user.grpc;
 
+import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
 import com.mariuszilinskas.streamix.catalog.StreamixService;
 import com.mariuszilinskas.streamix.contracts.grpc.user.*;
 import com.mariuszilinskas.streamix.grpc.commons.interceptor.GrpcApiKeyClientInterceptor;
 import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import com.mariuszilinskas.streamix.security.properties.SecurityProperties;
 import com.mariuszilinskas.streamix.security.service.OutboundApiKeyServiceImpl;
-import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
 import io.grpc.Channel;
 import io.grpc.ClientInterceptors;
 import io.grpc.ManagedChannel;

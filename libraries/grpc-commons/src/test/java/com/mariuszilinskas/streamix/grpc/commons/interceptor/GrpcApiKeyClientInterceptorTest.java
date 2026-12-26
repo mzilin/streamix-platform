@@ -96,7 +96,9 @@ class GrpcApiKeyClientInterceptorTest {
     @Test
     void rejectsMissingTargetKeyBeforeFirstCall() {
         // Arrange
-        when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenThrow(new IllegalStateException("Missing account key"));
+        when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenThrow(
+                new IllegalStateException("Missing account key")
+        );
 
         // Act & Assert
         assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService)).isInstanceOf(
