@@ -10,13 +10,13 @@ app:
       service: AUTH_SESSION
 
     - path: users
-      service: USERS_ACCOUNT
+      service: ACCOUNTS_USER
 
     - path: profiles
-      service: USERS_PROFILE
+      service: ACCOUNTS_PROFILE
 
-    - path: media
-      service: MEDIA_CATALOG
+    - path: content
+      service: CONTENT_CATALOG
 
     - path: search
       service: DISCOVERY_SEARCH

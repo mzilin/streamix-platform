@@ -28,7 +28,7 @@ import static org.mockito.Mockito.*;
         + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
 class AuthServiceIntegrationTest {
 
-    @Value("${streamix.security.outbound-keys.users-account}")
+    @Value("${streamix.security.outbound-keys.accounts-user}")
     private String accountApiKey;
 
     @Value("${streamix.security.outbound-keys.auth-session}")
@@ -82,7 +82,7 @@ class AuthServiceIntegrationTest {
     // out.onCompleted();
     // }
     // };
-    // var account = serve("users-account", accountApiKey, users,
+    // var account = serve("accounts-user", accountApiKey, users,
     // UserServiceGrpc.getGetAuthDetailsByEmailMethod().getFullMethodName());
     // try {
     // var session = serve("auth-session", sessionApiKey, tokens,

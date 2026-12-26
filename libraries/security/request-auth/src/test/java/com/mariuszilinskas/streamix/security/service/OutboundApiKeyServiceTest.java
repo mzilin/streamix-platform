@@ -19,9 +19,9 @@ class OutboundApiKeyServiceTest {
                     "auth-test",
                     "auth-session",
                     "auth-test",
-                    "users-account",
+                    "accounts-user",
                     "users-test",
-                    "users-profile",
+                    "accounts-profile",
                     "profile-test"
             )
     );
@@ -33,9 +33,9 @@ class OutboundApiKeyServiceTest {
         var gateway = new OutboundApiKeyServiceImpl(CORE_GATEWAY, properties);
 
         // Act & Assert
-        assertThat(service.getApiKey(USERS_ACCOUNT)).isEqualTo("users-test");
-        assertThat(service.getApiKey("users-profile")).isEqualTo("profile-test");
-        assertThat(gateway.getApiKey(USERS_PROFILE)).isEqualTo("profile-test");
+        assertThat(service.getApiKey(ACCOUNTS_USER)).isEqualTo("users-test");
+        assertThat(service.getApiKey("accounts-profile")).isEqualTo("profile-test");
+        assertThat(gateway.getApiKey(ACCOUNTS_PROFILE)).isEqualTo("profile-test");
         assertThat(service.getApiKey(AUTH_SESSION)).isEqualTo("auth-test");
         assertThat(gateway.getApiKey(AUTH_IDENTITY)).isEqualTo("auth-test");
     }
@@ -49,7 +49,7 @@ class OutboundApiKeyServiceTest {
         headers.add("X-API-Key", "duplicate");
 
         // Act
-        service.apply("users-account", headers);
+        service.apply("accounts-user", headers);
 
         // Assert
         assertThat(headers.get("X-Service-Name")).containsExactly("auth-identity");

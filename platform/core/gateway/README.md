@@ -40,13 +40,12 @@ By consolidating these concerns, the API Gateway simplifies client interactions 
 [Gateway routes](src/main/resources/gateway-routes.yml) bind each public path prefix to
 a `StreamixService` entry. For example, both `auth` and `accounts` route to
 `AUTH_IDENTITY`. The catalog supplies `auth-identity` for discovery and for the
-`streamix.security.outbound-keys` lookup. External route overrides use the same
-two fields, `path` and `service`.
+`streamix.security.outbound-keys` lookup. `/api/v1/content` routes to `CONTENT_CATALOG`.
+External route overrides use the same two fields, `path` and `service`.
 
 The gateway requires `spring.application.name=core-gateway`. Configure an outbound
 key for each destination. The receiver's `inbound-keys.core-gateway` must match.
-The bundled configuration reuses environment variables across several destinations.
-Each mapping can change independently if the receiver changes with it.
+The bundled configuration defines one environment variable per destination.
 `OutboundApiKeyService` overwrites incoming service credentials. Public routes
 require no inbound service keys on the gateway.
 
@@ -149,17 +148,19 @@ Ensure you have the following installed on your machine:
 
 The following environment variables must be set before running the service:
 
-| Variable               | Description                                  |
-|------------------------|----------------------------------------------|
-| `ACCESS_TOKEN_SECRET`  | Secret key used to verify JWT access tokens  |
-| `GATEWAY_IDENTITY_API_KEY` | API key for calls to Identity |
-| `GATEWAY_SESSION_API_KEY` | API key for calls to Session |
-| `GATEWAY_ACCOUNT_API_KEY` | API key for calls to Account |
-| `GATEWAY_PROFILE_API_KEY` | API key for calls to Profile |
-| `MEDIA_CLUSTER_KEY`    | API key for the Media cluster                |
-| `DISCOVERY_CLUSTER_KEY`| API key for the Discovery cluster            |
-| `STREAMING_CLUSTER_KEY`| API key for the Streaming cluster            |
-| `BILLING_CLUSTER_KEY`  | API key for the Billing cluster              |
+| Variable | Description |
+| --- | --- |
+| `ACCESS_TOKEN_SECRET` | Secret key used to verify JWT access tokens |
+| `GATEWAY_IDENTITY_API_KEY` | API key for `auth-identity` |
+| `GATEWAY_SESSION_API_KEY` | API key for `auth-session` |
+| `GATEWAY_USER_API_KEY` | API key for `accounts-user` |
+| `GATEWAY_PROFILE_API_KEY` | API key for `accounts-profile` |
+| `GATEWAY_BILLING_API_KEY` | API key for `billing-payments` |
+| `GATEWAY_SUBSCRIPTIONS_API_KEY` | API key for `billing-subscriptions` |
+| `GATEWAY_CATALOG_API_KEY` | API key for `content-catalog` |
+| `GATEWAY_SEARCH_API_KEY` | API key for `discovery-search` |
+| `GATEWAY_PLAYBACK_API_KEY` | API key for `streaming-playback` |
+| `GATEWAY_WATCH_HISTORY_API_KEY` | API key for `streaming-watch-history` |
 
 
 ## Testing

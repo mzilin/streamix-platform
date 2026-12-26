@@ -1,0 +1,25 @@
+package com.mariuszilinskas.streamix.accounts.user.repository;
+
+import com.mariuszilinskas.streamix.accounts.user.model.Address;
+import com.mariuszilinskas.streamix.accounts.user.model.AddressType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface AddressRepository extends JpaRepository<Address, UUID> {
+
+    boolean existsByUserIdAndAddressType(UUID userId, AddressType addressType);
+
+    boolean existsByUserIdAndAddressTypeAndIdNot(UUID userId, AddressType addressType, UUID addressId);
+
+    Optional<Address> findByIdAndUserId(UUID addressId, UUID userId);
+
+    List<Address> findAllByUserId(UUID userId);
+
+    void deleteAllByUserId(UUID userId);
+
+}

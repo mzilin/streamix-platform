@@ -12,7 +12,7 @@ info:
 # Spring application and infrastructure configuration
 spring:
   application:
-    name: users-account
+    name: accounts-user
   datasource:
     url: jdbc:postgresql://localhost:5433/streamixdb
     driver-class-name: org.postgresql.Driver
@@ -73,18 +73,18 @@ kafka:
     user-email-verified: streamix.user.email.verified
     user-deletion-requested: streamix.user.deletion.requested
   groups:
-    email-verification: streamix.users-account.email-verification
-    user-deletion: streamix.users-account.user-deletion
+    email-verification: streamix.accounts-user.email-verification
+    user-deletion: streamix.accounts-user.user-deletion
 
 # Streamix libraries configuration
 streamix:
   security:
     inbound-keys:
-      core-gateway: ${GATEWAY_ACCOUNT_API_KEY}
-      auth-identity: ${IDENTITY_ACCOUNT_API_KEY}
-      auth-session: ${SESSION_ACCOUNT_API_KEY}
+      core-gateway: ${GATEWAY_USER_API_KEY}
+      auth-identity: ${IDENTITY_USER_API_KEY}
+      auth-session: ${SESSION_USER_API_KEY}
     outbound-keys:
-      auth-identity: ${ACCOUNT_IDENTITY_API_KEY}
+      auth-identity: ${USER_IDENTITY_API_KEY}
   cryptography:
     hmac-key: ${HMAC_KEY}
   messaging:

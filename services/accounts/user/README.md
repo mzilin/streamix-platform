@@ -119,11 +119,11 @@ Ensure you have the following installed on your machine:
 
 1. Build the image from the `streamix-platform` repository root:
     ```bash
-    docker build -f services/accounts/user/Dockerfile -t streamix-users-account:latest .
+    docker build -f services/accounts/user/Dockerfile -t streamix-accounts-user:latest .
     ```
 2. Run the container:
     ```bash
-    docker run --rm --name streamix_account -p 8110:8110 streamix-users-account:latest
+    docker run --rm --name streamix_account -p 8110:8110 streamix-accounts-user:latest
     ```
 
 

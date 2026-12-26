@@ -12,8 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_USER;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
-import static com.mariuszilinskas.streamix.catalog.StreamixService.USERS_ACCOUNT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -49,11 +49,11 @@ class GrpcApiKeyClientInterceptorTest {
     @SuppressWarnings("unchecked")
     void addsServiceNameAndApiKeyToOutgoingMetadata() {
         // Arrange
-        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenReturn(API_KEY);
+        when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenReturn(API_KEY);
         when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
-        var interceptor = new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService);
+        var interceptor = new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
 
@@ -72,11 +72,11 @@ class GrpcApiKeyClientInterceptorTest {
     @SuppressWarnings("unchecked")
     void replacesExistingMetadataKeys() {
         // Arrange
-        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenReturn(API_KEY);
+        when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenReturn(API_KEY);
         when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
-        var interceptor = new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService);
+        var interceptor = new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService);
 
         MethodDescriptor<Object, Object> method = mock(MethodDescriptor.class);
 
@@ -96,10 +96,12 @@ class GrpcApiKeyClientInterceptorTest {
     @Test
     void rejectsMissingTargetKeyBeforeFirstCall() {
         // Arrange
-        when(outboundApiKeyService.getApiKey(USERS_ACCOUNT)).thenThrow(new IllegalStateException("Missing USERS key"));
+        when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenThrow(
+                new IllegalStateException("Missing account key")
+        );
 
         // Act & Assert
-        assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(USERS_ACCOUNT, outboundApiKeyService)).isInstanceOf(
+        assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService)).isInstanceOf(
                 IllegalStateException.class
         );
     }

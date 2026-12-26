@@ -31,7 +31,7 @@ class DiscoveryClientNameResolverProviderTest {
     @Test
     void createsResolverForDiscoveryScheme() throws Exception {
         // Act
-        NameResolver resolver = provider.newNameResolver(new URI("discovery:///users-account"), args());
+        NameResolver resolver = provider.newNameResolver(new URI("discovery:///accounts-user"), args());
 
         // Assert
         assertThat(resolver).isNotNull();

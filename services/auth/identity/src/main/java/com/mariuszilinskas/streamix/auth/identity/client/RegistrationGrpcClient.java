@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static com.mariuszilinskas.streamix.catalog.StreamixService.USERS_ACCOUNT;
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_USER;
 
 @Slf4j
 @Component
@@ -45,7 +45,7 @@ public class RegistrationGrpcClient {
             if (ex.getStatus().getCode() == Status.Code.UNAUTHENTICATED
                     || ex.getStatus().getCode() == Status.Code.PERMISSION_DENIED) {
                 log.error("gRPC registration rejected with {}", ex.getStatus().getCode());
-                throw new DownstreamServiceException(USERS_ACCOUNT.id(), ex);
+                throw new DownstreamServiceException(ACCOUNTS_USER.id(), ex);
             }
             log.error("gRPC registration failed, status: {}", ex.getStatus().getCode(), ex);
             throw new AccountServiceUnavailableException(ex);

@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
         + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
 class PasswordGrpcServiceIntegrationTest {
 
-    @Value("${streamix.security.inbound-keys.users-account}")
+    @Value("${streamix.security.inbound-keys.accounts-user}")
     private String accountApiKey;
 
     @MockitoBean
@@ -51,7 +51,7 @@ class PasswordGrpcServiceIntegrationTest {
             @Autowired PasswordEncoder encoder
     ) {
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
-        stub = PasswordServiceGrpc.newBlockingStub(caller("users-account", accountApiKey));
+        stub = PasswordServiceGrpc.newBlockingStub(caller("accounts-user", accountApiKey));
 
         UUID id = UUID.randomUUID();
         String password = "test-only Password1!";

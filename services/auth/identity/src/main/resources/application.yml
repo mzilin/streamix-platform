@@ -92,9 +92,9 @@ streamix:
   security:
     inbound-keys:
       core-gateway: ${GATEWAY_IDENTITY_API_KEY}
-      users-account: ${ACCOUNT_IDENTITY_API_KEY}
+      accounts-user: ${USER_IDENTITY_API_KEY}
     outbound-keys:
-      users-account: ${IDENTITY_ACCOUNT_API_KEY}
+      accounts-user: ${IDENTITY_USER_API_KEY}
       auth-session: ${IDENTITY_SESSION_API_KEY}
   cryptography:
     hmac-key: ${HMAC_KEY}

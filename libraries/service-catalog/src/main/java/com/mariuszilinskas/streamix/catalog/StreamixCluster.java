@@ -2,11 +2,11 @@ package com.mariuszilinskas.streamix.catalog;
 
 public enum StreamixCluster {
     CORE,
-    USERS,
+    ACCOUNTS,
     AUTH,
     BILLING,
     COMMS,
+    CONTENT,
     DISCOVERY,
-    MEDIA,
     STREAMING
 }
