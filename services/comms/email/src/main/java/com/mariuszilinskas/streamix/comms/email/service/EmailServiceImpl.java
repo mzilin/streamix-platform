@@ -145,6 +145,11 @@ public class EmailServiceImpl implements EmailService {
                 message
         ).withSource(fromFormatted);
 
+        if (emailProperties.skipSending()) {
+            log.info("{} email skipped because sending is disabled", type);
+            return;
+        }
+
         try {
             sesClient.sendEmail(sendEmailRequest);
         } catch (AmazonSimpleEmailServiceException ex) {

@@ -81,6 +81,19 @@ public class EmailServiceImplTest {
     }
 
     @Test
+    void sendWelcomeEmail_skipsSesAndEmailLogWhenSendingIsDisabled() {
+        // Arrange
+        WelcomeEmailRequested request = createWelcomeRequest();
+        when(emailProperties.skipSending()).thenReturn(true);
+
+        // Act
+        emailService.sendWelcomeEmail(request);
+
+        // Assert
+        verifyNoInteractions(sesClient, emailLogRepository);
+    }
+
+    @Test
     void sendVerifyAccountEmail_sendsEmailAndRendersVerificationTemplate() {
         // Arrange
         VerificationEmailRequested request = createVerificationRequest();

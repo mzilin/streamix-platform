@@ -4,6 +4,9 @@ spring:
     import:
       - optional:file:../env/dev.properties
 
+email:
+  skip-sending: true
+
 # Local streamix libraries configuration
 streamix:
   cryptography:
