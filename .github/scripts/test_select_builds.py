@@ -78,7 +78,7 @@ class BuildSelectionTest(unittest.TestCase):
             ".github/scripts/test_select_builds.py",
             ".github/scripts/test_spotless.py",
             "codecov.yml",
-            "gradle/jacoco.init.gradle",
+            "gradle/coverage/jacoco.init.gradle",
             ".gitattributes",
             "build.gradle",
             "settings.gradle",
