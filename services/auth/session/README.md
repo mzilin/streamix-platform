@@ -1,6 +1,6 @@
 # Video Streaming Platform – Session Service
 
-![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
 
 This repository contains the **Session Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Auth** cluster. It is responsible for managing access and refresh tokens, ensuring secure session management across the platform.

@@ -1,6 +1,6 @@
 # Streamix – Profile Service
 
-![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 
 This repository contains the **Profile Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Users** cluster. It is responsible for managing user profiles, including creation, updates and deletion.

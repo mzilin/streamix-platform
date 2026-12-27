@@ -1,6 +1,6 @@
 # Streamix – API Gateway
 
-![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
 
 This repository contains the **API Gateway** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Infrastructure** cluster. It serves as the entry point for all client requests and coordinates communication between backend services.

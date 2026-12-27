@@ -1,6 +1,6 @@
 # Streamix – Discovery Service
 
-![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 
 This repository contains the **Discovery** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Infrastructure** cluster. It acts as the service registry, enabling other microservices to dynamically discover and communicate with each other.
