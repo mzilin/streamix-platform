@@ -66,12 +66,12 @@ jobs:
 
       - name: Run Library Tests and Generate JaCoCo Report
         if: matrix.project.path == 'libraries'
-        run: ./gradlew -p libraries --init-script "$GITHUB_WORKSPACE/gradle/jacoco.init.gradle" :collectCoverageReports --no-daemon
+        run: ./gradlew -p libraries --init-script "$GITHUB_WORKSPACE/gradle/coverage/jacoco.init.gradle" :collectCoverageReports --no-daemon
 
       - name: Run Services/Platform Tests and Generate JaCoCo Report
         if: matrix.project.path != 'libraries'
         working-directory: ${{ matrix.project.path }}
-        run: ./gradlew --init-script "$GITHUB_WORKSPACE/gradle/jacoco.init.gradle" :collectCoverageReports --no-daemon
+        run: ./gradlew --init-script "$GITHUB_WORKSPACE/gradle/coverage/jacoco.init.gradle" :collectCoverageReports --no-daemon
 
       - name: Save Coverage Snapshot
         uses: actions/upload-artifact@v4
