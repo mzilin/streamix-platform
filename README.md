@@ -2,12 +2,12 @@
 
 [![Build](https://img.shields.io/github/actions/workflow/status/mzilin/streamix-platform/build.yml?branch=main&event=push&label=Build&logo=github&logoColor=white&style=flat)](https://github.com/mzilin/streamix-platform/actions/workflows/build.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/mzilin/streamix-platform/main?label=Coverage&logo=codecov&logoColor=white&style=flat)](https://codecov.io/gh/mzilin/streamix-platform)
-![Status](https://img.shields.io/badge/Status-In_Progress-F5C910?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-F5C910?style=flat"></picture>
 
-![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white&style=flat)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F?logo=springboot&logoColor=white&style=flat)
-![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.2-2C6EBE?logo=spring&logoColor=white&style=flat)
-![Gradle](https://img.shields.io/badge/Gradle-9.5.1-4B6587?logo=gradle&logoColor=white&style=flat)
+<picture><img alt="Java" src="https://img.shields.io/badge/Java-21-007396?logo=openjdk&amp;logoColor=white&amp;style=flat"></picture>
+<picture><img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F?logo=springboot&amp;logoColor=white&amp;style=flat"></picture>
+<picture><img alt="Spring Cloud" src="https://img.shields.io/badge/Spring%20Cloud-2025.1.2-2C6EBE?logo=spring&amp;logoColor=white&amp;style=flat"></picture>
+<picture><img alt="Gradle" src="https://img.shields.io/badge/Gradle-9.5.1-4B6587?logo=gradle&amp;logoColor=white&amp;style=flat"></picture>
 
 
 ## Introduction
