@@ -1,6 +1,6 @@
 # Streamix – Identity Service
 
-![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
 
 This repository contains the **Identity Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Auth** cluster. It is responsible for user authentication as well as managing user passwords, passcodes and reset tokens.

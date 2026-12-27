@@ -1,6 +1,6 @@
 # Streamix – Email Service
 
-![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 
 This repository contains the **Email Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Comms** cluster. It is responsible for sending transactional and marketing emails that keep users engaged and informed.

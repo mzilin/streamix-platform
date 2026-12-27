@@ -1,6 +1,6 @@
 # Streamix – Shared Libraries
 
-![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 
 ## Table of Contents

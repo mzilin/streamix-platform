@@ -1,6 +1,6 @@
 # Streamix – Account Service
 
-![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
 
 This repository contains the **Account Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Users** cluster. It is responsible for managing user accounts, including creation, validation, updates and deletion.
