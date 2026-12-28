@@ -52,12 +52,11 @@ Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `co
 Use the generated builder API to construct requests and parse responses:
 
 ```java
-IssueTokensRequest request = IssueTokensRequest.newBuilder()
-        .setUserId(userId.toString())
+
+IssueTokensRequest request = IssueTokensRequest.newBuilder().setUserId(userId.toString())
         .addRoles(UserRole.USER_ROLE_USER)
         .addAuthorities(UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS)
-        .setStatus(UserStatus.USER_STATUS_ACTIVE)
-        .build();
+        .setStatus(UserStatus.USER_STATUS_ACTIVE).build();
 ```
 
 ---
@@ -89,16 +88,11 @@ All events share the same envelope fields (`eventId` UUID, `eventVersion` string
 Use the generated classes directly when building or consuming Kafka messages. The generated API uses `UUID` for IDs and `Instant` for timestamps. Account encrypts the email and names before storing the `UserRegistered` event in its outbox.
 
 ```java
-UserRegistered event = UserRegistered.newBuilder()
-        .setEventId(UUID.randomUUID())
-        .setEventVersion("1.0")
-        .setOccurredAt(clock.instant())
-        .setUserId(userId)
-        .setEmail(encryptedEmail)
-        .setFirstName(encryptedFirstName)
-        .setLastName(encryptedLastName)
-        .setCountry(country)
-        .build();
+
+UserRegistered event = UserRegistered.newBuilder().setEventId(UUID.randomUUID())
+        .setEventVersion("1.0").setOccurredAt(clock.instant()).setUserId(userId)
+        .setEmail(encryptedEmail).setFirstName(encryptedFirstName).setLastName(encryptedLastName)
+        .setCountry(country).build();
 ```
 
 ---
@@ -129,12 +123,12 @@ All messages are plain Java records serialized via Jackson JSON. No schema defin
 Construct the record and pass it to your outbox service or to a `RabbitTemplate` configured with a JSON message converter.
 
 ```java
+
 VerificationEmailRequested message = new VerificationEmailRequested(
         user.getId(),
         user.getFirstName(),
         user.getEmail(),
-        verificationToken
-);
+        verificationToken);
 ```
 
 The outbox publishes JSON without type headers. Multi-handler listeners need a converter that can resolve the record type. If you use type headers, allowlist supported types.
@@ -248,10 +242,7 @@ public record CreateUserRequest(String email, String phone) implements Loggable 
 
     @Override
     public Object getLoggable() {
-        return new Log(
-                Masking.maskEmail(email),
-                Masking.maskPartial(phone)
-        );
+        return new Log(Masking.maskEmail(email), Masking.maskPartial(phone));
     }
 
     private record Log(String email, String phone) {}
@@ -298,13 +289,12 @@ streamix:
 Declare the service's own policy and stub beans in its configuration.
 
 ```java
+
 @Bean
 GrpcAccessPolicy grpcAccessPolicy() {
     return GrpcAccessPolicy.builder()
-            .allow(
-                PasswordServiceGrpc.getVerifyPasswordMethod(),
-                StreamixService.ACCOUNTS_USER
-            ).build();
+            .allow(PasswordServiceGrpc.getVerifyPasswordMethod(), StreamixService.ACCOUNTS_USER)
+            .build();
 }
 
 @Bean
@@ -405,7 +395,8 @@ CREATE INDEX idx_outbox_events_claimed_at ON outbox_events (claimed_at) WHERE cl
 @Table(name = "outbox_events", schema = "my_service")
 public class OutboxEvent extends AbstractOutboxEvent {
 
-    protected OutboxEvent() {}
+    protected OutboxEvent() {
+    }
 
     public OutboxEvent(
             UUID aggregateId,
@@ -436,7 +427,8 @@ public class OutboxEvent extends AbstractOutboxEvent {
 
 ```java
 @Repository
-public interface OutboxEventRepository extends OutboxEventRepositoryBase<OutboxEvent> {}
+public interface OutboxEventRepository extends OutboxEventRepositoryBase<OutboxEvent> {
+}
 ```
 
 **3. Wire the relay** in a `@Configuration` class:
@@ -456,13 +448,12 @@ public class OutboxRelayConfig {
     @Bean
     public OutboxRelayTemplate<OutboxEvent> outboxRelayTemplate() {
         return new OutboxRelayTemplate<>(
-            repository,
-            publishers,
-            properties,
-            retryPolicy,
-            transactionTemplate,
-            metricsProvider.getIfAvailable()
-        );
+                repository,
+                publishers,
+                properties,
+                retryPolicy,
+                transactionTemplate,
+                metricsProvider.getIfAvailable());
     }
 }
 ```
@@ -541,33 +532,32 @@ No `@EnableXxx` annotation is required. Beans are registered automatically based
 public class MyOutboxService extends KafkaOutboxService<OutboxEvent> {
 
     public MyOutboxService(
-        OutboxEventRepository repository,
-        ObjectMapper objectMapper,
-        KafkaAvroSerializer kafkaAvroSerializer,
-        Clock clock
+            OutboxEventRepository repository,
+            ObjectMapper objectMapper,
+            KafkaAvroSerializer kafkaAvroSerializer,
+            Clock clock
     ) {
         super(repository, objectMapper, kafkaAvroSerializer, clock);
     }
 
     @Override
     protected OutboxEvent createKafkaEvent(
-        UUID aggregateId,
-        String eventType,
-        String topic,
-        byte[] payloadBytes,
-        JsonNode payloadJson,
-        Integer schemaId,
-        Instant createdAt
+            UUID aggregateId,
+            String eventType,
+            String topic,
+            byte[] payloadBytes,
+            JsonNode payloadJson,
+            Integer schemaId,
+            Instant createdAt
     ) {
         return new OutboxEvent(
-            aggregateId,
-            eventType,
-            topic,
-            payloadBytes,
-            payloadJson,
-            schemaId,
-            createdAt
-        );
+                aggregateId,
+                eventType,
+                topic,
+                payloadBytes,
+                payloadJson,
+                schemaId,
+                createdAt);
     }
 }
 ```
@@ -628,30 +618,29 @@ No `@EnableXxx` annotation is required. Beans are registered automatically based
 public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
 
     public MyOutboxService(
-        OutboxEventRepository repository,
-        ObjectMapper objectMapper,
-        Clock clock
+            OutboxEventRepository repository,
+            ObjectMapper objectMapper,
+            Clock clock
     ) {
         super(repository, objectMapper, clock);
     }
 
     @Override
     protected OutboxEvent createRabbitMqEvent(
-        UUID aggregateId,
-        String eventType,
-        String exchangeName,
-        String routingKey,
-        JsonNode payload,
-        Instant createdAt
+            UUID aggregateId,
+            String eventType,
+            String exchangeName,
+            String routingKey,
+            JsonNode payload,
+            Instant createdAt
     ) {
         return new OutboxEvent(
-            aggregateId,
-            eventType,
-            exchangeName,
-            routingKey,
-            payload,
-            createdAt
-        );
+                aggregateId,
+                eventType,
+                exchangeName,
+                routingKey,
+                payload,
+                createdAt);
     }
 }
 ```
@@ -659,7 +648,8 @@ public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
 **Save events** from within a `@Transactional` method:
 
 ```java
-myOutboxService.save(aggregateId, "WelcomeEmailRequest", "my.exchange", "my.routing.key", rabbitPayload);
+myOutboxService
+        .save(aggregateId, "WelcomeEmailRequest", "my.exchange", "my.routing.key", rabbitPayload);
 ```
 
 > `RabbitMqOutboxService` uses `Propagation.MANDATORY` — it will throw if called outside an active transaction.
@@ -712,7 +702,12 @@ public class MyBusinessService {
     public void processOrder(Order order) {
         orderRepository.save(order);
         kafkaOutboxService.save(order.getId(), "OrderPlaced", "orders.topic", kafkaPayload);
-        rabbitMqOutboxService.save(order.getId(), "OrderPlaced", "orders.exchange", "order.placed", rabbitPayload);
+        rabbitMqOutboxService.save(
+                order.getId(),
+                "OrderPlaced",
+                "orders.exchange",
+                "order.placed",
+                rabbitPayload);
     }
 }
 ```
@@ -815,33 +810,24 @@ implementation 'com.mariuszilinskas.streamix:streamix-web-commons:1.0.1'
 Use `ErrorResponse` and `FieldErrorResponse` in global exception handlers (`@RestControllerAdvice`) to return consistent error payloads across all services:
 
 ```java
-@ExceptionHandler(ResourceNotFoundException.class)
-public ResponseEntity<ErrorResponse> handleNotFound(
-    ResourceNotFoundException ex
-) {
-  var body = new ErrorResponse(
-          ex.getMessage(),
-          HttpStatus.NOT_FOUND.value(),
-          "Not Found"
-  );
 
-  return ResponseEntity
-          .status(HttpStatus.NOT_FOUND)
-          .body(body);
+@ExceptionHandler(ResourceNotFoundException.class)
+public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
+    var body = new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(), "Not Found");
+
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
 }
 ```
 
 `CommonExceptionHandler` already handles validation failures. In custom advice, retain one error per field.
 
 ```java
+
 @ExceptionHandler(MethodArgumentNotValidException.class)
-public ResponseEntity<FieldErrorResponse> handleValidation(
-        MethodArgumentNotValidException ex
-) {
+public ResponseEntity<FieldErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
     Map<String, String> fieldErrors = new LinkedHashMap<>();
-    ex.getBindingResult().getFieldErrors().forEach(
-            error -> fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage())
-    );
+    ex.getBindingResult().getFieldErrors()
+            .forEach(error -> fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
     var body = new FieldErrorResponse(fieldErrors, HttpStatus.BAD_REQUEST.value(), "Bad Request");
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
@@ -851,6 +837,7 @@ public ResponseEntity<FieldErrorResponse> handleValidation(
 Use `ValidationMessages` constants in Bean Validation annotations to keep error messages consistent across services:
 
 ```java
+
 @NotBlank(message = ValidationMessages.CANNOT_BE_BLANK)
 @Email(message = ValidationMessages.INVALID_EMAIL)
 private String email;
@@ -858,7 +845,7 @@ private String email;
 @Size(min = 8, max = 64, message = ValidationMessages.PASSWORD_INCORRECT_LENGTH)
 @Pattern(regexp = ".*[a-z].*", message = ValidationMessages.PASSWORD_MISSING_LOWERCASE)
 @Pattern(regexp = ".*[A-Z].*", message = ValidationMessages.PASSWORD_MISSING_UPPERCASE)
-@Pattern(regexp = ".*\\d.*",   message = ValidationMessages.PASSWORD_MISSING_DIGIT)
+@Pattern(regexp = ".*\\d.*", message = ValidationMessages.PASSWORD_MISSING_DIGIT)
 @Pattern(regexp = ".*[^a-zA-Z0-9].*", message = ValidationMessages.PASSWORD_MISSING_SPECIAL)
 private String password;
 ```
