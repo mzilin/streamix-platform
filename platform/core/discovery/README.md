@@ -1,6 +1,6 @@
 # Streamix Discovery Service
 
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 Discovery runs the Eureka registry used by Streamix services to locate running instances.
 

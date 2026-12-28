@@ -1,6 +1,6 @@
 # Streamix Email Service
 
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 Email consumes transactional email requests, renders HTML templates, and submits messages to Amazon SES.
 

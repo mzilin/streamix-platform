@@ -1,6 +1,6 @@
 # Streamix Identity Service
 
-![Status](https://img.shields.io/badge/Status-In_Progress-yellow?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
 Identity owns passwords, email verification tokens, and password reset tokens. It coordinates registration with User and sign-in with Session.
 

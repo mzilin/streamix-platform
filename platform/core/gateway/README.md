@@ -1,6 +1,6 @@
 # Streamix Gateway Service
 
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 Gateway is the client-facing HTTP entry point for Streamix.
 

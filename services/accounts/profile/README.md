@@ -1,6 +1,6 @@
 # Streamix Profile Service
 
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
 Profile owns user profiles and the shared avatar catalog.
 

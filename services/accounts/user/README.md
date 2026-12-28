@@ -1,6 +1,6 @@
 # Streamix User Service
 
-![Status](https://img.shields.io/badge/Status-In_Progress-yellow?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
 User owns account records, contact details, addresses, roles, and account status. Identity handles password verification.
 

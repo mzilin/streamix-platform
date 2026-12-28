@@ -1,6 +1,6 @@
 # Streamix Session Service
 
-![Status](https://img.shields.io/badge/Status-In_Progress-yellow?style=flat)
+<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
 Session issues access and refresh tokens and manages refresh-token state.
 
