@@ -21,9 +21,7 @@
 
 ## Introduction
 
-The `libraries/` directory is a Gradle multi-project build for shared Streamix code and contracts.
-Each consuming application's Gradle settings include `libraries/` as a composite build, so Gradle resolves the modules from the same checkout.
-Run the Gradle commands below from the `streamix-platform` repository root.
+The `libraries/` directory is a Gradle multi-project build for shared Streamix code and contracts. Each consuming application's Gradle settings include `libraries/` as a composite build, so Gradle resolves the modules from the same checkout. Run the Gradle commands below from the `streamix-platform` repository root.
 
 ## Packages
 
@@ -271,26 +269,17 @@ The default `MaskingServiceImpl` bean is guarded with `@ConditionalOnMissingBean
 
 ### streamix-service-catalog
 
-The catalog is a Java library with no runtime dependencies. `StreamixService`
-provides the discovery ID and `StreamixCluster` for each service.
-`StreamixService.fromId("accounts-user")` performs an exact lookup. Use the declared
-ID for discovery. Enum names identify route targets in gateway configuration.
+The catalog is a Java library with no runtime dependencies. `StreamixService` provides the discovery ID and `StreamixCluster` for each service. `StreamixService.fromId("accounts-user")` performs an exact lookup. Use the declared ID for discovery. Enum names identify route targets in gateway configuration.
 
-HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never
-creates a route or grants permission. Add new IDs to the catalog in the same change as
-any consumers that reference them.
+HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never creates a route or grants permission. Add new IDs to the catalog in the same change as any consumers that reference them.
 
 ### streamix-grpc-commons
 
-Use `streamix-grpc-commons` with the Spring Boot gRPC starters for the transports
-the application needs. The module exposes `streamix-service-catalog` and uses the
-shared security and observability libraries. Generated stubs belong to
-`streamix-contracts-grpc`.
+Use `streamix-grpc-commons` with the Spring Boot gRPC starters for the transports the application needs. The module exposes `streamix-service-catalog` and uses the shared security and observability libraries. Generated stubs belong to `streamix-contracts-grpc`.
 
 #### Configuration
 
-Identity accepts credentials from Gateway and Account. It calls Account and
-Session. Each entry may use a separate secret or reuse an existing one.
+Identity accepts credentials from Gateway and Account. It calls Account and Session. Each entry may use a separate secret or reuse an existing one.
 
 ```yaml
 spring:
@@ -324,32 +313,15 @@ UserServiceGrpc.UserServiceBlockingStub userServiceStub(StreamixGrpcChannelFacto
 }
 ```
 
-Use plain `@GrpcService`. The global interceptor validates the caller's inbound
-key and checks the claimed caller against the method allowlist before populating
-logging context. Unlisted methods are denied. Any catalog entry, including the
-gateway, can be explicitly allowed. The default server configuration requires a policy bean and at least one configured inbound key at startup. An allowlisted caller with a missing inbound key entry is rejected when it calls.
+Use plain `@GrpcService`. The global interceptor validates the caller's inbound key and checks the claimed caller against the method allowlist before populating logging context. Unlisted methods are denied. Any catalog entry, including the gateway, can be explicitly allowed. The default server configuration requires a policy bean and at least one configured inbound key at startup. An allowlisted caller with a missing inbound key entry is rejected when it calls.
 
-The factory derives `discovery:///accounts-user` from `StreamixService.ACCOUNTS_USER`
-and reuses one Spring-managed channel per destination. No client YAML is required.
-The client attaches correlation metadata, the local ID and destination key,
-and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000.
-An explicit call deadline takes precedence.
+The factory derives `discovery:///accounts-user` from `StreamixService.ACCOUNTS_USER` and reuses one Spring-managed channel per destination. No client YAML is required. The client attaches correlation metadata, the local ID and destination key, and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000. An explicit call deadline takes precedence.
 
-Explicit `Channel` beans can coexist with the shared channel factory. Provide a
-`StreamixGrpcChannelFactory` bean to replace the default. An existing
-`GrpcApiKeyServerInterceptor` leaves server
-interceptor wiring with the application. Remove that wiring and per-service
-observability annotations together when adopting `GrpcAccessPolicy`.
+Explicit `Channel` beans can coexist with the shared channel factory. Provide a `StreamixGrpcChannelFactory` bean to replace the default. An existing `GrpcApiKeyServerInterceptor` leaves server interceptor wiring with the application. Remove that wiring and per-service observability annotations together when adopting `GrpcAccessPolicy`.
 
 #### Discovery resolver
 
-With a Spring Cloud `DiscoveryClient` bean, the provider registers for the lifetime
-of the application context. The shared factory initialises the provider before creating channels.
-DNS remains the default for unqualified addresses. Configure
-`spring.grpc.client.channel.<id>` only for overrides. TLS and other channel settings
-can omit `target` to keep catalog discovery. An explicit `static://host:port` target
-requires the `dev`, `local`, `ci` or `test` profile.
-Explicit targets and their outbound keys are validated at startup. Implicit targets are checked when the channel is first requested.
+With a Spring Cloud `DiscoveryClient` bean, the provider registers for the lifetime of the application context. The shared factory initialises the provider before creating channels. DNS remains the default for unqualified addresses. Configure `spring.grpc.client.channel.<id>` only for overrides. TLS and other channel settings can omit `target` to keep catalog discovery. An explicit `static://host:port` target requires the `dev`, `local`, `ci` or `test` profile. Explicit targets and their outbound keys are validated at startup. Implicit targets are checked when the channel is first requested.
 
 Advertise the gRPC server port in Eureka.
 
@@ -360,8 +332,7 @@ eureka:
       "[gRPC_port]": ${spring.grpc.server.port}
 ```
 
-Instances without a valid gRPC port are skipped. If none qualify, calls fail
-with `UNAVAILABLE`. Static addresses and plaintext are for local development only.
+Instances without a valid gRPC port are skipped. If none qualify, calls fail with `UNAVAILABLE`. Static addresses and plaintext are for local development only.
 
 ---
 
@@ -795,11 +766,7 @@ Shared library that enforces API key authentication for inbound requests and pro
 implementation 'com.mariuszilinskas.streamix:streamix-security:1.0.1'
 ```
 
-`StreamixApiKeyAutoConfiguration` resolves `spring.application.name` against
-the catalog. Configure `inbound-keys` by caller ID and `outbound-keys` by
-destination ID. Use exact catalog IDs. The sender's entry for the destination
-must match the receiver's entry for the sender. Outbound-only applications such
-as the gateway can omit inbound keys.
+`StreamixApiKeyAutoConfiguration` resolves `spring.application.name` against the catalog. Configure `inbound-keys` by caller ID and `outbound-keys` by destination ID. Use exact catalog IDs. The sender's entry for the destination must match the receiver's entry for the sender. Outbound-only applications such as the gateway can omit inbound keys.
 
 ```yaml
 spring:
@@ -811,25 +778,17 @@ streamix:
       core-gateway: ${GATEWAY_PROFILE_API_KEY}
 ```
 
-The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`.
-For example, an HTTP client calling Account can use the following request customiser.
+The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`. For example, an HTTP client calling Account can use the following request customiser.
 
 ```java
 .headers(headers -> keys.apply(StreamixService.ACCOUNTS_USER, headers))
 ```
 
-`apply` replaces both `X-Service-Name` and `X-API-Key`. `getApiKey(target)` uses the
-same destination lookup for gRPC. Both methods also accept an exact catalog ID.
-No fallback is made to another key.
+`apply` replaces both `X-Service-Name` and `X-API-Key`. `getApiKey(target)` uses the same destination lookup for gRPC. Both methods also accept an exact catalog ID. No fallback is made to another key.
 
-Servlet applications receive `HttpApiKeyFilter`, `RoleAuthenticationFilter` and
-a stateless `SecurityFilterChain`. Reactive applications keep their own web security.
-The servlet filter returns HTTP 401 for missing, duplicate or incorrect credentials
-and for callers without an inbound entry. gRPC also requires method permission.
+Servlet applications receive `HttpApiKeyFilter`, `RoleAuthenticationFilter` and a stateless `SecurityFilterChain`. Reactive applications keep their own web security. The servlet filter returns HTTP 401 for missing, duplicate or incorrect credentials and for callers without an inbound entry. gRPC also requires method permission.
 
-Receivers compare keys in constant time. Callers sharing a secret can claim each
-other's IDs wherever that secret is accepted. Rotate with all holders. Never log
-keys or put them in discovery metadata.
+Receivers compare keys in constant time. Callers sharing a secret can claim each other's IDs wherever that secret is accepted. Rotate with all holders. Never log keys or put them in discovery metadata.
 
 ---
 
