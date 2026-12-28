@@ -47,7 +47,7 @@
       "vhost": "/",
       "destination": "streamix.platform-emails",
       "destination_type": "queue",
-      "routing_key": "platform-emails",
+      "routing_key": "platform-emails.routing-key",
       "arguments": {}
     }
   ]
