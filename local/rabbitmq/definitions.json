@@ -1,0 +1,54 @@
+{
+  "users": [
+    {
+      "name": "streamix",
+      "password_hash": "pGPcKxC3VGfwKmfIc+Kf2EmX4PiI3gvt9YWouH4/e1h8mtQE",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "streamix",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "streamix",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "streamix.platform-emails",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "streamix",
+      "vhost": "/",
+      "destination": "streamix.platform-emails",
+      "destination_type": "queue",
+      "routing_key": "platform-emails",
+      "arguments": {}
+    }
+  ]
+}
