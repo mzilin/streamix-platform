@@ -21,3 +21,11 @@ Discovery runs standalone on HTTP port `8761`. See [`application.yml`](src/main/
 ## Local development
 
 Use the default Spring profile. See the [local development guide](../../../docs/guides/local-development.md).
+
+### Build a Docker image
+
+From the repository root:
+
+```bash
+docker build -f platform/core/discovery/Dockerfile -t streamix-core-discovery:latest .
+```

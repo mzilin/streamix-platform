@@ -2,7 +2,7 @@
 
 [![Build](https://img.shields.io/github/actions/workflow/status/mzilin/streamix-platform/build.yml?branch=main&event=push&label=Build&logo=github&logoColor=white&style=flat)](https://github.com/mzilin/streamix-platform/actions/workflows/build.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/mzilin/streamix-platform/main?label=Coverage&logo=codecov&logoColor=white&style=flat)](https://codecov.io/gh/mzilin/streamix-platform)
-<picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
+![Status](https://img.shields.io/badge/Status-In_Progress-F5C910?style=flat)
 
 Streamix is a cloud-native, distributed video streaming platform designed for scalability, high throughput, reliability and independent service deployment.
 
@@ -42,6 +42,7 @@ Streamix follows a distributed, domain-oriented microservices architecture guide
 | [services/](services/) | Independently deployable services providing domain-specific business capabilities. |
 | [libraries/](libraries/README.md) | Shared libraries and communication contracts. |
 | [gradle/](gradle/) | Gradle wrapper, formatting and coverage configuration. |
+| [local/](local/) | Local development infrastructure and supporting configuration. |
 | `iac/` | Reserved for infrastructure as code. |
 | [docs/](docs/) | Architecture documentation, design decisions and service flows. |
 

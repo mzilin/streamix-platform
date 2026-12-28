@@ -1,0 +1,25 @@
+services:
+  # ────── Databases & Messaging ────────
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.13
+    container_name: streamix_elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      ELASTIC_PASSWORD: streamix123
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    mem_limit: 1g
+    restart: on-failure
+    networks:
+      - streamix-net
+
+networks:
+  streamix-net:
+    name: streamix-net
+    driver: bridge
