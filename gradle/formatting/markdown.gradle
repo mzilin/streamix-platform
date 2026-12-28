@@ -1,0 +1,130 @@
+import org.commonmark.ext.front.matter.YamlFrontMatterExtension
+import org.commonmark.ext.gfm.tables.TablesExtension
+import org.commonmark.node.AbstractVisitor
+import org.commonmark.node.Document
+import org.commonmark.node.Heading
+import org.commonmark.node.Paragraph
+import org.commonmark.parser.IncludeSourceSpans
+import org.commonmark.parser.Parser
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'org.commonmark:commonmark:0.29.0'
+        classpath 'org.commonmark:commonmark-ext-gfm-tables:0.29.0'
+        classpath 'org.commonmark:commonmark-ext-yaml-front-matter:0.29.0'
+    }
+}
+
+class DocumentFormatter {
+
+    private static final int BLANK_LINES_BETWEEN_SECTIONS = 1
+    private static final int BLANK_LINES_AT_END_OF_FILE = 1
+
+    private static final Parser MARKDOWN_PARSER = Parser.builder()
+            .includeSourceSpans(IncludeSourceSpans.BLOCKS)
+            .extensions([TablesExtension.create(), YamlFrontMatterExtension.create()])
+            .build()
+
+    static String markdown(String source) {
+        String newline = source.contains('\r\n') ? '\r\n' : '\n'
+        String normalized = source.replace('\r\n', '\n').replace('\r', '\n')
+        var lines = normalized.split('\n', -1).toList()
+        var sectionBoundaries = new HashSet<Integer>()
+        var continuationColumns = new HashMap<Integer, Integer>()
+
+        MARKDOWN_PARSER.parse(normalized).accept(new AbstractVisitor() {
+            @Override
+            void visit(Heading heading) {
+                var spans = heading.sourceSpans
+                if (spans && heading.parent instanceof Document) {
+                    sectionBoundaries.add(spans.first().lineIndex)
+                    int next = spans.last().lineIndex + 1
+                    while (next < lines.size() && lines[next].isBlank()) {
+                        next++
+                    }
+                    sectionBoundaries.add(next)
+                }
+            }
+
+            @Override
+            void visit(Paragraph paragraph) {
+                paragraph.sourceSpans.drop(1).each { span ->
+                    String previous = lines[span.lineIndex - 1]
+                    if (!previous.endsWith('  ') && !previous.endsWith('\\')) {
+                        continuationColumns[span.lineIndex] = span.columnIndex
+                    }
+                }
+            }
+        })
+
+        var output = new ArrayList<String>()
+        lines.eachWithIndex { line, index ->
+            if (sectionBoundaries.contains(index)) {
+                trimBlankLines(output)
+                if (output) {
+                    output.addAll(Collections.nCopies(BLANK_LINES_BETWEEN_SECTIONS, ''))
+                }
+            }
+            if (continuationColumns.containsKey(index)) {
+                String previous = output.removeLast()
+                output.add(previous.stripTrailing() + ' ' + line.substring(continuationColumns[index]).stripLeading())
+            } else {
+                output.add(line)
+            }
+        }
+        trimBlankLines(output)
+        String ending = newline.repeat(BLANK_LINES_AT_END_OF_FILE)
+        return output ? output.join(newline) + newline + ending : ending
+    }
+
+    private static void trimBlankLines(List<String> lines) {
+        while (lines && lines.last().isBlank()) {
+            lines.removeLast()
+        }
+    }
+}
+
+def repositoryDir = rootDir
+def markdownPath = { File source -> repositoryDir.toPath().relativize(source.toPath()).toString().replace('\\', '/') }
+
+def markdownTargets = fileTree(rootDir).matching {
+    include 'docs/**/*.md', '**/README.md'
+    exclude '**/build/**', '**/.gradle/**', '**/.git/**', '**/node_modules/**'
+}
+
+tasks.register('markdownFormat') {
+    group = 'formatting'
+    description = 'Applies the repository Markdown formatting rules.'
+
+    doLast {
+        markdownTargets.each { source ->
+            String original = source.getText('UTF-8')
+            String formatted = DocumentFormatter.markdown(original)
+            if (original != formatted) {
+                source.setText(formatted, 'UTF-8')
+            }
+        }
+    }
+}
+
+tasks.register('markdownCheck') {
+    group = 'verification'
+    description = 'Checks the repository Markdown formatting rules.'
+    mustRunAfter('markdownFormat')
+
+    doLast {
+        def violations = markdownTargets.findAll { source ->
+            String original = source.getText('UTF-8')
+            original != DocumentFormatter.markdown(original)
+        }.collect(markdownPath).sort()
+
+        if (violations) {
+            String files = violations.join('\n')
+            throw new GradleException("Markdown formatting is required in:\n${files}\nRun ./gradlew markdownFormat.")
+        }
+    }
+}
