@@ -2,6 +2,7 @@ import org.commonmark.ext.front.matter.YamlFrontMatterExtension
 import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.Document
+import org.commonmark.node.FencedCodeBlock
 import org.commonmark.node.Heading
 import org.commonmark.node.Image
 import org.commonmark.node.Node
@@ -9,6 +10,10 @@ import org.commonmark.node.Paragraph
 import org.commonmark.node.Text
 import org.commonmark.parser.IncludeSourceSpans
 import org.commonmark.parser.Parser
+import org.eclipse.jdt.core.JavaCore
+import org.eclipse.jdt.core.ToolFactory
+import org.eclipse.jdt.core.formatter.CodeFormatter
+import org.eclipse.jface.text.Document as JavaSnippetDocument
 
 buildscript {
     repositories {
@@ -19,6 +24,7 @@ buildscript {
         classpath 'org.commonmark:commonmark:0.29.0'
         classpath 'org.commonmark:commonmark-ext-gfm-tables:0.29.0'
         classpath 'org.commonmark:commonmark-ext-yaml-front-matter:0.29.0'
+        classpath 'org.eclipse.jdt:org.eclipse.jdt.core:3.47.0'
     }
 }
 
@@ -31,12 +37,13 @@ class DocumentFormatter {
             .extensions([TablesExtension.create(), YamlFrontMatterExtension.create()])
             .build()
 
-    static String markdown(String source) {
+    static String markdown(String source, CodeFormatter javaFormatter) {
         String newline = source.contains('\r\n') ? '\r\n' : '\n'
         String normalized = source.replace('\r\n', '\n').replace('\r', '\n')
         var lines = normalized.split('\n', -1).toList()
         var sectionBoundaries = new HashSet<Integer>()
         var continuationColumns = new HashMap<Integer, Integer>()
+        var javaReplacements = new HashMap<Integer, List<String>>()
 
         MARKDOWN_PARSER.parse(normalized).accept(new AbstractVisitor() {
             @Override
@@ -64,6 +71,11 @@ class DocumentFormatter {
                     }
                 }
             }
+
+            @Override
+            void visit(FencedCodeBlock block) {
+                DocumentFormatter.formatJavaBlock(block, lines, javaFormatter, javaReplacements)
+            }
         })
 
         var output = new ArrayList<String>()
@@ -74,7 +86,9 @@ class DocumentFormatter {
                     output.addAll(Collections.nCopies(BLANK_LINES_BETWEEN_SECTIONS, ''))
                 }
             }
-            if (continuationColumns.containsKey(index)) {
+            if (javaReplacements.containsKey(index)) {
+                output.addAll(javaReplacements[index])
+            } else if (continuationColumns.containsKey(index)) {
                 String previous = output.removeLast()
                 output.add(previous.stripTrailing() + ' ' + line.substring(continuationColumns[index]).stripLeading())
             } else {
@@ -83,6 +97,58 @@ class DocumentFormatter {
         }
         trimBlankLines(output)
         return output.join(newline) + newline
+    }
+
+    private static void formatJavaBlock(FencedCodeBlock block, List<String> lines, CodeFormatter formatter,
+                                       Map<Integer, List<String>> replacements) {
+        if (block.closingFenceLength == null || block.info.split(/\s+/, 2)[0] != 'java' || block.literal.isBlank()) {
+            return
+        }
+
+        int first = block.sourceSpans.first().lineIndex + 1
+        int end = block.sourceSpans.last().lineIndex
+        var original = block.literal.readLines()
+        if (original.size() != end - first) {
+            return
+        }
+
+        String prefix = null
+        for (int index = 0; index < original.size(); index++) {
+            String codeLine = original[index]
+            if (codeLine.isBlank()) {
+                continue
+            }
+            String markdownLine = lines[first + index]
+            if (!markdownLine.endsWith(codeLine)) {
+                return
+            }
+            String linePrefix = markdownLine.substring(0, markdownLine.length() - codeLine.length())
+            if (prefix != null && prefix != linePrefix) {
+                return
+            }
+            prefix = linePrefix
+        }
+
+        String snippet = block.literal
+        def edit = formatter.format(CodeFormatter.K_UNKNOWN | CodeFormatter.F_INCLUDE_COMMENTS,
+                snippet, 0, snippet.length(), 0, '\n')
+        if (edit == null) {
+            return
+        }
+        var document = new JavaSnippetDocument(snippet)
+        edit.apply(document)
+
+        var formatted = document.get().readLines()
+        String fence = block.fenceCharacter.repeat(block.openingFenceLength)
+        if (formatted == original || formatted.any { it.stripLeading().startsWith(fence) }) {
+            return
+        }
+
+        // Reapply the Markdown indentation or blockquote prefix to the reformatted body.
+        replacements[first] = formatted.collect { it.isEmpty() ? prefix.stripTrailing() : prefix + it }
+        for (int index = first + 1; index < end; index++) {
+            replacements[index] = []
+        }
     }
 
     private static boolean containsProse(Node node) {
@@ -109,6 +175,10 @@ class DocumentFormatter {
 
 def repositoryDir = rootDir
 def markdownPath = { File source -> repositoryDir.toPath().relativize(source.toPath()).toString().replace('\\', '/') }
+def javaOptions = new Properties()
+file('gradle/formatting/eclipse-formatter.properties').withReader('UTF-8') { javaOptions.load(it) }
+javaOptions.setProperty('org.eclipse.jdt.core.formatter.lineSplit', '90')
+JavaCore.setComplianceOptions(JavaCore.VERSION_21, javaOptions)
 
 def markdownTargets = fileTree(rootDir).matching {
     include 'docs/**/*.md', '**/README.md'
@@ -120,9 +190,10 @@ tasks.register('markdownFormat') {
     description = 'Applies the repository Markdown formatting rules.'
 
     doLast {
+        def javaFormatter = ToolFactory.createCodeFormatter(javaOptions)
         markdownTargets.each { source ->
             String original = source.getText('UTF-8')
-            String formatted = DocumentFormatter.markdown(original)
+            String formatted = DocumentFormatter.markdown(original, javaFormatter)
             if (original != formatted) {
                 source.setText(formatted, 'UTF-8')
             }
@@ -136,9 +207,10 @@ tasks.register('markdownCheck') {
     mustRunAfter('markdownFormat')
 
     doLast {
+        def javaFormatter = ToolFactory.createCodeFormatter(javaOptions)
         def violations = markdownTargets.findAll { source ->
             String original = source.getText('UTF-8')
-            original != DocumentFormatter.markdown(original)
+            original != DocumentFormatter.markdown(original, javaFormatter)
         }.collect(markdownPath).sort()
 
         if (violations) {
