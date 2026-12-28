@@ -4,75 +4,74 @@
 [![Coverage](https://img.shields.io/codecov/c/github/mzilin/streamix-platform/main?label=Coverage&logo=codecov&logoColor=white&style=flat)](https://codecov.io/gh/mzilin/streamix-platform)
 ![Status](https://img.shields.io/badge/Status-In_Progress-F5C910?style=flat)
 
-![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white&style=flat)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F?logo=springboot&logoColor=white&style=flat)
-![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.2-2C6EBE?logo=spring&logoColor=white&style=flat)
-![Gradle](https://img.shields.io/badge/Gradle-9.5.1-4B6587?logo=gradle&logoColor=white&style=flat)
+Streamix is a cloud-native, distributed video streaming platform designed for scalability, high throughput, reliability and independent service deployment.
 
+This monorepo organises services into pillars based on business domains and shared technical capabilities.
 
-## Introduction
+## Architecture
 
-The **Streamix** is a modern, cloud-native solution that leverages a microservices architecture to deliver a scalable and high-performance streaming experience. Designed for flexibility and resilience, it divides key functionalities into dedicated services, including user management, media catalog, streaming, search, recommendations, authentication and more.
+Streamix follows a distributed, domain-oriented microservices architecture guided by the following principles:
 
-## Repository Structure
+- Independent service deployment and data ownership.
+- Synchronous communication through REST and gRPC.
+- Asynchronous communication through Kafka and RabbitMQ.
+- Centralized API routing and dynamic service discovery.
+- Horizontal scalability, fault isolation, and resilience.
+- Containerized and serverless deployment models based on workload characteristics.
 
-The Streamix monorepo groups applications, shared libraries, and infrastructure by responsibility. Each application can be built and deployed independently.
+## Technology stack
 
-| Directory | Responsibility |
-|---|---|
-| `apps/` | Reserved for frontend applications. |
-| `docs/` | Reserved for repository documentation. |
-| `gradle/` | Root Gradle wrapper and shared formatting rules. |
-| `iac/` | Infrastructure as Code, cloud resource provisioning and third-party infrastructure configuration. |
-| `libraries/` | Shared libraries and contracts grouped by responsibility. |
-| `platform/` | Independently deployable applications providing shared technical capabilities across the platform. |
-| `services/` | Independently deployable applications providing domain-specific business capabilities. |
+| Category | Technologies |
+| --- | --- |
+| Language | Java 21 |
+| Frameworks | Spring Boot, Spring Cloud |
+| Client-facing APIs | REST |
+| Inter-service communication | gRPC |
+| Asynchronous messaging | Apache Kafka, RabbitMQ |
+| Build automation | Gradle |
+| Testing | JUnit, Mockito, Testcontainers |
+| Code quality | Spotless, JaCoCo, Codecov |
+| CI/CD | GitHub Actions |
+| Containerization | Docker |
 
-### Platform Clusters
+## Repository structure
 
-Gateway and Discovery are under `platform/core/`. The table also includes planned clusters.
+| Directory | Purpose |
+| --- | --- |
+| [platform/](platform/) | Independently deployable services providing shared technical capabilities. |
+| [services/](services/) | Independently deployable services providing domain-specific business capabilities. |
+| [libraries/](libraries/README.md) | Shared libraries and communication contracts. |
+| [gradle/](gradle/) | Gradle wrapper, formatting and coverage configuration. |
+| `iac/` | Reserved for infrastructure as code. |
+| [docs/](docs/) | Architecture documentation, design decisions and service flows. |
 
-| Cluster | Responsibility |
-|---|---|
-| `core` | API routing, service discovery, runtime configuration and resilience testing. |
-| `data` | Event collection, data pipelines, data quality validation and shared data access. |
-| `developer` | Developer tooling, service catalogs and self-service provisioning. |
-| `messaging` | Event routing, message replay and dead-letter processing. |
-| `observability` | Telemetry collection, operational monitoring and anomaly detection. |
+## Service catalog
 
-### Business Service Clusters
+Streamix services are organized into pillars that represent shared technical capabilities or distinct business domains. Each pillar defines a distinct area of responsibility within the platform.
 
-| Cluster | Responsibility |
-|---|---|
-| `accounts` | User accounts, profiles, watchlists and device management. |
-| `analytics` | Business reporting, content performance and user behavior analysis. |
-| `auth` | User authentication, credential management and session management. |
-| `billing` | Subscriptions, payments, invoicing, refunds and financial reconciliation. |
-| `comms` | Notifications, email, SMS and user communication preferences. |
-| `discovery` | Content search, indexing, autocomplete and homepage curation. |
-| `engagement` | Recommendations, trending content and advertising. |
-| `media` | Media catalog, transcoding, content protection and licensing. |
-| `streaming` | Playback, viewing history, content delivery and streaming entitlements. |
-| `support` | Customer support and ticket management. |
+### Platform services
 
-### Architectural Boundaries
+| Pillar | Service | Responsibility |
+| --- | --- | --- |
+| Core | [Discovery](platform/core/discovery/) | Dynamic service registration and discovery. |
+| Core | [Gateway](platform/core/gateway/) | API routing, request authentication and access control. |
 
-- **Applications** deliver the user experience.
-- **Business services** deliver domain-specific business capabilities.
-- **Platform services** deliver shared technical capabilities.
-- **Infrastructure as Code** provisions and configures the underlying environment.
-- **Libraries** provide reusable code and shared contracts.
+### Business services
 
-Third-party infrastructure components, such as Kafka, RabbitMQ, databases, Prometheus and Grafana, are provisioned and configured through Infrastructure as Code rather than treated as Streamix platform services.
-
+| Pillar | Service | Responsibility |
+| --- | --- | --- |
+| Accounts | [Profile](services/accounts/profile/) | User profiles, avatars and personalization preferences. |
+| Accounts | [Session](services/accounts/session/) | User sessions, token lifecycle and device management. |
+| Accounts | [User](services/accounts/user/) | User accounts, authentication and credential management. |
+| Comms | [Email](services/comms/email/) | Email delivery, message templates and email preferences. |
 
 ## License
 
-This project is proprietary. All rights reserved. See the [LICENSE](LICENSE) file for details.
+The Streamix platform is proprietary. All rights reserved. See the [LICENSE](LICENSE) file for details.
 
 ## Contact
 
-For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
+For questions about Streamix, please [contact the project owner](https://www.mariuszilinskas.com/contact).
 
 ---
 
