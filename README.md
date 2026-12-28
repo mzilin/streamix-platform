@@ -6,7 +6,7 @@
 
 Streamix is a cloud-native, distributed video streaming platform designed for scalability, high throughput, reliability and independent service deployment.
 
-This monorepo organises services into pillars based on business domains and shared technical capabilities.
+This monorepo groups services into pillars based on business domains and shared technical capabilities.
 
 ## Architecture
 
