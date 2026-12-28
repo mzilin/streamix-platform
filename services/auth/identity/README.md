@@ -57,3 +57,11 @@ See [`application.yml`](src/main/resources/application.yml) for the full configu
 ## Local development
 
 See the [local development guide](../../../docs/guides/local-development.md).
+
+### Build a Docker image
+
+From the repository root:
+
+```bash
+docker build -f services/auth/identity/Dockerfile -t streamix-auth-identity:latest .
+```

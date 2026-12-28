@@ -34,3 +34,11 @@ See [`application.yml`](src/main/resources/application.yml) for the full configu
 ## Local development
 
 The bundled route list includes destinations outside this checkout. For a smaller local setup, override `app.routes` with the destinations you intend to run and provide their keys. See the [local development guide](../../../docs/guides/local-development.md).
+
+### Build a Docker image
+
+From the repository root:
+
+```bash
+docker build -f platform/core/gateway/Dockerfile -t streamix-core-gateway:latest .
+```
