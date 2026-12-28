@@ -63,8 +63,8 @@ public class EmailServiceImplTest {
     void setup() {
         when(emailProperties.fromEmail()).thenReturn("noreply@example.com");
         when(templateEngine.process(anyString(), any(Context.class))).thenReturn("Mock template content");
-        when(fieldEncryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> "decrypted-" + invocation.getArgument(0));
+        when(fieldEncryptionService.decrypt(anyString())).thenAnswer(
+                invocation -> "decrypted-" + invocation.getArgument(0));
     }
 
     private VerificationEmailRequested createVerificationRequest() {
@@ -119,8 +119,9 @@ public class EmailServiceImplTest {
         // Assert
         ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
 
-        verify(templateEngine, times(1))
-                .process(eq(EmailTemplate.VERIFY_ACCOUNT.getTemplate()), contextCaptor.capture());
+        verify(templateEngine, times(1)).process(
+                eq(EmailTemplate.VERIFY_ACCOUNT.getTemplate()),
+                contextCaptor.capture());
 
         Context context = contextCaptor.getValue();
 
@@ -273,8 +274,9 @@ public class EmailServiceImplTest {
         // Assert
         ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
 
-        verify(templateEngine, times(1))
-                .process(eq(EmailTemplate.RESET_PASSWORD.getTemplate()), contextCaptor.capture());
+        verify(templateEngine, times(1)).process(
+                eq(EmailTemplate.RESET_PASSWORD.getTemplate()),
+                contextCaptor.capture());
 
         Context context = contextCaptor.getValue();
 

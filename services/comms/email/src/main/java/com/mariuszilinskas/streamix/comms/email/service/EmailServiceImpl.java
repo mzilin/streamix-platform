@@ -47,10 +47,19 @@ public class EmailServiceImpl implements EmailService {
         String verificationToken = fieldEncryptionService.decrypt(request.verificationToken());
 
         String verificationUrl = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl())
-                .path(VERIFY_ACCOUNT_PATH).queryParam("token", verificationToken).build().encode().toUriString();
+                .path(VERIFY_ACCOUNT_PATH)
+                .queryParam("token", verificationToken)
+                .build()
+                .encode()
+                .toUriString();
 
-        Map<String, Object> model = Map
-                .of("firstName", details.firstName(), "email", details.email(), "verificationUrl", verificationUrl);
+        Map<String, Object> model = Map.of(
+                "firstName",
+                details.firstName(),
+                "email",
+                details.email(),
+                "verificationUrl",
+                verificationUrl);
 
         String body = buildEmail(EmailTemplate.VERIFY_ACCOUNT, model);
 
@@ -84,10 +93,19 @@ public class EmailServiceImpl implements EmailService {
         String resetToken = fieldEncryptionService.decrypt(request.resetToken());
 
         String resetLink = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl())
-                .path(RESET_PASSWORD_PATH).queryParam("token", resetToken).build().encode().toUriString();
+                .path(RESET_PASSWORD_PATH)
+                .queryParam("token", resetToken)
+                .build()
+                .encode()
+                .toUriString();
 
-        Map<String, Object> model = Map
-                .of("firstName", details.firstName(), "email", details.email(), "resetLink", resetLink);
+        Map<String, Object> model = Map.of(
+                "firstName",
+                details.firstName(),
+                "email",
+                details.email(),
+                "resetLink",
+                resetLink);
 
         String body = buildEmail(EmailTemplate.RESET_PASSWORD, model);
 
@@ -124,7 +142,8 @@ public class EmailServiceImpl implements EmailService {
 
         Message message = new Message().withBody(new Body().withHtml(htmlBodyContent)).withSubject(subjectContent);
 
-        SendEmailRequest sendEmailRequest = new SendEmailRequest().withDestination(destination).withMessage(message)
+        SendEmailRequest sendEmailRequest = new SendEmailRequest().withDestination(destination)
+                .withMessage(message)
                 .withSource(fromFormatted);
 
         if (emailProperties.skipSending()) {

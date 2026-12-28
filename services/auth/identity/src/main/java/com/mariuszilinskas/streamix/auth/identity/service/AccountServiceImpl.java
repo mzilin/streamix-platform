@@ -67,16 +67,17 @@ public class AccountServiceImpl implements AccountService {
 
     private static final String GENERIC_RESPONSE = "Registration initiated. Check your email.";
 
-    private static final List<RegistrationState> UNCONFIRMED_STATES = List
-            .of(RegistrationState.INITIATED, RegistrationState.FAILED_REQUIRES_RECONCILIATION);
+    private static final List<RegistrationState> UNCONFIRMED_STATES = List.of(
+            RegistrationState.INITIATED,
+            RegistrationState.FAILED_REQUIRES_RECONCILIATION);
 
     @Override
     public RegistrationResponse register(RegistrationRequest request) {
         log.info("Processing registration for email [{}]", maskingService.maskEmail(request.email()));
         String emailHash = deterministicHashService.hash(request.email().toLowerCase(Locale.ROOT));
         Registration registration = selectRegistration(request, emailHash);
-        if (registration.getState() == RegistrationState.ACCOUNT_CREATED
-                || (UNCONFIRMED_STATES.contains(registration.getState()) && createAccount(registration))) {
+        if (registration.getState() == RegistrationState.ACCOUNT_CREATED || (UNCONFIRMED_STATES.contains(
+                registration.getState()) && createAccount(registration))) {
             registrationSetupService.setupAndQueue(registration.getId());
         }
         return new RegistrationResponse(GENERIC_RESPONSE);
@@ -98,7 +99,9 @@ public class AccountServiceImpl implements AccountService {
     }
 
     private Registration findRegistration(String emailHash) {
-        return registrationRepository.findResumableOrBlocking(emailHash, PageRequest.of(0, 1)).stream().findFirst()
+        return registrationRepository.findResumableOrBlocking(emailHash, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
                 .orElse(null);
     }
 

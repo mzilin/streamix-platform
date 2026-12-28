@@ -51,8 +51,8 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         // Assert
-        verify(listener)
-                .onError(org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
+        verify(listener).onError(
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
@@ -84,7 +84,10 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         NameResolver.ResolutionResult result = captureResult();
-        InetSocketAddress addr = (InetSocketAddress) result.getAddressesOrError().getValue().get(0).getAddresses()
+        InetSocketAddress addr = (InetSocketAddress) result.getAddressesOrError()
+                .getValue()
+                .get(0)
+                .getAddresses()
                 .get(0);
 
         // Assert
@@ -114,8 +117,8 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         // Assert
-        verify(listener)
-                .onError(org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
+        verify(listener).onError(
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
@@ -156,8 +159,8 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         // Assert
-        verify(listener)
-                .onError(org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
+        verify(listener).onError(
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
@@ -182,8 +185,8 @@ class DiscoveryClientNameResolverTest {
     }
 
     private NameResolver.ResolutionResult captureResult() {
-        ArgumentCaptor<NameResolver.ResolutionResult> captor = ArgumentCaptor
-                .forClass(NameResolver.ResolutionResult.class);
+        ArgumentCaptor<NameResolver.ResolutionResult> captor = ArgumentCaptor.forClass(
+                NameResolver.ResolutionResult.class);
         verify(listener).onResult2(captor.capture());
         return captor.getValue();
     }

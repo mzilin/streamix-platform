@@ -59,7 +59,9 @@ class PasswordGrpcClientIntegrationTest {
                 }
             }
         };
-        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(identity).build()
+        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
+                .addService(identity)
+                .build()
                 .start();
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         client = new PasswordGrpcClient(PasswordServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS));

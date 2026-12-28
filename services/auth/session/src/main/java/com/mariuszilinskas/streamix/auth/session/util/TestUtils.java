@@ -4,8 +4,7 @@ import java.util.UUID;
 
 public final class TestUtils {
 
-    private TestUtils() {
-    }
+    private TestUtils() {}
 
     public static final String secretKey = "ygPv2rQAHiDnm3W1dOvUGKYQsJ9hKyJng9hEk4vaGUuS878jsK+KZRbzV9JEtRoC";
 

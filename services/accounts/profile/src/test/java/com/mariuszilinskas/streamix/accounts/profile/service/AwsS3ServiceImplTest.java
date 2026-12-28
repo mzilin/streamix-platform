@@ -45,8 +45,8 @@ public class AwsS3ServiceImplTest {
     void testUploadFile_Success() throws IOException {
         // Arrange
         PutObjectResult putObjectResult = new PutObjectResult();
-        when(s3Client.putObject(anyString(), anyString(), any(), any(ObjectMetadata.class)))
-                .thenReturn(putObjectResult);
+        when(s3Client.putObject(anyString(), anyString(), any(), any(ObjectMetadata.class))).thenReturn(
+                putObjectResult);
 
         // Act
         awsS3Service.uploadFile(bucketName, objectKey, multipartFile);

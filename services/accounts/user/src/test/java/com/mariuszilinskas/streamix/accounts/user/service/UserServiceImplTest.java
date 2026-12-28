@@ -397,13 +397,13 @@ public class UserServiceImplTest {
     }
 
     private void stubEncryption() {
-        when(encryptionService.encrypt(anyString()))
-                .thenAnswer(invocation -> "enc:" + invocation.<String>getArgument(0));
+        when(encryptionService.encrypt(anyString())).thenAnswer(
+                invocation -> "enc:" + invocation.<String>getArgument(0));
     }
 
     private void stubDecryption() {
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring("enc:".length()));
+        when(encryptionService.decrypt(anyString())).thenAnswer(
+                invocation -> invocation.<String>getArgument(0).substring("enc:".length()));
     }
 
 }

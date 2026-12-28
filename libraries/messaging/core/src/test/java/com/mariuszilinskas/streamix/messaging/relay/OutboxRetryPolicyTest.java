@@ -78,8 +78,8 @@ class OutboxRetryPolicyTest {
 
     @Test
     void constructor_throwsWhenBaseBackoffIsZero() {
-        assertThatThrownBy(() -> new OutboxRetryPolicy(0L, MAX_BACKOFF_MS, FIXED_CLOCK, () -> 1.0))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OutboxRetryPolicy(0L, MAX_BACKOFF_MS, FIXED_CLOCK, () -> 1.0)).isInstanceOf(
+                IllegalArgumentException.class);
     }
 
     @Test

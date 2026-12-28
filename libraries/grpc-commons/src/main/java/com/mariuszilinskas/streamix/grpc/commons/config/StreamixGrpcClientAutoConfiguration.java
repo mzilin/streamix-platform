@@ -104,8 +104,9 @@ public class StreamixGrpcClientAutoConfiguration {
         }
         if (local && address.startsWith("static://")) {
             URI uri = URI.create(address);
-            if (uri.getHost() != null && uri.getPort() > 0 && uri.getPort() <= 65535 && uri.getUserInfo() == null
-                    && uri.getPath().isEmpty() && uri.getQuery() == null && uri.getFragment() == null) {
+            if (uri.getHost() != null && uri.getPort() > 0 && uri.getPort() <= 65535 && uri.getUserInfo() == null && uri
+                    .getPath()
+                    .isEmpty() && uri.getQuery() == null && uri.getFragment() == null) {
                 return uri.getRawAuthority();
             }
         }

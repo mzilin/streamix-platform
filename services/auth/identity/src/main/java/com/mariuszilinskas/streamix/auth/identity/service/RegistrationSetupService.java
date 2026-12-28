@@ -41,8 +41,8 @@ public class RegistrationSetupService {
         Registration operation = registrationRepository.lockById(operationId)
                 .orElseThrow(() -> new ResourceNotFoundException(Registration.class, "operationId", operationId));
 
-        if (operation.getState() == RegistrationState.VERIFICATION_PENDING
-                || operation.getState() == RegistrationState.VERIFIED) {
+        if (operation.getState() == RegistrationState.VERIFICATION_PENDING || operation
+                .getState() == RegistrationState.VERIFIED) {
             return;
         }
         if (operation.getState() != RegistrationState.ACCOUNT_CREATED) {

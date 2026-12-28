@@ -30,8 +30,8 @@ public class RegistrationGrpcService extends RegistrationServiceGrpc.Registratio
     public void registerUser(RegisterUserRequest request, StreamObserver<RegisterUserResponse> responseObserver) {
         if (request.getRegistrationId().isBlank() || request.getEmail().isBlank() || request.getFirstName().isBlank()
                 || request.getLastName().isBlank() || request.getCountry().isBlank()) {
-            responseObserver
-                    .onError(Status.INVALID_ARGUMENT.withDescription("All fields are required").asRuntimeException());
+            responseObserver.onError(
+                    Status.INVALID_ARGUMENT.withDescription("All fields are required").asRuntimeException());
             return;
         }
 
@@ -59,8 +59,11 @@ public class RegistrationGrpcService extends RegistrationServiceGrpc.Registratio
             UUID userId = result.response().userId();
 
             UserResponse user = userService.getUser(userId);
-            var response = RegisterUserResponse.newBuilder().setUserId(userId.toString()).setEmail(user.email())
-                    .setFirstName(user.firstName()).build();
+            var response = RegisterUserResponse.newBuilder()
+                    .setUserId(userId.toString())
+                    .setEmail(user.email())
+                    .setFirstName(user.firstName())
+                    .build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
         } catch (RegistrationConflictException e) {

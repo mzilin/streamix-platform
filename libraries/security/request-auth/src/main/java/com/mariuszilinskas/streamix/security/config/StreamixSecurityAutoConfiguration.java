@@ -42,7 +42,8 @@ public class StreamixSecurityAutoConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .addFilterBefore(httpApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(roleAuthenticationFilter, HttpApiKeyFilter.class).build();
+                .addFilterAfter(roleAuthenticationFilter, HttpApiKeyFilter.class)
+                .build();
     }
 
 }

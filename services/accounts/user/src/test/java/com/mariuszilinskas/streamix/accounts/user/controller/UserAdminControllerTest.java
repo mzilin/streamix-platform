@@ -78,9 +78,11 @@ public class UserAdminControllerTest {
         when(userAdminService.getUsers()).thenReturn(List.of(userAdminResponse));
 
         // Act & Assert
-        mockMvc.perform(get("/admin/users").headers(headers)).andExpect(status().isOk())
+        mockMvc.perform(get("/admin/users").headers(headers))
+                .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].id").value(userId.toString()))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(userId.toString()))
                 .andExpect(jsonPath("$[0].email").value("john@example.com"));
     }
 
@@ -90,7 +92,8 @@ public class UserAdminControllerTest {
         headers.set(USER_ROLE_HEADER, UserRole.USER.name());
 
         // Act & Assert
-        mockMvc.perform(get("/admin/users").headers(headers)).andExpect(status().isForbidden())
+        mockMvc.perform(get("/admin/users").headers(headers))
+                .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error").value("Forbidden"));
     }
 
@@ -98,7 +101,8 @@ public class UserAdminControllerTest {
     void testGrantUserRole_Success() throws Exception {
         // Act & Assert
         mockMvc.perform(post("/admin/users/{userId}/role/{userRole}", userId, UserRole.ADMIN).headers(headers))
-                .andExpect(status().isNoContent()).andExpect(content().string(""));
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).grantUserRole(userId, UserRole.ADMIN);
     }
@@ -111,14 +115,16 @@ public class UserAdminControllerTest {
 
         // Act & Assert
         mockMvc.perform(post("/admin/users/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN).headers(headers))
-                .andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Not Found"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not Found"));
     }
 
     @Test
     void testRemoveUserRole_Success() throws Exception {
         // Act & Assert
         mockMvc.perform(delete("/admin/users/{userId}/role/{userRole}", userId, UserRole.USER).headers(headers))
-                .andExpect(status().isNoContent()).andExpect(content().string(""));
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).removeUserRole(userId, UserRole.USER);
     }
@@ -138,7 +144,8 @@ public class UserAdminControllerTest {
     void testSuspendUser_Success() throws Exception {
         // Act & Assert
         mockMvc.perform(patch("/admin/users/{userId}/suspend", userId).headers(headers))
-                .andExpect(status().isNoContent()).andExpect(content().string(""));
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).suspendUser(userId);
     }

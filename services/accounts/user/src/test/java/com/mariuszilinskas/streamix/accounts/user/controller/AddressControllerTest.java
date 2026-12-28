@@ -80,7 +80,8 @@ public class AddressControllerTest {
 
         // Act & Assert
         mockMvc.perform(
-                post("/addresses").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON)
+                post("/addresses").header(USER_ID_HEADER, userId)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -96,7 +97,8 @@ public class AddressControllerTest {
 
         // Act & Assert
         mockMvc.perform(
-                post("/addresses").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON)
+                post("/addresses").header(USER_ID_HEADER, userId)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.addressType").value("addressType " + CANNOT_BE_NULL))
@@ -113,7 +115,8 @@ public class AddressControllerTest {
 
         // Act & Assert
         mockMvc.perform(
-                post("/addresses").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON)
+                post("/addresses").header(USER_ID_HEADER, userId)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.addressType").value("addressType " + CANNOT_BE_NULL))
@@ -129,8 +132,10 @@ public class AddressControllerTest {
         when(addressService.getAllAddresses(userId)).thenReturn(List.of(address));
 
         // Act & Assert
-        mockMvc.perform(get("/addresses").header(USER_ID_HEADER, userId)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].id").value(addressId.toString()));
+        mockMvc.perform(get("/addresses").header(USER_ID_HEADER, userId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(addressId.toString()));
     }
 
     @Test
@@ -139,8 +144,10 @@ public class AddressControllerTest {
         when(addressService.getAllAddresses(userId)).thenReturn(List.of());
 
         // Act & Assert
-        mockMvc.perform(get("/addresses").header(USER_ID_HEADER, userId)).andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray()).andExpect(jsonPath("$.length()").value(0));
+        mockMvc.perform(get("/addresses").header(USER_ID_HEADER, userId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
@@ -150,14 +157,15 @@ public class AddressControllerTest {
 
         // Act & Assert
         mockMvc.perform(get("/addresses/{addressId}", addressId).header(USER_ID_HEADER, userId))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(addressId.toString()));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(addressId.toString()));
     }
 
     @Test
     void testGetAddressById_UserNotFound() throws Exception {
         // Arrange
-        when(addressService.getAddress(nonExistentId, addressId))
-                .thenThrow(new ResourceNotFoundException(User.class, "id", nonExistentId));
+        when(addressService.getAddress(nonExistentId, addressId)).thenThrow(
+                new ResourceNotFoundException(User.class, "id", nonExistentId));
 
         // Act & Assert
         mockMvc.perform(get("/addresses/{addressId}", addressId).header(USER_ID_HEADER, nonExistentId))
@@ -167,12 +175,13 @@ public class AddressControllerTest {
     @Test
     void testGetAddressById_AddressNotFound() throws Exception {
         // Arrange
-        when(addressService.getAddress(userId, nonExistentId))
-                .thenThrow(new ResourceNotFoundException(Address.class, "id", nonExistentId));
+        when(addressService.getAddress(userId, nonExistentId)).thenThrow(
+                new ResourceNotFoundException(Address.class, "id", nonExistentId));
 
         // Act & Assert
         mockMvc.perform(get("/addresses/{addressId}", nonExistentId).header(USER_ID_HEADER, userId))
-                .andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Not Found"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not Found"));
     }
 
     @Test
@@ -183,35 +192,38 @@ public class AddressControllerTest {
         // Act & Assert
         mockMvc.perform(
                 put("/addresses/{addressId}", addressId).header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(addressId.toString()))
-                .andExpect(jsonPath("$.street1").value("Street 1")).andExpect(jsonPath("$.postcode").value("AB12 3CD"));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(addressId.toString()))
+                .andExpect(jsonPath("$.street1").value("Street 1"))
+                .andExpect(jsonPath("$.postcode").value("AB12 3CD"));
     }
 
     @Test
     void testUpdateAddress_UserNotFound() throws Exception {
         // Arrange
-        when(addressService.updateAddress(nonExistentId, addressId, request))
-                .thenThrow(new ResourceNotFoundException(User.class, "id", nonExistentId));
+        when(addressService.updateAddress(nonExistentId, addressId, request)).thenThrow(
+                new ResourceNotFoundException(User.class, "id", nonExistentId));
 
         // Act & Assert
         mockMvc.perform(
                 put("/addresses/{addressId}", addressId).header(USER_ID_HEADER, nonExistentId)
-                        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isNotFound());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request))).andExpect(status().isNotFound());
     }
 
     @Test
     void testUpdateAddress_AddressNotFound() throws Exception {
         // Arrange
-        when(addressService.updateAddress(userId, nonExistentId, request))
-                .thenThrow(new ResourceNotFoundException(Address.class, "id", nonExistentId));
+        when(addressService.updateAddress(userId, nonExistentId, request)).thenThrow(
+                new ResourceNotFoundException(Address.class, "id", nonExistentId));
 
         // Act & Assert
         mockMvc.perform(
                 put("/addresses/{addressId}", nonExistentId).header(USER_ID_HEADER, userId)
-                        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isNotFound());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request))).andExpect(status().isNotFound());
     }
 
     @Test
@@ -254,7 +266,8 @@ public class AddressControllerTest {
     void testDeleteAddress_Success() throws Exception {
         // Act & Assert
         mockMvc.perform(delete("/addresses/{addressId}", addressId).header(USER_ID_HEADER, userId))
-                .andExpect(status().isNoContent()).andExpect(content().string(""));
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(addressService).deleteAddress(userId, addressId);
     }
@@ -284,7 +297,8 @@ public class AddressControllerTest {
     @Test
     void testDeleteUserAddresses_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(delete("/addresses").header(USER_ID_HEADER, userId)).andExpect(status().isNoContent())
+        mockMvc.perform(delete("/addresses").header(USER_ID_HEADER, userId))
+                .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
 
         verify(addressService).deleteUserAddresses(userId);

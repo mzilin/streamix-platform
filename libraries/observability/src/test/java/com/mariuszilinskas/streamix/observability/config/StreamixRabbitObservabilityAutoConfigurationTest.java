@@ -10,8 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixRabbitObservabilityAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixRabbitObservabilityAutoConfiguration.class));
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixRabbitObservabilityAutoConfiguration.class));
 
     @Test
     void registersBothBeans() {

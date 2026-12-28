@@ -7,8 +7,7 @@ import java.util.UUID;
 
 public final class LogContextManager {
 
-    private LogContextManager() {
-    }
+    private LogContextManager() {}
 
     public static void put(String key, String value) {
         if (key != null && !key.isBlank() && value != null && !value.isBlank()) {

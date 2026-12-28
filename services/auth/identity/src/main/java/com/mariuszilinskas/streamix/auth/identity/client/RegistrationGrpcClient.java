@@ -28,8 +28,12 @@ public class RegistrationGrpcClient {
     public AccountRegistrationResponse registerUser(AccountRegistrationRequest request) {
         try {
             RegisterUserRequest grpcRequest = RegisterUserRequest.newBuilder()
-                    .setRegistrationId(request.registrationId().toString()).setFirstName(request.firstName())
-                    .setLastName(request.lastName()).setEmail(request.email()).setCountry(request.country()).build();
+                    .setRegistrationId(request.registrationId().toString())
+                    .setFirstName(request.firstName())
+                    .setLastName(request.lastName())
+                    .setEmail(request.email())
+                    .setCountry(request.country())
+                    .build();
             RegisterUserResponse response = stub.registerUser(grpcRequest);
             return new AccountRegistrationResponse(
                     UUID.fromString(response.getUserId()),
@@ -39,8 +43,8 @@ public class RegistrationGrpcClient {
             if (ex.getStatus().getCode() == Status.Code.ALREADY_EXISTS) {
                 throw new DuplicateRegistrationException();
             }
-            if (ex.getStatus().getCode() == Status.Code.UNAUTHENTICATED
-                    || ex.getStatus().getCode() == Status.Code.PERMISSION_DENIED) {
+            if (ex.getStatus().getCode() == Status.Code.UNAUTHENTICATED || ex.getStatus()
+                    .getCode() == Status.Code.PERMISSION_DENIED) {
                 log.error("gRPC registration rejected with {}", ex.getStatus().getCode());
                 throw new DownstreamServiceException(ACCOUNTS_USER.id(), ex);
             }

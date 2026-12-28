@@ -216,8 +216,8 @@ class PasswordServiceImplTest {
     @Test
     void skipsPasswordRecoveryForAnUnknownUser() {
         // Arrange
-        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
-                .thenThrow(CredentialsValidationException.class);
+        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenThrow(
+                CredentialsValidationException.class);
 
         // Act & Assert
         assertThrows(

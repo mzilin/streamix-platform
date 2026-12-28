@@ -37,7 +37,8 @@ class StreamixOutboxKafkaAutoConfigurationTest {
 
         // Act & Assert
         contextRunner.withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
-                .withBean(KafkaOutboxPublisher.class, () -> custom).run(context -> {
+                .withBean(KafkaOutboxPublisher.class, () -> custom)
+                .run(context -> {
                     assertThat(context).hasSingleBean(KafkaOutboxPublisher.class);
                     assertThat(context.getBean(KafkaOutboxPublisher.class)).isSameAs(custom);
                 });
@@ -64,7 +65,8 @@ class StreamixOutboxKafkaAutoConfigurationTest {
 
         // Act & Assert
         contextRunner.withBean(KafkaProperties.class, KafkaProperties::new)
-                .withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> custom).run(context -> {
+                .withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> custom)
+                .run(context -> {
                     assertThat(context).hasBean("outboxKafkaTemplate");
                     assertThat(context.getBean("outboxKafkaTemplate", KafkaTemplate.class)).isSameAs(custom);
                 });

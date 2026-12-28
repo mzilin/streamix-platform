@@ -32,8 +32,13 @@ public class JwtServiceImpl implements JwtService {
 
     private ResponseCookie buildCookie(String name, String value, int maxAge) {
         boolean isSecure = IdentityUtils.PRODUCTION_ENV.equals(environment);
-        return ResponseCookie.from(name, value).path("/").maxAge(maxAge).httpOnly(true).secure(isSecure)
-                .sameSite(isSecure ? "None" : "Lax").build();
+        return ResponseCookie.from(name, value)
+                .path("/")
+                .maxAge(maxAge)
+                .httpOnly(true)
+                .secure(isSecure)
+                .sameSite(isSecure ? "None" : "Lax")
+                .build();
     }
 
 }

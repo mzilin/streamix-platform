@@ -123,12 +123,13 @@ class RegistrationSetupServiceTest {
         order.verify(passwordService).setupPassword(userId, passwordHash);
         order.verify(verificationTokenRepository)
                 .upsert(userId, tokenHash, encryptedFirstName, encryptedEmail, now.plus(Duration.ofHours(24)));
-        order.verify(rabbitMqOutboxService).save(
-                userId,
-                VerificationEmailRequested.class.getSimpleName(),
-                rabbitMqProperties.exchange(),
-                rabbitMqProperties.routingKeys().platformEmails(),
-                email);
+        order.verify(rabbitMqOutboxService)
+                .save(
+                        userId,
+                        VerificationEmailRequested.class.getSimpleName(),
+                        rabbitMqProperties.exchange(),
+                        rabbitMqProperties.routingKeys().platformEmails(),
+                        email);
         order.verify(registrationRepository).save(registration);
         assertEquals(RegistrationState.VERIFICATION_PENDING, registration.getState());
         assertEquals(now, registration.getUpdatedAt());

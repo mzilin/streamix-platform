@@ -85,14 +85,15 @@ public class AuthenticationFilter implements WebFilter {
             default -> List.of();
         };
         return Stream.concat(methodPaths.stream(), security.anyMethodPaths().stream())
-                .map(PathPatternParser.defaultInstance::parse).anyMatch(pattern -> pattern.matches(path));
+                .map(PathPatternParser.defaultInstance::parse)
+                .anyMatch(pattern -> pattern.matches(path));
     }
 
     private List<GrantedAuthority> extractAuthorities(JwtPayload payload) {
         List<GrantedAuthority> authorities = new ArrayList<>();
         if (payload.roles() != null) {
-            authorities
-                    .addAll(payload.roles().stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).toList());
+            authorities.addAll(
+                    payload.roles().stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).toList());
         }
         if (payload.authorities() != null) {
             authorities.addAll(payload.authorities().stream().map(SimpleGrantedAuthority::new).toList());

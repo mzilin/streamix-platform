@@ -17,7 +17,10 @@ class GrpcAuthContractsTest {
     @Test
     void shouldHaveCorrectFieldsForVerifyPasswordRequest() {
         // Act
-        List<String> fields = VerifyPasswordRequest.getDescriptor().getFields().stream().map(FieldDescriptor::getName)
+        List<String> fields = VerifyPasswordRequest.getDescriptor()
+                .getFields()
+                .stream()
+                .map(FieldDescriptor::getName)
                 .toList();
 
         // Assert
@@ -27,8 +30,10 @@ class GrpcAuthContractsTest {
     @Test
     void shouldSerializeAndDeserializeVerifyPasswordRequest() throws Exception {
         // Arrange
-        VerifyPasswordRequest request = VerifyPasswordRequest.newBuilder().setUserId("user-uuid-123")
-                .setPassword("hashed-password").build();
+        VerifyPasswordRequest request = VerifyPasswordRequest.newBuilder()
+                .setUserId("user-uuid-123")
+                .setPassword("hashed-password")
+                .build();
 
         // Act
         VerifyPasswordRequest result = VerifyPasswordRequest.parseFrom(request.toByteArray());
@@ -43,7 +48,10 @@ class GrpcAuthContractsTest {
     @Test
     void shouldHaveCorrectFieldsForIssueTokensRequest() {
         // Act
-        List<String> fields = IssueTokensRequest.getDescriptor().getFields().stream().map(FieldDescriptor::getName)
+        List<String> fields = IssueTokensRequest.getDescriptor()
+                .getFields()
+                .stream()
+                .map(FieldDescriptor::getName)
                 .toList();
 
         // Assert
@@ -53,9 +61,12 @@ class GrpcAuthContractsTest {
     @Test
     void shouldSerializeAndDeserializeIssueTokensRequest() throws Exception {
         // Arrange
-        IssueTokensRequest request = IssueTokensRequest.newBuilder().setUserId("user-uuid-123")
-                .addRoles(UserRole.USER_ROLE_USER).addAuthorities(UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS)
-                .setStatus(UserStatus.USER_STATUS_ACTIVE).build();
+        IssueTokensRequest request = IssueTokensRequest.newBuilder()
+                .setUserId("user-uuid-123")
+                .addRoles(UserRole.USER_ROLE_USER)
+                .addAuthorities(UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS)
+                .setStatus(UserStatus.USER_STATUS_ACTIVE)
+                .build();
 
         // Act
         IssueTokensRequest result = IssueTokensRequest.parseFrom(request.toByteArray());
@@ -72,7 +83,10 @@ class GrpcAuthContractsTest {
     @Test
     void shouldHaveCorrectFieldsForIssueTokensResponse() {
         // Act
-        List<String> fields = IssueTokensResponse.getDescriptor().getFields().stream().map(FieldDescriptor::getName)
+        List<String> fields = IssueTokensResponse.getDescriptor()
+                .getFields()
+                .stream()
+                .map(FieldDescriptor::getName)
                 .toList();
 
         // Assert
@@ -82,8 +96,10 @@ class GrpcAuthContractsTest {
     @Test
     void shouldSerializeAndDeserializeIssueTokensResponse() throws Exception {
         // Arrange
-        IssueTokensResponse response = IssueTokensResponse.newBuilder().setAccessToken("access-token-value")
-                .setRefreshToken("refresh-token-value").build();
+        IssueTokensResponse response = IssueTokensResponse.newBuilder()
+                .setAccessToken("access-token-value")
+                .setRefreshToken("refresh-token-value")
+                .build();
 
         // Act
         IssueTokensResponse result = IssueTokensResponse.parseFrom(response.toByteArray());

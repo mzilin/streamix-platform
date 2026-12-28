@@ -80,8 +80,8 @@ public class UserAdminServiceImplTest {
         List<User> users = List.of(user, user2);
 
         when(userRepository.findAll()).thenReturn(users);
-        when(encryptionService.decrypt(anyString()))
-                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring(4));
+        when(encryptionService.decrypt(anyString())).thenAnswer(
+                invocation -> invocation.<String>getArgument(0).substring(4));
 
         // Act
         List<UserAdminResponse> response = userAdminService.getUsers();

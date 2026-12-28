@@ -44,8 +44,10 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
                 return;
             }
             List<UserRole> roles = request.getRolesList().stream().map(TokenGrpcService::toJavaRole).toList();
-            List<UserAuthority> authorities = request.getAuthoritiesList().stream()
-                    .map(TokenGrpcService::toJavaAuthority).toList();
+            List<UserAuthority> authorities = request.getAuthoritiesList()
+                    .stream()
+                    .map(TokenGrpcService::toJavaAuthority)
+                    .toList();
             UserStatus status = toJavaStatus(request.getStatus());
 
             authDetails = new AuthDetails(userId, roles, authorities, status);
@@ -57,8 +59,10 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
         try {
             TokenIssueResponse result = sessionService.issueTokens(authDetails);
 
-            var response = IssueTokensResponse.newBuilder().setAccessToken(result.accessToken())
-                    .setRefreshToken(result.refreshToken()).build();
+            var response = IssueTokensResponse.newBuilder()
+                    .setAccessToken(result.accessToken())
+                    .setRefreshToken(result.refreshToken())
+                    .build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
         } catch (UserStatusAccessException e) {

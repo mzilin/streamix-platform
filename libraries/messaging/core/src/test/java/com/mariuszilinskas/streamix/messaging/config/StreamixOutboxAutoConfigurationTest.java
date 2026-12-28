@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixOutboxAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixOutboxAutoConfiguration.class));
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class));
 
     @Test
     void registersOutboxRelayProperties_withDefaults() {

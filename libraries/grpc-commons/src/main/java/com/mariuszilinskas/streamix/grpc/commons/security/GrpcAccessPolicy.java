@@ -15,7 +15,8 @@ public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
             throw new IllegalArgumentException("At least one RPC access rule is required");
         }
 
-        callersByMethod = callersByMethod.entrySet().stream()
+        callersByMethod = callersByMethod.entrySet()
+                .stream()
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> {
                     if (entry.getValue().isEmpty()) {
                         throw new IllegalArgumentException("No callers configured for " + entry.getKey());
@@ -32,8 +33,7 @@ public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
 
         private final Map<String, Set<String>> rules = new HashMap<>();
 
-        private Builder() {
-        }
+        private Builder() {}
 
         public Builder allow(MethodDescriptor<?, ?> method, StreamixService... callers) {
             var services = Set.of(callers);

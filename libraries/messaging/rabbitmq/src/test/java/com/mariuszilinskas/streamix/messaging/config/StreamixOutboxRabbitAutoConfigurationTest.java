@@ -56,7 +56,8 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
         // Act & Assert
         contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
-                .withBean("outboxRabbitTemplate", RabbitTemplate.class, () -> customTemplate).run(context -> {
+                .withBean("outboxRabbitTemplate", RabbitTemplate.class, () -> customTemplate)
+                .run(context -> {
                     assertThat(context).hasBean("outboxRabbitTemplate");
                     assertThat(context.getBean("outboxRabbitTemplate", RabbitTemplate.class)).isSameAs(customTemplate);
                 });
@@ -69,7 +70,8 @@ class StreamixOutboxRabbitAutoConfigurationTest {
 
         // Act & Assert
         contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
-                .withBean(RabbitMqOutboxPublisher.class, () -> custom).run(context -> {
+                .withBean(RabbitMqOutboxPublisher.class, () -> custom)
+                .run(context -> {
                     assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class);
                     assertThat(context.getBean(RabbitMqOutboxPublisher.class)).isSameAs(custom);
                 });
@@ -78,9 +80,10 @@ class StreamixOutboxRabbitAutoConfigurationTest {
     @Test
     void doesNotRegisterSharedRabbitTemplateCustomizer() {
         // Act & Assert
-        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).run(
-                context -> assertThat(context)
-                        .doesNotHaveBean(org.springframework.boot.amqp.autoconfigure.RabbitTemplateCustomizer.class));
+        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
+                .run(
+                        context -> assertThat(context).doesNotHaveBean(
+                                org.springframework.boot.amqp.autoconfigure.RabbitTemplateCustomizer.class));
     }
 
     @Test

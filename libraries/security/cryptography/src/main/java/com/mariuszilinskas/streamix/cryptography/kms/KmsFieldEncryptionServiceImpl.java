@@ -33,8 +33,8 @@ public final class KmsFieldEncryptionServiceImpl implements FieldEncryptionServi
         }
 
         try {
-            EncryptResponse response = kmsClient
-                    .encrypt(request -> request.keyId(kmsKeyId).plaintext(SdkBytes.fromUtf8String(plaintext)));
+            EncryptResponse response = kmsClient.encrypt(
+                    request -> request.keyId(kmsKeyId).plaintext(SdkBytes.fromUtf8String(plaintext)));
 
             return Base64.getEncoder().encodeToString(response.ciphertextBlob().asByteArray());
 

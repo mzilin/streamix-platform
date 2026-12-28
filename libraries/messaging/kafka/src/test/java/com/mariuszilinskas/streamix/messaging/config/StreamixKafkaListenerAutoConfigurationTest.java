@@ -16,8 +16,8 @@ import static org.mockito.Mockito.when;
 
 class StreamixKafkaListenerAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixKafkaListenerAutoConfiguration.class))
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixKafkaListenerAutoConfiguration.class))
             .withPropertyValues("streamix.messaging.kafka.listener.enabled=true");
 
     @Test
@@ -49,7 +49,8 @@ class StreamixKafkaListenerAutoConfigurationTest {
 
         // Act & Assert
         contextRunner.withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
-                .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> custom).run(context -> {
+                .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> custom)
+                .run(context -> {
                     assertThat(context).hasBean("dltKafkaTemplate");
                     assertThat(context.getBean("dltKafkaTemplate", KafkaTemplate.class)).isSameAs(custom);
                 });
@@ -83,8 +84,8 @@ class StreamixKafkaListenerAutoConfigurationTest {
     @Test
     void doesNotRegisterListenerContainerFactory_whenConsumerFactoryAbsent() {
         // Act & Assert
-        contextRunner
-                .run(context -> assertThat(context).doesNotHaveBean(ConcurrentKafkaListenerContainerFactory.class));
+        contextRunner.run(
+                context -> assertThat(context).doesNotHaveBean(ConcurrentKafkaListenerContainerFactory.class));
     }
 
     @Test
@@ -96,7 +97,8 @@ class StreamixKafkaListenerAutoConfigurationTest {
         // Act & Assert
         contextRunner.withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
-                .withBean(DefaultErrorHandler.class, () -> custom).run(context -> {
+                .withBean(DefaultErrorHandler.class, () -> custom)
+                .run(context -> {
                     assertThat(context).hasSingleBean(DefaultErrorHandler.class);
                     assertThat(context.getBean(DefaultErrorHandler.class)).isSameAs(custom);
                 });
@@ -112,7 +114,8 @@ class StreamixKafkaListenerAutoConfigurationTest {
         contextRunner.withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean(ConsumerFactory.class, () -> mock(ConsumerFactory.class))
-                .withBean(ConcurrentKafkaListenerContainerFactory.class, () -> custom).run(context -> {
+                .withBean(ConcurrentKafkaListenerContainerFactory.class, () -> custom)
+                .run(context -> {
                     assertThat(context).hasSingleBean(ConcurrentKafkaListenerContainerFactory.class);
                     assertThat(context.getBean(ConcurrentKafkaListenerContainerFactory.class)).isSameAs(custom);
                 });
@@ -125,7 +128,8 @@ class StreamixKafkaListenerAutoConfigurationTest {
         contextRunner.withPropertyValues("streamix.messaging.kafka.listener.enabled=false")
                 .withBean("kafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
                 .withBean("dltKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
-                .withBean(ConsumerFactory.class, () -> mock(ConsumerFactory.class)).run(context -> {
+                .withBean(ConsumerFactory.class, () -> mock(ConsumerFactory.class))
+                .run(context -> {
                     assertThat(context).doesNotHaveBean(DefaultErrorHandler.class);
                     assertThat(context).doesNotHaveBean(ConcurrentKafkaListenerContainerFactory.class);
                 });

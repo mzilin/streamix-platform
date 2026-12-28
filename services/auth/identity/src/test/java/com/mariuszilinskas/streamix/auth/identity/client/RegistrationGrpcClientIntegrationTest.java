@@ -47,8 +47,11 @@ class RegistrationGrpcClientIntegrationTest {
         request = new AccountRegistrationRequest(UUID.randomUUID(), "ALEX", "Smith", "ALEX@example.org", "GB");
         expectedResponse = new AccountRegistrationResponse(UUID.randomUUID(), "alex@example.org", "Alex");
         downstreamStatus = Status.OK;
-        var reply = RegisterUserResponse.newBuilder().setUserId(expectedResponse.userId().toString())
-                .setEmail(expectedResponse.email()).setFirstName(expectedResponse.firstName()).build();
+        var reply = RegisterUserResponse.newBuilder()
+                .setUserId(expectedResponse.userId().toString())
+                .setEmail(expectedResponse.email())
+                .setFirstName(expectedResponse.firstName())
+                .build();
         var account = new RegistrationServiceGrpc.RegistrationServiceImplBase() {
 
             @Override
@@ -63,7 +66,9 @@ class RegistrationGrpcClientIntegrationTest {
                 }
             }
         };
-        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(account).build()
+        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
+                .addService(account)
+                .build()
                 .start();
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         var stub = RegistrationServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS);
@@ -83,9 +88,13 @@ class RegistrationGrpcClientIntegrationTest {
     @Test
     void mapsRegistrationRequestAndResponse() {
         // Arrange
-        var expectedRequest = RegisterUserRequest.newBuilder().setRegistrationId(request.registrationId().toString())
-                .setFirstName(request.firstName()).setLastName(request.lastName()).setEmail(request.email())
-                .setCountry(request.country()).build();
+        var expectedRequest = RegisterUserRequest.newBuilder()
+                .setRegistrationId(request.registrationId().toString())
+                .setFirstName(request.firstName())
+                .setLastName(request.lastName())
+                .setEmail(request.email())
+                .setCountry(request.country())
+                .build();
 
         // Act
         var response = client.registerUser(request);

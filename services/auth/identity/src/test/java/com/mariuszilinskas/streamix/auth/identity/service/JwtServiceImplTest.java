@@ -32,8 +32,8 @@ public class JwtServiceImplTest {
         mockResponse = new MockHttpServletResponse();
     }
 
-    private void setPrivateField(Object targetObject, String fieldName, Object value)
-            throws NoSuchFieldException, IllegalAccessException {
+    private void setPrivateField(Object targetObject, String fieldName, Object value) throws NoSuchFieldException,
+            IllegalAccessException {
         Field field = targetObject.getClass().getDeclaredField(fieldName);
         field.setAccessible(true);
         field.set(targetObject, value);

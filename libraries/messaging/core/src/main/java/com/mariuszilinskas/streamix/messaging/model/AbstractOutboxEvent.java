@@ -20,8 +20,7 @@ import java.util.UUID;
 @Getter
 public abstract class AbstractOutboxEvent {
 
-    protected AbstractOutboxEvent() {
-    }
+    protected AbstractOutboxEvent() {}
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

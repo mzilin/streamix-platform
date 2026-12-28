@@ -20,7 +20,8 @@ public class GrpcConfig {
                 .allow(UserServiceGrpc.getGetAuthDetailsByEmailMethod(), AUTH_IDENTITY, AUTH_SESSION)
                 .allow(UserServiceGrpc.getGetAuthDetailsByUserIdMethod(), AUTH_IDENTITY, AUTH_SESSION)
                 .allow(UserServiceGrpc.getGetUserMethod(), AUTH_IDENTITY, AUTH_SESSION)
-                .allow(RegistrationServiceGrpc.getRegisterUserMethod(), AUTH_IDENTITY).build();
+                .allow(RegistrationServiceGrpc.getRegisterUserMethod(), AUTH_IDENTITY)
+                .build();
     }
 
     @Bean

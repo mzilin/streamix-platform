@@ -56,7 +56,8 @@ class StreamixGrpcAutoConfigurationTest {
         context.withBean(GrpcChannelFactory.class, () -> mock(GrpcChannelFactory.class))
                 .withBean(StreamixGrpcChannelFactory.class, () -> channels)
                 .withBean(GrpcServerFactory.class, () -> mock(GrpcServerFactory.class))
-                .withBean(GrpcApiKeyServerInterceptor.class, () -> mock(GrpcApiKeyServerInterceptor.class)).run(
+                .withBean(GrpcApiKeyServerInterceptor.class, () -> mock(GrpcApiKeyServerInterceptor.class))
+                .run(
                         app -> assertThat(app).hasSingleBean(StreamixGrpcChannelFactory.class)
                                 .doesNotHaveBean("streamixGrpcTargetCustomizer")
                                 .doesNotHaveBean("streamixGrpcServerObservability")
@@ -167,8 +168,9 @@ class StreamixGrpcAutoConfigurationTest {
                 .run(app -> assertThat(app).hasFailed());
         server.withBean(GrpcAccessPolicy.class, () -> policy).withPropertyValues(gatewayKey).run(app -> {
             assertThat(app).hasSingleBean(GrpcApiKeyServerInterceptor.class);
-            assertThat(app.getBeansWithAnnotation(GlobalServerInterceptor.class))
-                    .containsOnlyKeys("grpcApiKeyServerInterceptor", "streamixGrpcServerObservability");
+            assertThat(app.getBeansWithAnnotation(GlobalServerInterceptor.class)).containsOnlyKeys(
+                    "grpcApiKeyServerInterceptor",
+                    "streamixGrpcServerObservability");
         });
     }
 }

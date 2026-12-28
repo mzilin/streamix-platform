@@ -139,8 +139,8 @@ class OutboxRelayTemplateTest {
         // Arrange
         TestOutboxEvent failing = pendingKafkaEvent();
         TestOutboxEvent succeeding = pendingKafkaEvent();
-        when(repository.findEligibleForClaim(any(), any(), any(Pageable.class)))
-                .thenReturn(List.of(failing, succeeding));
+        when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(
+                List.of(failing, succeeding));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
         doThrow(new RuntimeException("oops")).when(kafkaPublisher).publish(failing);
         doNothing().when(kafkaPublisher).publish(succeeding);

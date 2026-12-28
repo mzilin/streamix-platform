@@ -36,11 +36,14 @@ public class JwtServiceImpl implements JwtService {
     @Override
     public String generateAccessToken(AuthDetails authDetails) {
         try {
-            return Jwts.builder().setSubject(authDetails.userId().toString()).setIssuedAt(new Date())
+            return Jwts.builder()
+                    .setSubject(authDetails.userId().toString())
+                    .setIssuedAt(new Date())
                     .setExpiration(createExpirationDate(SessionUtils.ACCESS_TOKEN_EXPIRATION_MILLIS))
                     .claim("roles", convertListToString(authDetails.roles()))
                     .claim("authorities", convertListToString(authDetails.authorities()))
-                    .signWith(getAccessTokenSecret()).compact();
+                    .signWith(getAccessTokenSecret())
+                    .compact();
         } catch (JwtException ex) {
             throw new JwtTokenGenerationException("Access Token");
         }
@@ -49,9 +52,13 @@ public class JwtServiceImpl implements JwtService {
     @Override
     public String generateRefreshToken(UUID tokenId, AuthDetails authDetails) {
         try {
-            return Jwts.builder().setSubject(authDetails.userId().toString()).setIssuedAt(new Date())
+            return Jwts.builder()
+                    .setSubject(authDetails.userId().toString())
+                    .setIssuedAt(new Date())
                     .setExpiration(createExpirationDate(SessionUtils.REFRESH_TOKEN_EXPIRATION_MILLIS))
-                    .claim("tokenId", tokenId.toString()).signWith(getRefreshTokenSecret()).compact();
+                    .claim("tokenId", tokenId.toString())
+                    .signWith(getRefreshTokenSecret())
+                    .compact();
         } catch (JwtException ex) {
             throw new JwtTokenGenerationException("Refresh Token");
         }
@@ -86,8 +93,13 @@ public class JwtServiceImpl implements JwtService {
 
     private ResponseCookie buildCookie(String name, String value, int maxAge) {
         boolean isSecure = SessionUtils.PRODUCTION_ENV.equals(jwtProperties.environment());
-        return ResponseCookie.from(name, value).path("/").maxAge(maxAge).httpOnly(true).secure(isSecure)
-                .sameSite(isSecure ? "None" : "Lax").build();
+        return ResponseCookie.from(name, value)
+                .path("/")
+                .maxAge(maxAge)
+                .httpOnly(true)
+                .secure(isSecure)
+                .sameSite(isSecure ? "None" : "Lax")
+                .build();
     }
 
     @Override
@@ -122,8 +134,11 @@ public class JwtServiceImpl implements JwtService {
         if (cookies == null)
             return null;
 
-        return Arrays.stream(cookies).filter(cookie -> tokenName.equals(cookie.getName())).findFirst()
-                .map(Cookie::getValue).orElse(null);
+        return Arrays.stream(cookies)
+                .filter(cookie -> tokenName.equals(cookie.getName()))
+                .findFirst()
+                .map(Cookie::getValue)
+                .orElse(null);
     }
 
     @Override

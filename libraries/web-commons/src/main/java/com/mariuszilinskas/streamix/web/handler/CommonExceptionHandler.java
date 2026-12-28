@@ -34,7 +34,8 @@ public abstract class CommonExceptionHandler {
     ) {
         Map<String, String> errors = new LinkedHashMap<>();
 
-        ex.getBindingResult().getFieldErrors()
+        ex.getBindingResult()
+                .getFieldErrors()
                 .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
         return buildFieldErrorResponse(errors);
@@ -44,8 +45,11 @@ public abstract class CommonExceptionHandler {
     public ResponseEntity<FieldErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
 
-        ex.getConstraintViolations().forEach(
-                violation -> errors.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage()));
+        ex.getConstraintViolations()
+                .forEach(
+                        violation -> errors.putIfAbsent(
+                                violation.getPropertyPath().toString(),
+                                violation.getMessage()));
 
         return buildFieldErrorResponse(errors);
     }

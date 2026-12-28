@@ -281,8 +281,10 @@ public class AddressServiceImplTest {
         assertEquals(updatedAt, response.updatedAt());
 
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
-        verify(addressRepository, times(1))
-                .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId);
+        verify(addressRepository, times(1)).existsByUserIdAndAddressTypeAndIdNot(
+                userId,
+                updateRequest.addressType(),
+                addressId);
 
         verify(addressRepository, never()).save(any(Address.class));
 
@@ -311,8 +313,10 @@ public class AddressServiceImplTest {
 
         // Assert
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
-        verify(addressRepository, never())
-                .existsByUserIdAndAddressTypeAndIdNot(any(UUID.class), any(AddressType.class), any(UUID.class));
+        verify(addressRepository, never()).existsByUserIdAndAddressTypeAndIdNot(
+                any(UUID.class),
+                any(AddressType.class),
+                any(UUID.class));
         verify(addressRepository, never()).save(any(Address.class));
         verifyNoInteractions(encryptionService);
         verifyNoInteractions(clock);
@@ -331,8 +335,10 @@ public class AddressServiceImplTest {
 
         // Assert
         verify(addressRepository, times(1)).findByIdAndUserId(addressId, userId);
-        verify(addressRepository, times(1))
-                .existsByUserIdAndAddressTypeAndIdNot(userId, updateRequest.addressType(), addressId);
+        verify(addressRepository, times(1)).existsByUserIdAndAddressTypeAndIdNot(
+                userId,
+                updateRequest.addressType(),
+                addressId);
 
         verify(addressRepository, never()).save(any(Address.class));
         verifyNoInteractions(encryptionService);
@@ -405,8 +411,8 @@ public class AddressServiceImplTest {
     }
 
     private void stubEncryption() {
-        when(encryptionService.encrypt(anyString()))
-                .thenAnswer(invocation -> "enc:" + invocation.getArgument(0, String.class));
+        when(encryptionService.encrypt(anyString())).thenAnswer(
+                invocation -> "enc:" + invocation.getArgument(0, String.class));
     }
 
     private void stubDecryption() {

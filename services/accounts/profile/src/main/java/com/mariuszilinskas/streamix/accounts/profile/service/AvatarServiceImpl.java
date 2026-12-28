@@ -28,8 +28,15 @@ public class AvatarServiceImpl implements AvatarService {
     private final S3Service s3Service;
     private final AwsProperties awsProperties;
 
-    private static final Set<String> ALLOWED_EXTENSIONS = Set
-            .of(".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp", ".svg");
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".gif",
+            ".bmp",
+            ".tiff",
+            ".webp",
+            ".svg");
 
     @Override
     @Transactional

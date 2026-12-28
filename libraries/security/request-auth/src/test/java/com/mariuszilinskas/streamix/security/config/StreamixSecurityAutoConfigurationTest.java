@@ -34,7 +34,8 @@ class StreamixSecurityAutoConfigurationTest {
         // Act & Assert
         contextRunner.run(
                 context -> assertThat(context).hasSingleBean(HttpApiKeyFilter.class)
-                        .hasSingleBean(InboundApiKeyServiceImpl.class).hasSingleBean(OutboundApiKeyServiceImpl.class));
+                        .hasSingleBean(InboundApiKeyServiceImpl.class)
+                        .hasSingleBean(OutboundApiKeyServiceImpl.class));
     }
 
     @Test
@@ -71,9 +72,11 @@ class StreamixSecurityAutoConfigurationTest {
         // Act & Assert
         contextRunner.withBean(HttpApiKeyFilter.class, () -> mock(HttpApiKeyFilter.class))
                 .withBean(InboundApiKeyService.class, () -> mock(InboundApiKeyService.class))
-                .withBean(OutboundApiKeyServiceImpl.class, () -> mock(OutboundApiKeyServiceImpl.class)).run(
+                .withBean(OutboundApiKeyServiceImpl.class, () -> mock(OutboundApiKeyServiceImpl.class))
+                .run(
                         context -> assertThat(context).hasSingleBean(InboundApiKeyService.class)
-                                .hasSingleBean(OutboundApiKeyServiceImpl.class).hasSingleBean(HttpApiKeyFilter.class));
+                                .hasSingleBean(OutboundApiKeyServiceImpl.class)
+                                .hasSingleBean(HttpApiKeyFilter.class));
     }
 
     @Test

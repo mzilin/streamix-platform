@@ -55,8 +55,9 @@ public abstract class KafkaOutboxService<T extends AbstractOutboxEvent> extends 
         requireNotBlank(topic, "Kafka topic");
         Objects.requireNonNull(payload, "payload");
 
-        byte[] payloadBytes = Objects
-                .requireNonNull(kafkaAvroSerializer.serialize(topic, payload), "Kafka Avro serializer returned null");
+        byte[] payloadBytes = Objects.requireNonNull(
+                kafkaAvroSerializer.serialize(topic, payload),
+                "Kafka Avro serializer returned null");
 
         JsonNode payloadJson = toJsonNode(payload);
         int schemaId = extractSchemaId(payloadBytes);

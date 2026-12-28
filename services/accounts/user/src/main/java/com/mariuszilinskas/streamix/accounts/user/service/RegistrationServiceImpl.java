@@ -40,7 +40,8 @@ public class RegistrationServiceImpl implements RegistrationService {
         try {
             return transactions.execute(
                     status -> userRepository.findByRegistrationId(request.registrationId())
-                            .map(user -> replay(user, hash)).orElseGet(() -> createNewUser(request)));
+                            .map(user -> replay(user, hash))
+                            .orElseGet(() -> createNewUser(request)));
         } catch (DataIntegrityViolationException | RegistrationConflictException conflict) {
             // Read the winner only after the losing transaction has rolled back.
             var winner = userRepository.findByRegistrationId(request.registrationId());

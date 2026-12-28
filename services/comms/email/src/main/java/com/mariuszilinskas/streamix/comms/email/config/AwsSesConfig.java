@@ -23,7 +23,8 @@ public class AwsSesConfig {
     public AmazonSimpleEmailService sesClient() {
         AWSCredentials credentials = new BasicAWSCredentials(awsProperties.accessKey(), awsProperties.secretKey());
         return AmazonSimpleEmailServiceClientBuilder.standard()
-                .withCredentials(new AWSStaticCredentialsProvider(credentials)).withRegion(awsProperties.ses().region())
+                .withCredentials(new AWSStaticCredentialsProvider(credentials))
+                .withRegion(awsProperties.ses().region())
                 .build();
     }
 

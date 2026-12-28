@@ -192,8 +192,10 @@ public class ProfileServiceImplTest {
         assertNotNull(response);
 
         verify(profileRepository, times(1)).findByIdAndUserId(profileId, userId);
-        verify(profileRepository, times(1))
-                .existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(
+                userId,
+                updateRequest.profileName(),
+                profileId);
         verify(avatarService, times(1)).getAvatar(avatarId);
         verify(profileRepository, times(1)).save(captor.capture());
 
@@ -217,8 +219,10 @@ public class ProfileServiceImplTest {
 
         // Assert
         assertNotNull(response);
-        verify(profileRepository, times(1))
-                .existsByUserIdAndProfileNameAndIdNot(userId, request.profileName(), profileId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(
+                userId,
+                request.profileName(),
+                profileId);
         verify(profileRepository, times(1)).save(any(Profile.class));
     }
 
@@ -237,8 +241,10 @@ public class ProfileServiceImplTest {
                 () -> profileService.updateUserProfile(userId, profileId, updateRequest));
 
         verify(profileRepository, times(1)).findByIdAndUserId(profileId, userId);
-        verify(profileRepository, times(1))
-                .existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(
+                userId,
+                updateRequest.profileName(),
+                profileId);
         verify(avatarService, never()).getAvatar(any(UUID.class));
         verify(profileRepository, never()).save(any(Profile.class));
     }
@@ -255,8 +261,10 @@ public class ProfileServiceImplTest {
                 () -> profileService.updateUserProfile(userId, nonExistentProfileId, request));
 
         verify(profileRepository, times(1)).findByIdAndUserId(nonExistentProfileId, userId);
-        verify(profileRepository, never())
-                .existsByUserIdAndProfileNameAndIdNot(any(UUID.class), anyString(), any(UUID.class));
+        verify(profileRepository, never()).existsByUserIdAndProfileNameAndIdNot(
+                any(UUID.class),
+                anyString(),
+                any(UUID.class));
         verify(avatarService, never()).getAvatar(any(UUID.class));
         verify(profileRepository, never()).save(any(Profile.class));
     }

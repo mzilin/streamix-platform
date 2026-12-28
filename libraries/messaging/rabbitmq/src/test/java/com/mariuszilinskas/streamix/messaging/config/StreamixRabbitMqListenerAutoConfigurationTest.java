@@ -13,8 +13,8 @@ import static org.mockito.Mockito.mock;
 
 class StreamixRabbitMqListenerAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixRabbitMqListenerAutoConfiguration.class))
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixRabbitMqListenerAutoConfiguration.class))
             .withPropertyValues("streamix.messaging.rabbitmq.listener.enabled=true");
 
     @Test

@@ -112,38 +112,38 @@ class KafkaOutboxServiceTest {
 
     @Test
     void save_throwsOnNullAggregateId() {
-        assertThatThrownBy(() -> service.save(null, "UserRegistered", "user.topic", "data"))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> service.save(null, "UserRegistered", "user.topic", "data")).isInstanceOf(
+                NullPointerException.class);
     }
 
     @Test
     void save_throwsOnNullEventType() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, null, "user.topic", "data"))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("eventType");
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, null, "user.topic", "data")).isInstanceOf(
+                IllegalArgumentException.class).hasMessageContaining("eventType");
     }
 
     @Test
     void save_throwsOnBlankEventType() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "  ", "user.topic", "data"))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("eventType");
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "  ", "user.topic", "data")).isInstanceOf(
+                IllegalArgumentException.class).hasMessageContaining("eventType");
     }
 
     @Test
     void save_throwsOnNullTopic() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", null, "data"))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Kafka topic");
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", null, "data")).isInstanceOf(
+                IllegalArgumentException.class).hasMessageContaining("Kafka topic");
     }
 
     @Test
     void save_throwsOnBlankTopic() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "  ", "data"))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Kafka topic");
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "  ", "data")).isInstanceOf(
+                IllegalArgumentException.class).hasMessageContaining("Kafka topic");
     }
 
     @Test
     void save_throwsOnNullPayload() {
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", null))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", null)).isInstanceOf(
+                NullPointerException.class);
     }
 
     // --- save (Kafka): Confluent wire format ---
@@ -154,8 +154,8 @@ class KafkaOutboxServiceTest {
         when(kafkaAvroSerializer.serialize(any(), any())).thenReturn(null);
 
         // Act & Assert
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data"))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data")).isInstanceOf(
+                NullPointerException.class);
     }
 
     @Test
@@ -164,9 +164,8 @@ class KafkaOutboxServiceTest {
         when(kafkaAvroSerializer.serialize(any(), any())).thenReturn(new byte[4]);
 
         // Act & Assert
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Invalid Confluent Avro wire-format payload");
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data")).isInstanceOf(
+                IllegalStateException.class).hasMessageContaining("Invalid Confluent Avro wire-format payload");
     }
 
     @Test
@@ -177,9 +176,8 @@ class KafkaOutboxServiceTest {
         when(kafkaAvroSerializer.serialize(any(), any())).thenReturn(badMagic);
 
         // Act & Assert
-        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Invalid Confluent Avro wire-format payload");
+        assertThatThrownBy(() -> service.save(AGGREGATE_ID, "UserRegistered", "user.topic", "data")).isInstanceOf(
+                IllegalStateException.class).hasMessageContaining("Invalid Confluent Avro wire-format payload");
     }
 
     @Test

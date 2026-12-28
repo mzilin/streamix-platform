@@ -28,7 +28,9 @@ class KafkaUserContractsTest {
     @Test
     void shouldHaveCorrectSchemaForUserRegistered() {
         // Act
-        List<String> fields = UserRegistered.SCHEMA$.getFields().stream().map(org.apache.avro.Schema.Field::name)
+        List<String> fields = UserRegistered.SCHEMA$.getFields()
+                .stream()
+                .map(org.apache.avro.Schema.Field::name)
                 .toList();
 
         // Assert
@@ -40,9 +42,16 @@ class KafkaUserContractsTest {
     @Test
     void shouldSerializeAndDeserializeUserRegistered() throws Exception {
         // Arrange
-        UserRegistered event = UserRegistered.newBuilder().setEventId(EVENT_ID).setEventVersion("1.0")
-                .setOccurredAt(OCCURRED_AT).setUserId(USER_ID).setEmail("john.doe@example.com").setFirstName("John")
-                .setLastName("Doe").setCountry("US").build();
+        UserRegistered event = UserRegistered.newBuilder()
+                .setEventId(EVENT_ID)
+                .setEventVersion("1.0")
+                .setOccurredAt(OCCURRED_AT)
+                .setUserId(USER_ID)
+                .setEmail("john.doe@example.com")
+                .setFirstName("John")
+                .setLastName("Doe")
+                .setCountry("US")
+                .build();
 
         // Act
         UserRegistered result = UserRegistered.fromByteBuffer(event.toByteBuffer());
@@ -63,7 +72,9 @@ class KafkaUserContractsTest {
     @Test
     void shouldHaveCorrectSchemaForUserEmailVerified() {
         // Act
-        List<String> fields = UserEmailVerified.SCHEMA$.getFields().stream().map(org.apache.avro.Schema.Field::name)
+        List<String> fields = UserEmailVerified.SCHEMA$.getFields()
+                .stream()
+                .map(org.apache.avro.Schema.Field::name)
                 .toList();
 
         // Assert
@@ -73,8 +84,13 @@ class KafkaUserContractsTest {
     @Test
     void shouldSerializeAndDeserializeUserEmailVerified() throws Exception {
         // Arrange
-        UserEmailVerified event = UserEmailVerified.newBuilder().setEventId(EVENT_ID).setEventVersion("1.0")
-                .setOccurredAt(OCCURRED_AT).setUserId(USER_ID).setEmail("john.doe@example.com").build();
+        UserEmailVerified event = UserEmailVerified.newBuilder()
+                .setEventId(EVENT_ID)
+                .setEventVersion("1.0")
+                .setOccurredAt(OCCURRED_AT)
+                .setUserId(USER_ID)
+                .setEmail("john.doe@example.com")
+                .build();
 
         // Act
         UserEmailVerified result = UserEmailVerified.fromByteBuffer(event.toByteBuffer());
@@ -92,7 +108,9 @@ class KafkaUserContractsTest {
     @Test
     void shouldHaveCorrectSchemaForUserDeletionRequested() {
         // Act
-        List<String> fields = UserDeletionRequested.SCHEMA$.getFields().stream().map(org.apache.avro.Schema.Field::name)
+        List<String> fields = UserDeletionRequested.SCHEMA$.getFields()
+                .stream()
+                .map(org.apache.avro.Schema.Field::name)
                 .toList();
 
         // Assert
@@ -102,8 +120,12 @@ class KafkaUserContractsTest {
     @Test
     void shouldSerializeAndDeserializeUserDeletionRequested() throws Exception {
         // Arrange
-        UserDeletionRequested event = UserDeletionRequested.newBuilder().setEventId(EVENT_ID).setEventVersion("1.0")
-                .setOccurredAt(OCCURRED_AT).setUserId(USER_ID).build();
+        UserDeletionRequested event = UserDeletionRequested.newBuilder()
+                .setEventId(EVENT_ID)
+                .setEventVersion("1.0")
+                .setOccurredAt(OCCURRED_AT)
+                .setUserId(USER_ID)
+                .build();
 
         // Act
         UserDeletionRequested result = UserDeletionRequested.fromByteBuffer(event.toByteBuffer());
@@ -129,8 +151,12 @@ class KafkaUserContractsTest {
     @Test
     void shouldSerializeAndDeserializeUserDeleted() throws Exception {
         // Arrange
-        UserDeleted event = UserDeleted.newBuilder().setEventId(EVENT_ID).setEventVersion("1.0")
-                .setOccurredAt(OCCURRED_AT).setUserId(USER_ID).build();
+        UserDeleted event = UserDeleted.newBuilder()
+                .setEventId(EVENT_ID)
+                .setEventVersion("1.0")
+                .setOccurredAt(OCCURRED_AT)
+                .setUserId(USER_ID)
+                .build();
 
         // Act
         UserDeleted result = UserDeleted.fromByteBuffer(event.toByteBuffer());

@@ -113,7 +113,8 @@ class RabbitMqOutboxPublisherTest {
         doAnswer(invocation -> {
             assertThat(invocation.getArgument(0, String.class)).isEqualTo("override.exchange");
             assertThat(invocation.getArgument(1, String.class)).isEqualTo("my.routing.key");
-            invocation.getArgument(3, CorrelationData.class).getFuture()
+            invocation.getArgument(3, CorrelationData.class)
+                    .getFuture()
                     .complete(new CorrelationData.Confirm(true, null));
             return null;
         }).when(rabbitTemplate).send(anyString(), anyString(), any(Message.class), any(CorrelationData.class));

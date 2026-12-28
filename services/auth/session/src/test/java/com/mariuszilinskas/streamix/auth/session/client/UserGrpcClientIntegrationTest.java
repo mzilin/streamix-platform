@@ -59,8 +59,12 @@ class UserGrpcClientIntegrationTest {
                 List.of(UserAuthority.MANAGE_SETTINGS),
                 UserStatus.ACTIVE);
         downstreamStatus = Status.OK;
-        var reply = AuthDetailsResponse.newBuilder().setUserId(userId.toString()).addRoles(USER_ROLE_USER)
-                .addRoles(USER_ROLE_ADMIN).addAuthorities(USER_AUTHORITY_MANAGE_SETTINGS).setStatus(USER_STATUS_ACTIVE)
+        var reply = AuthDetailsResponse.newBuilder()
+                .setUserId(userId.toString())
+                .addRoles(USER_ROLE_USER)
+                .addRoles(USER_ROLE_ADMIN)
+                .addAuthorities(USER_AUTHORITY_MANAGE_SETTINGS)
+                .setStatus(USER_STATUS_ACTIVE)
                 .build();
         var account = new UserServiceGrpc.UserServiceImplBase() {
 
@@ -82,7 +86,9 @@ class UserGrpcClientIntegrationTest {
                 respond(observer, reply);
             }
         };
-        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(account).build()
+        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
+                .addService(account)
+                .build()
                 .start();
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         client = new UserGrpcClient(UserServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS));

@@ -18,8 +18,8 @@ import static org.mockito.Mockito.mock;
 
 class StreamixObservabilityAutoConfigurationTest {
 
-    private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixObservabilityAutoConfiguration.class));
+    private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixObservabilityAutoConfiguration.class));
 
     @AfterEach
     void tearDown() {

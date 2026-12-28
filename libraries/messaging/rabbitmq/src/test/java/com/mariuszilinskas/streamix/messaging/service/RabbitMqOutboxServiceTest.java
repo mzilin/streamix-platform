@@ -115,37 +115,43 @@ class RabbitMqOutboxServiceTest {
     @Test
     void save_throwsOnNullEventType() {
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, null, "events.exchange", "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("eventType");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("eventType");
     }
 
     @Test
     void save_throwsOnBlankEventType() {
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "  ", "events.exchange", "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("eventType");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("eventType");
     }
 
     @Test
     void save_throwsOnNullExchangeName() {
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", null, "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exchange");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("exchange");
     }
 
     @Test
     void save_throwsOnBlankExchangeName() {
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", "  ", "order.placed", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exchange");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("exchange");
     }
 
     @Test
     void save_throwsOnNullRoutingKey() {
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", null, Map.of()))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("routing key");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("routing key");
     }
 
     @Test
     void save_throwsOnBlankRoutingKey() {
         assertThatThrownBy(() -> service.save(AGGREGATE_ID, "OrderPlaced", "events.exchange", "  ", Map.of()))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("routing key");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("routing key");
     }
 
 }

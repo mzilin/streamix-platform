@@ -40,8 +40,9 @@ class DiscoveryClientNameResolverProviderTest {
     @Test
     void returnsNullForUnknownScheme() throws Exception {
         // Act
-        NameResolver resolver = provider
-                .newNameResolver(new URI("static://localhost:9090"), mock(NameResolver.Args.class));
+        NameResolver resolver = provider.newNameResolver(
+                new URI("static://localhost:9090"),
+                mock(NameResolver.Args.class));
 
         // Assert
         assertThat(resolver).isNull();

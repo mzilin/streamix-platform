@@ -10,8 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixGrpcObservabilityAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(StreamixGrpcObservabilityAutoConfiguration.class));
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
+            AutoConfigurations.of(StreamixGrpcObservabilityAutoConfiguration.class));
 
     @Test
     void registersBothInterceptors() {

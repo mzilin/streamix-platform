@@ -44,7 +44,8 @@ public class GatewayConfig {
 
     private void registerRootRoute(RouteLocatorBuilder.Builder routes) {
         routes.route(
-                route -> route.path("/").filters(filters -> filters.redirect(302, frontendProperties.baseUrl()))
+                route -> route.path("/")
+                        .filters(filters -> filters.redirect(302, frontendProperties.baseUrl()))
                         .uri(frontendProperties.baseUrl()));
     }
 
@@ -66,7 +67,8 @@ public class GatewayConfig {
             String pathPattern,
             StreamixService target
     ) {
-        return filters.rewritePath(pathPattern, "/${segment}").filter(serviceCredentials(target))
+        return filters.rewritePath(pathPattern, "/${segment}")
+                .filter(serviceCredentials(target))
                 .filter(responseTimeFilter());
     }
 

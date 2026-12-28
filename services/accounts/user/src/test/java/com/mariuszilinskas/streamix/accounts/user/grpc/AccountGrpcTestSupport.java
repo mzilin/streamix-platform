@@ -50,8 +50,13 @@ abstract class AccountGrpcTestSupport {
         sessionChannel = caller(AUTH_SESSION, sessionApiKey);
 
         var registrationId = UUID.randomUUID();
-        request = RegisterUserRequest.newBuilder().setRegistrationId(registrationId.toString()).setFirstName("Alex")
-                .setLastName("Smith").setEmail(registrationId + "@example.org").setCountry("GB").build();
+        request = RegisterUserRequest.newBuilder()
+                .setRegistrationId(registrationId.toString())
+                .setFirstName("Alex")
+                .setLastName("Smith")
+                .setEmail(registrationId + "@example.org")
+                .setCountry("GB")
+                .build();
     }
 
     @AfterEach
