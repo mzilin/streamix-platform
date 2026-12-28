@@ -117,8 +117,7 @@ class GrpcServerInterceptorTest {
 
         @SuppressWarnings("unchecked")
         org.mockito.ArgumentCaptor<ServerCall<Object, Object>> callCaptor = org.mockito.ArgumentCaptor.forClass(
-                ServerCall.class
-        );
+                ServerCall.class);
 
         // Assert
         verify(next).startCall(callCaptor.capture(), any());

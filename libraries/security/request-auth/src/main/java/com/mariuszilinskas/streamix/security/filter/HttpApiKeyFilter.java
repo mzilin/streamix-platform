@@ -27,8 +27,9 @@ public class HttpApiKeyFilter extends OncePerRequestFilter {
         String callerServiceName = getSingleHeader(request, SERVICE_NAME_HEADER);
         String providedKey = getSingleHeader(request, API_KEY_HEADER);
 
-        if (callerServiceName == null || providedKey == null
-                || !inboundApiKeyService.isValidApiKey(callerServiceName, providedKey)) {
+        if (callerServiceName == null || providedKey == null || !inboundApiKeyService.isValidApiKey(
+                callerServiceName,
+                providedKey)) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }

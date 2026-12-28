@@ -7,8 +7,7 @@ public final class Masking {
 
     private static final MaskingService SERVICE = new MaskingServiceImpl();
 
-    private Masking() {
-    }
+    private Masking() {}
 
     public static String maskFull(String value) {
         return SERVICE.maskFull(value);

@@ -35,8 +35,7 @@ public class AwsS3ServiceImpl implements S3Service {
             } else
                 throw new FileUploadException(
                         "AmazonS3 error occurred while uploading the file: " + e.getErrorMessage(),
-                        e
-                );
+                        e);
 
         } catch (IOException e) {
             throw new FileUploadException("IO error: " + e.getMessage(), e);

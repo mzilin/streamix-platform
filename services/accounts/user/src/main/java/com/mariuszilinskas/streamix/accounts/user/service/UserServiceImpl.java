@@ -59,8 +59,7 @@ public class UserServiceImpl implements UserService {
                 encrypt(request.email()),
                 emailHash,
                 request.country(),
-                now
-        );
+                now);
 
         user = userRepository.saveAndFlush(user);
 
@@ -86,8 +85,7 @@ public class UserServiceImpl implements UserService {
                 encrypt(request.firstName()),
                 encrypt(request.lastName()),
                 request.country(),
-                clock.instant()
-        );
+                clock.instant());
 
         return userMapper.toUserResponse(user);
     }
@@ -145,17 +143,15 @@ public class UserServiceImpl implements UserService {
     }
 
     private User findUserById(UUID userId) {
-        return userRepository.findById(userId).orElseThrow(
-                () -> new ResourceNotFoundException(User.class, "id", userId)
-        );
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(User.class, "id", userId));
     }
 
     private User findUserByEmail(String email) {
         String emailHash = hashEmail(email);
 
-        return userRepository.findByEmailHash(emailHash).orElseThrow(
-                () -> new ResourceNotFoundException(User.class, "email", email)
-        );
+        return userRepository.findByEmailHash(emailHash)
+                .orElseThrow(() -> new ResourceNotFoundException(User.class, "email", email));
     }
 
     private String encrypt(String value) {

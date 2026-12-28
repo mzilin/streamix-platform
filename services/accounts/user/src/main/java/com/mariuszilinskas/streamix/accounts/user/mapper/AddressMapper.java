@@ -28,8 +28,7 @@ public class AddressMapper {
                 address.getCountry(),
                 decrypt(address.getEncryptedPostcode()),
                 address.getCreatedAt(),
-                address.getUpdatedAt()
-        );
+                address.getUpdatedAt());
     }
 
     private String decrypt(String value) {

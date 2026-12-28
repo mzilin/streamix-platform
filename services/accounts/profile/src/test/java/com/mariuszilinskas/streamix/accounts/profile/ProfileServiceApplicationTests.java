@@ -34,8 +34,7 @@ class ProfileServiceApplicationTests {
                 () -> context.getBean(AvatarService.class),
                 () -> context.getBean(ProfileService.class),
                 () -> context.getBean(S3Service.class),
-                () -> context.getBean(AwsS3Config.class)
-        );
+                () -> context.getBean(AwsS3Config.class));
     }
 
     @Test
@@ -51,8 +50,7 @@ class ProfileServiceApplicationTests {
                 () -> context.getBean(AvatarAdminController.class),
                 () -> context.getBean(AvatarController.class),
                 () -> context.getBean(ProfileController.class),
-                () -> context.getBean(KafkaConsumer.class)
-        );
+                () -> context.getBean(KafkaConsumer.class));
     }
 
 }

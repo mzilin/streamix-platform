@@ -7,15 +7,12 @@ final class GrpcMetadataKeys {
 
     static final Metadata.Key<String> CORRELATION_ID_KEY = Metadata.Key.of(
             Headers.CORRELATION_ID_HEADER,
-            Metadata.ASCII_STRING_MARSHALLER
-    );
+            Metadata.ASCII_STRING_MARSHALLER);
 
     static final Metadata.Key<String> USER_ID_KEY = Metadata.Key.of(
             Headers.USER_ID_HEADER,
-            Metadata.ASCII_STRING_MARSHALLER
-    );
+            Metadata.ASCII_STRING_MARSHALLER);
 
-    private GrpcMetadataKeys() {
-    }
+    private GrpcMetadataKeys() {}
 
 }

@@ -28,10 +28,8 @@ class RegistrationGrpcServiceIntegrationTest extends AccountGrpcTestSupport {
     @Test
     void registrationRejectsApiKeyForAnotherCaller() {
         // Arrange
-        var wrongKey = RegistrationServiceGrpc.newBlockingStub(caller(AUTH_IDENTITY, sessionApiKey)).withDeadlineAfter(
-                5,
-                SECONDS
-        );
+        var wrongKey = RegistrationServiceGrpc.newBlockingStub(caller(AUTH_IDENTITY, sessionApiKey))
+                .withDeadlineAfter(5, SECONDS);
 
         // Act & Assert
         var error = assertThrows(StatusRuntimeException.class, () -> wrongKey.registerUser(request));

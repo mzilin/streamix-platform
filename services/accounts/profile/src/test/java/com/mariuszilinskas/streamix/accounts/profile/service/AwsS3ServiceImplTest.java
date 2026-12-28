@@ -46,8 +46,7 @@ public class AwsS3ServiceImplTest {
         // Arrange
         PutObjectResult putObjectResult = new PutObjectResult();
         when(s3Client.putObject(anyString(), anyString(), any(), any(ObjectMetadata.class))).thenReturn(
-                putObjectResult
-        );
+                putObjectResult);
 
         // Act
         awsS3Service.uploadFile(bucketName, objectKey, multipartFile);

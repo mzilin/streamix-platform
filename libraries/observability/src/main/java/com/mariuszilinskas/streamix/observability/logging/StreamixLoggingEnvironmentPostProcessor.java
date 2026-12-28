@@ -20,9 +20,11 @@ public class StreamixLoggingEnvironmentPostProcessor implements EnvironmentPostP
             @NonNull SpringApplication application
     ) {
         if (!environment.getPropertySources().contains(PROPERTY_SOURCE_NAME)) {
-            environment.getPropertySources().addLast(
-                    new MapPropertySource(PROPERTY_SOURCE_NAME, Map.of("logging.structured.format.console", "ecs"))
-            );
+            environment.getPropertySources()
+                    .addLast(
+                            new MapPropertySource(
+                                    PROPERTY_SOURCE_NAME,
+                                    Map.of("logging.structured.format.console", "ecs")));
         }
     }
 

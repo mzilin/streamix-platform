@@ -2,8 +2,7 @@ package com.mariuszilinskas.streamix.core.gateway;
 
 public final class TestConstants {
 
-    private TestConstants() {
-    }
+    private TestConstants() {}
 
     public static final String TEST_ACCESS_TOKEN_NAME = "vsp_access";
 

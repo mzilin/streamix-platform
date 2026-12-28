@@ -2,8 +2,7 @@ package com.mariuszilinskas.streamix.web.constant;
 
 public final class Headers {
 
-    private Headers() {
-    }
+    private Headers() {}
 
     public static final String API_KEY_HEADER = "X-API-Key";
     public static final String SERVICE_NAME_HEADER = "X-Service-Name";

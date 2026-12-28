@@ -45,17 +45,14 @@ class DiscoveryClientNameResolverTest {
                         instance("10.0.0.1", 8080, null),
                         instance("10.0.0.2", 8080, Map.of()),
                         instance("10.0.0.3", 8080, Map.of("gRPC_port", "65536")),
-                        instance("10.0.0.4", 8080, Map.of("gRPC_port", "oops"))
-                )
-        );
+                        instance("10.0.0.4", 8080, Map.of("gRPC_port", "oops"))));
 
         // Act
         resolver.start(listener);
 
         // Assert
         verify(listener).onError(
-                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE)
-        );
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
@@ -87,9 +84,11 @@ class DiscoveryClientNameResolverTest {
         resolver.start(listener);
 
         NameResolver.ResolutionResult result = captureResult();
-        InetSocketAddress addr = (InetSocketAddress) result.getAddressesOrError().getValue().get(0).getAddresses().get(
-                0
-        );
+        InetSocketAddress addr = (InetSocketAddress) result.getAddressesOrError()
+                .getValue()
+                .get(0)
+                .getAddresses()
+                .get(0);
 
         // Assert
         assertThat(addr.getPort()).isEqualTo(9090);
@@ -119,8 +118,7 @@ class DiscoveryClientNameResolverTest {
 
         // Assert
         verify(listener).onError(
-                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE)
-        );
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
@@ -162,8 +160,7 @@ class DiscoveryClientNameResolverTest {
 
         // Assert
         verify(listener).onError(
-                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE)
-        );
+                org.mockito.ArgumentMatchers.argThat(status -> status.getCode() == Status.Code.UNAVAILABLE));
     }
 
     @Test
@@ -189,8 +186,7 @@ class DiscoveryClientNameResolverTest {
 
     private NameResolver.ResolutionResult captureResult() {
         ArgumentCaptor<NameResolver.ResolutionResult> captor = ArgumentCaptor.forClass(
-                NameResolver.ResolutionResult.class
-        );
+                NameResolver.ResolutionResult.class);
         verify(listener).onResult2(captor.capture());
         return captor.getValue();
     }
@@ -202,7 +198,6 @@ class DiscoveryClientNameResolverTest {
                 host,
                 port,
                 false,
-                metadata
-        );
+                metadata);
     }
 }

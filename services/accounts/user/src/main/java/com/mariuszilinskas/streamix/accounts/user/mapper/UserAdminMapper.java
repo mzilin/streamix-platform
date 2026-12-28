@@ -26,8 +26,7 @@ public class UserAdminMapper {
                 user.getStatus().name(),
                 user.getRoles(),
                 user.getAuthorities(),
-                user.getCreatedAt()
-        );
+                user.getCreatedAt());
     }
 
     private String decrypt(String value) {

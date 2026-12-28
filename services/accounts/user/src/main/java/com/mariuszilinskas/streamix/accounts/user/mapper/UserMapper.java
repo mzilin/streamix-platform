@@ -25,8 +25,7 @@ public class UserMapper {
                 decrypt(user.getEncryptedLastName()),
                 decrypt(user.getEncryptedEmail()),
                 user.getCountry(),
-                user.getStatus().name()
-        );
+                user.getStatus().name());
     }
 
     public UpdateEmailResponse toUpdateEmailResponse(User user) {

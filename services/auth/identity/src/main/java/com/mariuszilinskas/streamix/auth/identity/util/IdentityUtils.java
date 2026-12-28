@@ -27,7 +27,6 @@ public final class IdentityUtils {
 
     public static final Duration RESET_TOKEN_TTL = Duration.ofMinutes(15);
 
-    private IdentityUtils() {
-    }
+    private IdentityUtils() {}
 
 }

@@ -47,8 +47,7 @@ class RabbitMqOutboxPublisherTest {
                 "events.exchange",
                 "some.routing.key",
                 JsonNodeFactory.instance.objectNode(),
-                Instant.EPOCH
-        );
+                Instant.EPOCH);
     }
 
     @Test
@@ -84,9 +83,8 @@ class RabbitMqOutboxPublisherTest {
         }).when(rabbitTemplate).send(anyString(), anyString(), any(Message.class), any(CorrelationData.class));
 
         // Act & Assert
-        assertThatThrownBy(() -> publisher.publish(event())).isInstanceOf(
-                OutboxPublicationException.class
-        ).hasMessageContaining("nacked");
+        assertThatThrownBy(() -> publisher.publish(event())).isInstanceOf(OutboxPublicationException.class)
+                .hasMessageContaining("nacked");
     }
 
     @Test
@@ -94,17 +92,12 @@ class RabbitMqOutboxPublisherTest {
         // Arrange
         RabbitMqOutboxPublisher shortTimeoutPublisher = new RabbitMqOutboxPublisher(rabbitTemplate, 50L);
 
-        doAnswer(invocation -> null).when(rabbitTemplate).send(
-                anyString(),
-                anyString(),
-                any(Message.class),
-                any(CorrelationData.class)
-        );
+        doAnswer(invocation -> null).when(rabbitTemplate)
+                .send(anyString(), anyString(), any(Message.class), any(CorrelationData.class));
 
         // Act & Assert
-        assertThatThrownBy(() -> shortTimeoutPublisher.publish(event())).isInstanceOf(
-                OutboxPublicationException.class
-        ).hasMessageContaining("timed out");
+        assertThatThrownBy(() -> shortTimeoutPublisher.publish(event())).isInstanceOf(OutboxPublicationException.class)
+                .hasMessageContaining("timed out");
     }
 
     @Test
@@ -116,14 +109,13 @@ class RabbitMqOutboxPublisherTest {
                 "override.exchange",
                 "my.routing.key",
                 JsonNodeFactory.instance.objectNode(),
-                Instant.EPOCH
-        );
+                Instant.EPOCH);
         doAnswer(invocation -> {
             assertThat(invocation.getArgument(0, String.class)).isEqualTo("override.exchange");
             assertThat(invocation.getArgument(1, String.class)).isEqualTo("my.routing.key");
-            invocation.getArgument(3, CorrelationData.class).getFuture().complete(
-                    new CorrelationData.Confirm(true, null)
-            );
+            invocation.getArgument(3, CorrelationData.class)
+                    .getFuture()
+                    .complete(new CorrelationData.Confirm(true, null));
             return null;
         }).when(rabbitTemplate).send(anyString(), anyString(), any(Message.class), any(CorrelationData.class));
 
@@ -143,20 +135,15 @@ class RabbitMqOutboxPublisherTest {
         }).when(rabbitTemplate).send(anyString(), anyString(), any(Message.class), any(CorrelationData.class));
 
         // Act & Assert
-        assertThatThrownBy(() -> publisher.publish(event())).isInstanceOf(
-                OutboxPublicationException.class
-        ).hasMessageContaining("unroutable");
+        assertThatThrownBy(() -> publisher.publish(event())).isInstanceOf(OutboxPublicationException.class)
+                .hasMessageContaining("unroutable");
     }
 
     @Test
     void publish_interrupted_throwsOutboxPublicationException() {
         // Arrange
-        doAnswer(invocation -> null).when(rabbitTemplate).send(
-                anyString(),
-                anyString(),
-                any(Message.class),
-                any(CorrelationData.class)
-        );
+        doAnswer(invocation -> null).when(rabbitTemplate)
+                .send(anyString(), anyString(), any(Message.class), any(CorrelationData.class));
         Thread.currentThread().interrupt();
 
         // Act & Assert

@@ -1,12 +1,8 @@
-# Streamix – Shared Libraries
-
-<picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
-
+# Streamix Shared Libraries
 
 ## Table of Contents
 
 * [Introduction](#introduction)
-* [Technology Stack](#technology-stack)
 * [Packages](#packages)
   * [streamix-contracts-grpc](#streamix-contracts-grpc)
   * [streamix-contracts-kafka](#streamix-contracts-kafka)
@@ -21,45 +17,28 @@
   * [streamix-observability](#streamix-observability)
   * [streamix-security](#streamix-security)
   * [streamix-web-commons](#streamix-web-commons)
-* [Formatting](#formatting)
 * [Testing](#testing)
-* [License](#license)
-* [Contact](#contact)
-
 
 ## Introduction
 
-The `libraries/` directory is a Gradle multi-project build for shared Streamix code and contracts.
-Applications resolve these modules from the same checkout through the Gradle composite build.
-Run the Gradle commands below from the `streamix-platform` repository root.
-
-The [module layout](../plans/monorepo_migration_plan.md#2-group-library-directories-by-responsibility)
-groups directories by responsibility and lists their existing Gradle project names and Maven artifact IDs.
-
-
-## Technology Stack
-
-- **Java** `21`: LTS version with enhanced performance and modern language features.
-- **Spring Boot** `4.1.0`: Rapid development framework for standalone, production-ready Java apps.
-- **Gradle** `9.5.1`: Powerful build tool with fast incremental builds and dependency management.
-
+The `libraries/` directory is a Gradle multi-project build for shared Streamix code and contracts. Each consuming application's Gradle settings include `libraries/` as a composite build, so Gradle resolves the modules from the same checkout. Run the Gradle commands below from the `streamix-platform` repository root.
 
 ## Packages
 
 ### streamix-contracts-grpc
 
-Shared library that provides Proto-generated gRPC service stubs and message types for all inter-service gRPC calls in the Streamix platform. Services import this library to get type-safe request and response classes — no local proto duplication, no drift between callers and servers.
+Shared library that generates gRPC service stubs and message types from the Streamix Protobuf contracts. Services use the generated types on both sides of each RPC.
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-contracts-grpc'
+implementation 'com.mariuszilinskas.streamix:streamix-contracts-grpc:1.0.1'
 ```
 
 No auto-configuration. The library exposes generated Java classes only; channel and stub wiring is the service's responsibility.
 
 #### Services
 
-| Service               | RPC Methods                                                     | Server                    | Callers                                           |
+| Service               | RPC Methods                                                     | Server                    | Allowed callers                                   |
 |-----------------------|-----------------------------------------------------------------|---------------------------|---------------------------------------------------|
 | `UserService`         | `GetAuthDetailsByEmail`, `GetAuthDetailsByUserId`, `GetUser`    | `streamix-accounts-user`  | `streamix-auth-identity`, `streamix-auth-session` |
 | `RegistrationService` | `RegisterUser`                                                  | `streamix-accounts-user`  | `streamix-auth-identity`                          |
@@ -73,6 +52,7 @@ Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `co
 Use the generated builder API to construct requests and parse responses:
 
 ```java
+
 IssueTokensRequest request = IssueTokensRequest.newBuilder()
         .setUserId(userId.toString())
         .addRoles(UserRole.USER_ROLE_USER)
@@ -85,40 +65,41 @@ IssueTokensRequest request = IssueTokensRequest.newBuilder()
 
 ### streamix-contracts-kafka
 
-Shared library that provides Avro-generated event contract classes for all Kafka topics in the Streamix platform. Services produce and consume these types directly — no local schema duplication, no drift between producers and consumers.
+Shared library that generates Java event classes from the Streamix Avro schemas. Services use the generated types to produce and consume Kafka events.
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-contracts-kafka'
+implementation 'com.mariuszilinskas.streamix:streamix-contracts-kafka:1.0.1'
 ```
 
 No auto-configuration. The library exposes generated Java classes only; wiring is the service's responsibility.
 
 #### Events
 
-| Class                        | Published by          | Fields                                                    |
-|------------------------------|-----------------------|-----------------------------------------------------------|
-| `UserRegistered`        | `streamix-auth-identity`     | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email`, `firstName`, `lastName`, `country` |
-| `UserEmailyVerified`  | `streamix-auth-identity`     | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email` |
-| `UserDeletionRequested` | `streamix-auth-identity`     | `eventId`, `eventVersion`, `occurredAt`, `userId`         |
-| `UserDeleted`           | `streamix-accounts-user`     | `eventId`, `eventVersion`, `occurredAt`, `userId`         |
+| Class                   | Published by            | Fields                                                                                     |
+|-------------------------|-------------------------|--------------------------------------------------------------------------------------------|
+| `UserRegistered`        | `streamix-accounts-user` | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email`, `firstName`, `lastName`, `country` |
+| `UserEmailVerified`      | `streamix-auth-identity` | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email`                                    |
+| `UserDeletionRequested` | `streamix-auth-identity` | `eventId`, `eventVersion`, `occurredAt`, `userId`                                             |
+| `UserDeleted`           | Pending implementation in `streamix-accounts-user` | `eventId`, `eventVersion`, `occurredAt`, `userId`                 |
 
 All events share the same envelope fields (`eventId` UUID, `eventVersion` string, `occurredAt` timestamp-millis) and are defined as Avro schemas (`.avsc`) under `src/main/avro/`. Java classes are generated at build time by the [Avro Gradle plugin](https://github.com/davidmc24/gradle-avro-plugin).
 
 #### Usage
 
-Use the generated classes directly when building or consuming Kafka messages:
+Use the generated classes directly when building or consuming Kafka messages. The generated API uses `UUID` for IDs and `Instant` for timestamps. Account encrypts the email and names before storing the `UserRegistered` event in its outbox.
 
 ```java
+
 UserRegistered event = UserRegistered.newBuilder()
-        .setEventId(UUID.randomUUID().toString())
+        .setEventId(UUID.randomUUID())
         .setEventVersion("1.0")
-        .setOccurredAt(Instant.now().toEpochMilli())
-        .setUserId(user.getId().toString())
-        .setEmail(user.getEmail())
-        .setFirstName(user.getFirstName())
-        .setLastName(user.getLastName())
-        .setCountry(user.getCountry())
+        .setOccurredAt(clock.instant())
+        .setUserId(userId)
+        .setEmail(encryptedEmail)
+        .setFirstName(encryptedFirstName)
+        .setLastName(encryptedLastName)
+        .setCountry(country)
         .build();
 ```
 
@@ -126,11 +107,11 @@ UserRegistered event = UserRegistered.newBuilder()
 
 ### streamix-contracts-rabbitmq
 
-Shared library that provides typed Java record classes for all RabbitMQ messages in the Streamix platform. Services produce and consume these types directly — no local message duplication, no drift between producers and consumers.
+Shared library that defines typed Java records for Streamix RabbitMQ email requests. Producers and consumers use the same record types.
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-contracts-rabbitmq'
+implementation 'com.mariuszilinskas.streamix:streamix-contracts-rabbitmq:1.0.1'
 ```
 
 No auto-configuration. The library exposes Java records only; exchange, queue, and binding configuration is the service's responsibility.
@@ -147,53 +128,61 @@ All messages are plain Java records serialized via Jackson JSON. No schema defin
 
 #### Usage
 
-Construct the record and pass it to your outbox service or `RabbitTemplate`:
+Construct the record and pass it to your outbox service or to a `RabbitTemplate` configured with a JSON message converter.
 
 ```java
+
 VerificationEmailRequested message = new VerificationEmailRequested(
         user.getId(),
         user.getFirstName(),
         user.getEmail(),
-        verificationToken
-);
+        verificationToken);
 ```
+
+The outbox publishes JSON without type headers. Multi-handler listeners need a converter that can resolve the record type. If you use type headers, allowlist supported types.
 
 ---
 
 ### streamix-cryptography
 
-Shared library that provides AES-GCM field-level encryption for sensitive data stored in databases, with support for a local symmetric key or AWS KMS as the key provider.
+Shared library that provides field-level encryption for sensitive data and deterministic HMAC-SHA-256 hashing for lookups.
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-cryptography'
+implementation 'com.mariuszilinskas.streamix:streamix-cryptography:1.0.1'
 ```
 
-No `@EnableXxx` annotation is required. The correct implementation is registered automatically based on the `cryptography.provider` property.
+Spring Boot selects a `FieldEncryptionService` implementation using `streamix.cryptography.provider`.
 
 #### What activates automatically
 
-| `cryptography.provider` | Implementation registered                                     |
+| `streamix.cryptography.provider` | Implementation registered                            |
 |-------------------------|---------------------------------------------------------------|
 | `local`                 | `LocalKeyFieldEncryptionServiceImpl` — AES/GCM with a local Base64-encoded key |
 | `kms`                   | `KmsFieldEncryptionServiceImpl` — delegates encrypt/decrypt to AWS KMS          |
+
+Set `streamix.cryptography.hmac-key` to register `DeterministicHashService` independently of the encryption provider.
 
 #### Configuration
 
 **Local provider** (`application.yml`):
 ```yaml
-cryptography:
-  provider: local
-  encryption-key: <base64-encoded-key>   # 128, 192, or 256-bit AES key
+streamix:
+  cryptography:
+    provider: local
+    encryption-key: ${FIELD_ENCRYPTION_KEY}
 ```
 
 **KMS provider** (`application.yml`):
 ```yaml
-cryptography:
-  provider: kms
-  kms-key-id: <aws-kms-key-id>
-  aws-region: <aws-region>
+streamix:
+  cryptography:
+    provider: kms
+    kms-key-id: ${KMS_KEY_ID}
+    aws-region: ${AWS_REGION}
 ```
+
+For deterministic lookups, set `streamix.cryptography.hmac-key` to a Base64-encoded key, for example `${HMAC_KEY}`, and inject `DeterministicHashService`.
 
 #### Usage
 
@@ -222,7 +211,7 @@ public class UserService {
 
 #### Overriding a bean
 
-All beans are guarded with `@ConditionalOnMissingBean`. Register your own `FieldEncryptionService` bean to disable the default and provide a custom implementation.
+Register your own `FieldEncryptionService`, `DeterministicHashService`, or `KmsClient` bean to replace the corresponding default.
 
 ---
 
@@ -232,7 +221,7 @@ Shared library that provides PII-safe masking for use in logs and audit trails. 
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-data-masking'
+implementation 'com.mariuszilinskas.streamix:streamix-data-masking:1.0.1'
 ```
 
 No `@EnableXxx` annotation is required. `MaskingService` is registered automatically on startup.
@@ -242,8 +231,8 @@ No `@EnableXxx` annotation is required. `MaskingService` is registered automatic
 | Strategy  | Rule                                                        | Example                                     |
 |-----------|-------------------------------------------------------------|---------------------------------------------|
 | `FULL`    | Replace every character with `*`                            | `hello` → `*****`                           |
-| `PARTIAL` | Keep first and last character, mask the middle              | `hello` → `h***o`; `he` → `h*`             |
-| `EMAIL`   | Per dot-delimited segment: keep first char, mask the rest   | `lmarie.ali@gmail.com` → `l*****.a**@g****.c**` |
+| `PARTIAL` | Keep the first and last characters for inputs of three or more characters. Mask the last character for two and the only character for one. | `hello` → `h***o`, `he` → `h*`, `h` → `*` |
+| `EMAIL`   | Keep the first character of each dot-delimited segment on either side of `@`. Fully mask single-character segments. Use `PARTIAL` for inputs without `@`. | `lmarie.ali@gmail.com` → `l*****.a**@g****.c**` |
 
 #### Usage
 
@@ -261,10 +250,7 @@ public record CreateUserRequest(String email, String phone) implements Loggable 
 
     @Override
     public Object getLoggable() {
-        return new Log(
-                Masking.maskEmail(email),
-                Masking.maskPartial(phone)
-        );
+        return new Log(Masking.maskEmail(email), Masking.maskPartial(phone));
     }
 
     private record Log(String email, String phone) {}
@@ -282,26 +268,17 @@ The default `MaskingServiceImpl` bean is guarded with `@ConditionalOnMissingBean
 
 ### streamix-service-catalog
 
-The catalog is a Java library with no runtime dependencies. `StreamixService`
-provides the discovery ID and `StreamixCluster` for each service.
-`StreamixService.fromId("accounts-user")` performs an exact lookup. Use the declared
-ID for discovery. Enum names identify route targets in gateway configuration.
+The catalog is a Java library with no runtime dependencies. `StreamixService` provides the discovery ID and `StreamixCluster` for each service. `StreamixService.fromId("accounts-user")` performs an exact lookup. Use the declared ID for discovery. Enum names identify route targets in gateway configuration.
 
-HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never
-creates a route or grants permission. Add new IDs to the catalog in the same change as
-any consumers that reference them.
+HTTP and gRPC clients look up outbound keys by service ID. Catalog membership never creates a route or grants permission. Add new IDs to the catalog in the same change as any consumers that reference them.
 
 ### streamix-grpc-commons
 
-Use `streamix-grpc-commons` with the Spring Boot gRPC starters for the transports
-the application needs. The module exposes `streamix-service-catalog` and uses the
-shared security and observability libraries. Generated stubs belong to
-`streamix-contracts-grpc`.
+Use `streamix-grpc-commons` with the Spring Boot gRPC starters for the transports the application needs. The module exposes `streamix-service-catalog` and uses the shared security and observability libraries. Generated stubs belong to `streamix-contracts-grpc`.
 
 #### Configuration
 
-Identity accepts credentials from Gateway and Account. It calls Account and
-Session. Each entry may use a separate secret or reuse an existing one.
+Identity accepts credentials from Gateway and Account. It calls Account and Session. Each entry may use a separate secret or reuse an existing one.
 
 ```yaml
 spring:
@@ -320,6 +297,7 @@ streamix:
 Declare the service's own policy and stub beans in its configuration.
 
 ```java
+
 @Bean
 GrpcAccessPolicy grpcAccessPolicy() {
     return GrpcAccessPolicy.builder()
@@ -333,33 +311,15 @@ UserServiceGrpc.UserServiceBlockingStub userServiceStub(StreamixGrpcChannelFacto
 }
 ```
 
-Use plain `@GrpcService`. The global interceptor validates the caller's inbound
-key and checks the claimed caller against the method allowlist before populating
-logging context. Unlisted methods are denied. Any catalog entry, including the
-gateway, can be explicitly allowed. Missing policies and required keys fail startup.
+Use plain `@GrpcService`. The global interceptor validates the caller's inbound key and checks the claimed caller against the method allowlist before populating logging context. Unlisted methods are denied. Any catalog entry, including the gateway, can be explicitly allowed. The default server configuration requires a policy bean and at least one configured inbound key at startup. An allowlisted caller with a missing inbound key entry is rejected when it calls.
 
-The factory derives `discovery:///accounts-user` from `StreamixService.ACCOUNTS_USER`
-and reuses one Spring-managed channel per destination. No client YAML is required.
-The client attaches correlation metadata, the local ID and destination key,
-and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000.
-An explicit call deadline takes precedence.
+The factory derives `discovery:///accounts-user` from `StreamixService.ACCOUNTS_USER` and reuses one Spring-managed channel per destination. No client YAML is required. The client attaches correlation metadata, the local ID and destination key, and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000. An explicit call deadline takes precedence.
 
-Explicit `Channel` beans can coexist with the shared channel factory. Provide a
-`StreamixGrpcChannelFactory` bean to replace the default. An existing
-`GrpcApiKeyServerInterceptor` leaves server
-interceptor wiring with the application. Remove that wiring and per-service
-observability annotations together when adopting `GrpcAccessPolicy`.
+Explicit `Channel` beans can coexist with the shared channel factory. Provide a `StreamixGrpcChannelFactory` bean to replace the default. An existing `GrpcApiKeyServerInterceptor` leaves server interceptor wiring with the application. Remove that wiring and per-service observability annotations together when adopting `GrpcAccessPolicy`.
 
 #### Discovery resolver
 
-With a Spring Cloud `DiscoveryClient` bean, the provider registers for the lifetime
-of the application context. The shared factory initialises the provider before creating channels.
-DNS remains the default for unqualified addresses. Configure
-`spring.grpc.client.channel.<id>` only for overrides. TLS and other channel settings
-can omit `target` to keep catalog discovery. An explicit `static://host:port` target
-requires the `dev`, `local`, `ci` or `test` profile.
-The factory validates configured catalog targets and credentials at startup.
-Spring creates a channel when a stub requests it and applies the named settings then.
+With a Spring Cloud `DiscoveryClient` bean, the provider registers for the lifetime of the application context. The shared factory initialises the provider before creating channels. DNS remains the default for unqualified addresses. Configure `spring.grpc.client.channel.<id>` only for overrides. TLS and other channel settings can omit `target` to keep catalog discovery. An explicit `static://host:port` target requires the `dev`, `local`, `ci` or `test` profile. Explicit targets and their outbound keys are validated at startup. Implicit targets are checked when the channel is first requested.
 
 Advertise the gRPC server port in Eureka.
 
@@ -370,8 +330,7 @@ eureka:
       "[gRPC_port]": ${spring.grpc.server.port}
 ```
 
-Instances without a valid gRPC port are skipped. If none qualify, calls fail
-with `UNAVAILABLE`. Static addresses and plaintext are for local development only.
+Instances without a valid gRPC port are skipped. If none qualify, calls fail with `UNAVAILABLE`. Static addresses and plaintext are for local development only.
 
 ---
 
@@ -442,14 +401,41 @@ CREATE INDEX idx_outbox_events_claimed_at ON outbox_events (claimed_at) WHERE cl
 ```java
 @Entity
 @Table(name = "outbox_events", schema = "my_service")
-public class OutboxEvent extends AbstractOutboxEvent {}
+public class OutboxEvent extends AbstractOutboxEvent {
+
+    protected OutboxEvent() {}
+
+    public OutboxEvent(
+            UUID aggregateId,
+            String eventType,
+            String topic,
+            byte[] payloadBytes,
+            JsonNode payloadJson,
+            Integer schemaId,
+            Instant createdAt
+    ) {
+        super(aggregateId, eventType, topic, payloadBytes, payloadJson, schemaId, createdAt);
+    }
+
+    public OutboxEvent(
+            UUID aggregateId,
+            String eventType,
+            String exchangeName,
+            String routingKey,
+            JsonNode payloadJson,
+            Instant createdAt
+    ) {
+        super(aggregateId, eventType, exchangeName, routingKey, payloadJson, createdAt);
+    }
+}
 ```
 
 **2. Define your repository** by extending `OutboxEventRepositoryBase`:
 
 ```java
 @Repository
-public interface OutboxEventRepository extends OutboxEventRepositoryBase<OutboxEvent> {}
+public interface OutboxEventRepository extends OutboxEventRepositoryBase<OutboxEvent> {
+}
 ```
 
 **3. Wire the relay** in a `@Configuration` class:
@@ -469,16 +455,17 @@ public class OutboxRelayConfig {
     @Bean
     public OutboxRelayTemplate<OutboxEvent> outboxRelayTemplate() {
         return new OutboxRelayTemplate<>(
-            repository, publishers, properties,
-            retryPolicy,
-            transactionTemplate,
-            metricsProvider.getIfAvailable()
-        );
+                repository,
+                publishers,
+                properties,
+                retryPolicy,
+                transactionTemplate,
+                metricsProvider.getIfAvailable());
     }
 }
 ```
 
-**4. Schedule the relay** in a separate `@Component`:
+**4. Schedule the relay** in a separate `@Component`. Enable scheduling with `@EnableScheduling` on the application or a configuration class.
 
 ```java
 @Component
@@ -500,6 +487,7 @@ public class OutboxRelayScheduler {
 streamix:
   outbox:
     relay:
+      fixed-delay-ms: 5000   # service-configured delay between scheduled runs
       batch-size: 50          # events per relay() run (default: 50)
       max-attempts: 10        # retries before FAILED (default: 10)
       base-backoff-ms: 5000   # initial retry delay in ms (default: 5000)
@@ -528,7 +516,7 @@ Kafka-specific implementation of the outbox pattern. Depends on `streamix-messag
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka'
+implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka:1.0.1'
 ```
 
 No `@EnableXxx` annotation is required. Beans are registered automatically based on what is on the classpath.
@@ -539,25 +527,44 @@ No `@EnableXxx` annotation is required. Beans are registered automatically based
 |-----------------------------------------------|-------------------------|
 | `spring-kafka` + `KafkaProperties` bean       | `outboxKafkaTemplate`   |
 | `spring-kafka` + `outboxKafkaTemplate` bean   | `KafkaOutboxPublisher`  |
-| `spring-kafka` + `streamix.messaging.kafka.listener.enabled=true` | Kafka listener container factory with DLT error handler |
+| Spring Boot Kafka listener support + `streamix.messaging.kafka.listener.enabled=true` + a bean named `kafkaTemplate` | `dltKafkaTemplate` and the DLT error handler |
+| Same listener support and flag + `DefaultErrorHandler` and `ConsumerFactory` beans | Kafka listener container factory when the service has no existing factory |
 
 #### Setup
 
-**Define your outbox service** by extending `KafkaOutboxService`:
+**Define your outbox service** by extending `KafkaOutboxService`.
 
 ```java
 @Service
 public class MyOutboxService extends KafkaOutboxService<OutboxEvent> {
 
-    public MyOutboxService(OutboxEventRepository repository, ObjectMapper objectMapper,
-                           KafkaAvroSerializer kafkaAvroSerializer, Clock clock) {
+    public MyOutboxService(
+            OutboxEventRepository repository,
+            ObjectMapper objectMapper,
+            KafkaAvroSerializer kafkaAvroSerializer,
+            Clock clock
+    ) {
         super(repository, objectMapper, kafkaAvroSerializer, clock);
     }
 
     @Override
-    protected OutboxEvent createKafkaEvent(UUID aggregateId, String eventType, String topic,
-            byte[] payloadBytes, JsonNode payloadJson, Integer schemaId, Instant createdAt) {
-        return new OutboxEvent(aggregateId, eventType, topic, payloadBytes, payloadJson, schemaId, createdAt);
+    protected OutboxEvent createKafkaEvent(
+            UUID aggregateId,
+            String eventType,
+            String topic,
+            byte[] payloadBytes,
+            JsonNode payloadJson,
+            Integer schemaId,
+            Instant createdAt
+    ) {
+        return new OutboxEvent(
+                aggregateId,
+                eventType,
+                topic,
+                payloadBytes,
+                payloadJson,
+                schemaId,
+                createdAt);
     }
 }
 ```
@@ -565,7 +572,7 @@ public class MyOutboxService extends KafkaOutboxService<OutboxEvent> {
 **Save events** from within a `@Transactional` method:
 
 ```java
-myOutboxService.save(aggregateId, "UserRegistered", "user.registered", kafkaPayload);
+myOutboxService.save(aggregateId, "UserRegistered", "streamix.user.registered", kafkaPayload);
 ```
 
 > `KafkaOutboxService` uses `Propagation.MANDATORY` — it will throw if called outside an active transaction.
@@ -577,11 +584,11 @@ streamix:
   outbox:
     relay:
       kafka:
-        publish-timeout-ms: 10000   # Kafka blocking send timeout in ms (default: 10000)
+        publish-timeout-ms: 10000
   messaging:
     kafka:
       listener:
-        enabled: true               # enable DLT error handler and listener container factory
+        enabled: true
 ```
 
 #### Overriding a bean
@@ -596,7 +603,7 @@ RabbitMQ-specific implementation of the outbox pattern. Depends on `streamix-mes
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-messaging-rabbitmq'
+implementation 'com.mariuszilinskas.streamix:streamix-messaging-rabbitmq:1.0.1'
 ```
 
 No `@EnableXxx` annotation is required. Beans are registered automatically based on what is on the classpath.
@@ -617,14 +624,30 @@ No `@EnableXxx` annotation is required. Beans are registered automatically based
 @Service
 public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
 
-    public MyOutboxService(OutboxEventRepository repository, ObjectMapper objectMapper, Clock clock) {
+    public MyOutboxService(
+            OutboxEventRepository repository,
+            ObjectMapper objectMapper,
+            Clock clock
+    ) {
         super(repository, objectMapper, clock);
     }
 
     @Override
-    protected OutboxEvent createRabbitMqEvent(UUID aggregateId, String eventType,
-            String exchangeName, String routingKey, JsonNode payload, Instant createdAt) {
-        return new OutboxEvent(aggregateId, eventType, exchangeName, routingKey, payload, createdAt);
+    protected OutboxEvent createRabbitMqEvent(
+            UUID aggregateId,
+            String eventType,
+            String exchangeName,
+            String routingKey,
+            JsonNode payload,
+            Instant createdAt
+    ) {
+        return new OutboxEvent(
+                aggregateId,
+                eventType,
+                exchangeName,
+                routingKey,
+                payload,
+                createdAt);
     }
 }
 ```
@@ -632,7 +655,12 @@ public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
 **Save events** from within a `@Transactional` method:
 
 ```java
-myOutboxService.save(aggregateId, "WelcomeEmailRequest", "my.exchange", "my.routing.key", rabbitPayload);
+myOutboxService.save(
+        aggregateId,
+        "WelcomeEmailRequest",
+        "my.exchange",
+        "my.routing.key",
+        rabbitPayload);
 ```
 
 > `RabbitMqOutboxService` uses `Propagation.MANDATORY` — it will throw if called outside an active transaction.
@@ -651,11 +679,11 @@ streamix:
   outbox:
     relay:
       rabbitmq:
-        confirm-timeout-ms: 5000    # broker ACK timeout in ms (default: 5000)
+        confirm-timeout-ms: 5000
   messaging:
     rabbitmq:
       listener:
-        enabled: true               # enable Jackson message converter for listeners
+        enabled: true
 ```
 
 #### Overriding a bean
@@ -669,8 +697,8 @@ streamix:
 Add both transport artifacts and define two separate outbox services. Inject them independently — both participate in the same caller-managed database transaction.
 
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka'
-implementation 'com.mariuszilinskas.streamix:streamix-messaging-rabbitmq'
+implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka:1.0.1'
+implementation 'com.mariuszilinskas.streamix:streamix-messaging-rabbitmq:1.0.1'
 ```
 
 ```java
@@ -685,7 +713,12 @@ public class MyBusinessService {
     public void processOrder(Order order) {
         orderRepository.save(order);
         kafkaOutboxService.save(order.getId(), "OrderPlaced", "orders.topic", kafkaPayload);
-        rabbitMqOutboxService.save(order.getId(), "OrderPlaced", "orders.exchange", "order.placed", rabbitPayload);
+        rabbitMqOutboxService.save(
+                order.getId(),
+                "OrderPlaced",
+                "orders.exchange",
+                "order.placed",
+                rabbitPayload);
     }
 }
 ```
@@ -698,20 +731,20 @@ Shared library that propagates `correlation_id` and `user_id` through MDC (Mappe
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-observability'
+implementation 'com.mariuszilinskas.streamix:streamix-observability:1.0.1'
 ```
-
-No `@EnableXxx` annotation is required. Spring Boot auto-configuration activates each integration automatically based on what is on the classpath.
 
 #### What activates automatically
 
-| Classpath contains       | What gets registered                                                        |
-|--------------------------|-----------------------------------------------------------------------------|
-| `jakarta.servlet-api`    | `LoggingFilter` — sets MDC on every inbound HTTP request                    |
-| `grpc-api`               | `GrpcServerInterceptor` + `GrpcClientInterceptor`                           |
-| `spring-rabbit`          | `RabbitMqConsumerInterceptor` + `RabbitMqProducerPostProcessor`             |
-| `spring-kafka`           | `KafkaConsumerInterceptor` + `KafkaProducerInterceptor`                     |
-| `spring-core` (always)   | `MdcTaskDecorator`                                                          |
+| Condition | What gets registered |
+| --- | --- |
+| Servlet web application with `jakarta.servlet-api` | `LoggingFilter` for inbound servlet requests |
+| `grpc-api` | `GrpcServerInterceptor` and `GrpcClientInterceptor` beans, wired by the default `streamix-grpc-commons` configuration |
+| `spring-rabbit` | `RabbitMqConsumerInterceptor` and `RabbitMqProducerPostProcessor` beans. The producer post-processor is attached when a `RabbitTemplate` bean is available. |
+| `spring-kafka` | `KafkaConsumerInterceptor` bean. The producer interceptor is registered when a `DefaultKafkaProducerFactory` bean is available. |
+| Spring `TaskDecorator` on the classpath | `MdcTaskDecorator` bean for executors that use it |
+
+The shared Kafka listener factory attaches the consumer interceptor when available. With a custom Kafka factory, register it as a record interceptor. Attach the RabbitMQ consumer interceptor to the listener container's advice chain.
 
 #### MDC keys set per request
 
@@ -722,19 +755,11 @@ No `@EnableXxx` annotation is required. Spring Boot auto-configuration activates
 | `service`        | `spring.application.name`                  |
 | `environment`    | `spring.profiles.active`                   |
 
-Add to each service's `application.yml`:
-
-```yaml
-spring:
-  application:
-    name: my-service-name
-  profiles:
-    active: dev
-```
+Set `spring.application.name` to the service's catalog ID and activate the appropriate Spring profile.
 
 #### Overriding a bean
 
-All beans are guarded with `@ConditionalOnMissingBean`. Register your own bean of the same type to disable the default and provide a custom implementation.
+Provide a bean of the same type to replace a default filter, interceptor, post-processor, or task decorator. Supplying a custom `LoggingFilter` also disables the library's filter registration and its configured order.
 
 ---
 
@@ -744,14 +769,10 @@ Shared library that enforces API key authentication for inbound requests and pro
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-security'
+implementation 'com.mariuszilinskas.streamix:streamix-security:1.0.1'
 ```
 
-`StreamixApiKeyAutoConfiguration` resolves `spring.application.name` against
-the catalog. Configure `inbound-keys` by caller ID and `outbound-keys` by
-destination ID. Use exact catalog IDs. The sender's entry for the destination
-must match the receiver's entry for the sender. Outbound-only applications such
-as the gateway can omit inbound keys.
+`StreamixApiKeyAutoConfiguration` resolves `spring.application.name` against the catalog. Configure `inbound-keys` by caller ID and `outbound-keys` by destination ID. Use exact catalog IDs. The sender's entry for the destination must match the receiver's entry for the sender. Outbound-only applications such as the gateway can omit inbound keys.
 
 ```yaml
 spring:
@@ -763,25 +784,17 @@ streamix:
       core-gateway: ${GATEWAY_PROFILE_API_KEY}
 ```
 
-The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`.
-For example, an HTTP client calling Account can use the following request customiser.
+The gateway, direct HTTP clients and gRPC clients all use `OutboundApiKeyService`. For example, an HTTP client calling Account can use the following request customiser.
 
 ```java
 .headers(headers -> keys.apply(StreamixService.ACCOUNTS_USER, headers))
 ```
 
-`apply` replaces both `X-Service-Name` and `X-API-Key`. `getApiKey(target)` uses the
-same destination lookup for gRPC. Both methods also accept an exact catalog ID.
-No fallback is made to another key.
+`apply` replaces both `X-Service-Name` and `X-API-Key`. `getApiKey(target)` uses the same destination lookup for gRPC. Both methods also accept an exact catalog ID. No fallback is made to another key.
 
-Servlet applications receive `HttpApiKeyFilter`, `RoleAuthenticationFilter` and
-a stateless `SecurityFilterChain`. Reactive applications keep their own web security.
-The servlet filter returns HTTP 401 for missing, duplicate or incorrect credentials
-and for callers without an inbound entry. gRPC also requires method permission.
+Servlet applications receive `HttpApiKeyFilter`, `RoleAuthenticationFilter` and a stateless `SecurityFilterChain`. Reactive applications keep their own web security. The servlet filter returns HTTP 401 for missing, duplicate or incorrect credentials and for callers without an inbound entry. gRPC also requires method permission.
 
-Receivers compare keys in constant time. Callers sharing a secret can claim each
-other's IDs wherever that secret is accepted. Rotate with all holders. Never log
-keys or put them in discovery metadata.
+Receivers compare keys in constant time. Callers sharing a secret can claim each other's IDs wherever that secret is accepted. Rotate with all holders. Never log keys or put them in discovery metadata.
 
 ---
 
@@ -791,7 +804,7 @@ Shared library that provides standardised HTTP error response DTOs, validation m
 
 **Artifact:**
 ```groovy
-implementation 'com.mariuszilinskas.streamix:streamix-web-commons'
+implementation 'com.mariuszilinskas.streamix:streamix-web-commons:1.0.1'
 ```
 
 #### What it provides
@@ -808,52 +821,35 @@ implementation 'com.mariuszilinskas.streamix:streamix-web-commons'
 Use `ErrorResponse` and `FieldErrorResponse` in global exception handlers (`@RestControllerAdvice`) to return consistent error payloads across all services:
 
 ```java
-@ExceptionHandler(ResourceNotFoundException.class)
-public ResponseEntity<ErrorResponse> handleNotFound(
-        ResourceNotFoundException ex
-) {
-  var body = new ErrorResponse(
-          ex.getMessage(),
-          HttpStatus.NOT_FOUND.value(),
-          "Not Found"
-  );
 
-  return ResponseEntity
-          .status(HttpStatus.NOT_FOUND)
-          .body(body);
+@ExceptionHandler(ResourceNotFoundException.class)
+public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
+    var body = new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(), "Not Found");
+
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
 }
 ```
 
-For validation failures, use `FieldErrorResponse` to surface per-field errors:
+`CommonExceptionHandler` already handles validation failures. In custom advice, retain one error per field.
 
 ```java
+
 @ExceptionHandler(MethodArgumentNotValidException.class)
-public ResponseEntity<FieldErrorResponse> handleValidation(
-        MethodArgumentNotValidException ex
-) {
-  Map<String, String> fieldErrors = ex.getBindingResult()
-          .getFieldErrors()
-          .stream()
-          .collect(Collectors.toMap(
-                  FieldError::getField,
-                  FieldError::getDefaultMessage
-          ));
+public ResponseEntity<FieldErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+    Map<String, String> fieldErrors = new LinkedHashMap<>();
+    ex.getBindingResult()
+            .getFieldErrors()
+            .forEach(error -> fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
-  var body = new FieldErrorResponse(
-          fieldErrors,
-          HttpStatus.BAD_REQUEST.value(),
-          "Bad Request"
-  );
-
-  return ResponseEntity
-          .status(HttpStatus.BAD_REQUEST)
-          .body(body);
+    var body = new FieldErrorResponse(fieldErrors, HttpStatus.BAD_REQUEST.value(), "Bad Request");
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
 }
 ```
 
 Use `ValidationMessages` constants in Bean Validation annotations to keep error messages consistent across services:
 
 ```java
+
 @NotBlank(message = ValidationMessages.CANNOT_BE_BLANK)
 @Email(message = ValidationMessages.INVALID_EMAIL)
 private String email;
@@ -861,14 +857,14 @@ private String email;
 @Size(min = 8, max = 64, message = ValidationMessages.PASSWORD_INCORRECT_LENGTH)
 @Pattern(regexp = ".*[a-z].*", message = ValidationMessages.PASSWORD_MISSING_LOWERCASE)
 @Pattern(regexp = ".*[A-Z].*", message = ValidationMessages.PASSWORD_MISSING_UPPERCASE)
-@Pattern(regexp = ".*\\d.*",   message = ValidationMessages.PASSWORD_MISSING_DIGIT)
+@Pattern(regexp = ".*\\d.*", message = ValidationMessages.PASSWORD_MISSING_DIGIT)
 @Pattern(regexp = ".*[^a-zA-Z0-9].*", message = ValidationMessages.PASSWORD_MISSING_SPECIAL)
 private String password;
 ```
 
 ## Testing
 
-Each subproject has its own test suite. To run all tests:
+To run all library tests:
 
 ```bash
 ./gradlew -p libraries test
@@ -889,19 +885,4 @@ To run tests for a specific package:
 ./gradlew -p libraries :streamix-messaging-rabbitmq:test
 ./gradlew -p libraries :streamix-observability:test
 ./gradlew -p libraries :streamix-security:test
-./gradlew -p libraries :streamix-web-commons:test
 ```
-
-## License
-
-This project is proprietary. All rights reserved. See the [LICENSE](../LICENSE) file for details.
-
-
-## Contact
-
-For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
-
-
----
-
-###### © 2024–present Marius Zilinskas. All rights reserved.

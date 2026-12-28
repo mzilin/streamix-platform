@@ -15,8 +15,7 @@ class InboundApiKeyServiceImplTest {
 
     private final SecurityProperties properties = new SecurityProperties(
             Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", "users-key"),
-            null
-    );
+            null);
     private final InboundApiKeyServiceImpl service = new InboundApiKeyServiceImpl(properties);
 
     @Test
@@ -78,8 +77,7 @@ class InboundApiKeyServiceImplTest {
         var outbound = new SecurityProperties(null, Map.of("accounts-user", "users-key"));
 
         // Act & Assert
-        assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound)).isInstanceOf(
-                IllegalStateException.class
-        ).hasMessageContaining("inbound");
+        assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("inbound");
     }
 }

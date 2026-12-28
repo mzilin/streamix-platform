@@ -39,9 +39,9 @@ public class StreamixKafkaListenerAutoConfiguration {
     public KafkaTemplate<Object, byte[]> dltKafkaTemplate(
             @Qualifier("kafkaTemplate") KafkaTemplate<Object, Object> kafkaTemplate
     ) {
-        ProducerFactory<Object, byte[]> dltProducerFactory = (ProducerFactory<Object, byte[]>) ((ProducerFactory) kafkaTemplate.getProducerFactory()).copyWithConfigurationOverride(
-                Map.of(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class)
-        );
+        ProducerFactory<Object, byte[]> dltProducerFactory = (ProducerFactory<Object, byte[]>) ((ProducerFactory) kafkaTemplate
+                .getProducerFactory()).copyWithConfigurationOverride(
+                        Map.of(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class));
         return new KafkaTemplate<>(dltProducerFactory);
     }
 
@@ -58,8 +58,7 @@ public class StreamixKafkaListenerAutoConfiguration {
 
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
                 templates,
-                (record, exception) -> new TopicPartition(record.topic() + ".dlt", record.partition())
-        );
+                (record, exception) -> new TopicPartition(record.topic() + ".dlt", record.partition()));
         recoverer.setFailIfSendResultIsError(true);
 
         ExponentialBackOffWithMaxRetries backoff = new ExponentialBackOffWithMaxRetries(3);

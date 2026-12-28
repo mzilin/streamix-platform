@@ -16,8 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class StreamixOutboxAutoConfigurationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
-            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class)
-    );
+            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class));
 
     @Test
     void registersOutboxRelayProperties_withDefaults() {
@@ -41,14 +40,13 @@ class StreamixOutboxAutoConfigurationTest {
         contextRunner.withPropertyValues(
                 "streamix.outbox.relay.batch-size=25",
                 "streamix.outbox.relay.max-attempts=5",
-                "streamix.outbox.relay.lease-duration-ms=60000"
-        ).run(context -> {
-            OutboxRelayProperties props = context.getBean(OutboxRelayProperties.class);
+                "streamix.outbox.relay.lease-duration-ms=60000").run(context -> {
+                    OutboxRelayProperties props = context.getBean(OutboxRelayProperties.class);
 
-            assertThat(props.batchSize()).isEqualTo(25);
-            assertThat(props.maxAttempts()).isEqualTo(5);
-            assertThat(props.leaseDurationMs()).isEqualTo(60_000L);
-        });
+                    assertThat(props.batchSize()).isEqualTo(25);
+                    assertThat(props.maxAttempts()).isEqualTo(5);
+                    assertThat(props.leaseDurationMs()).isEqualTo(60_000L);
+                });
     }
 
     @Test

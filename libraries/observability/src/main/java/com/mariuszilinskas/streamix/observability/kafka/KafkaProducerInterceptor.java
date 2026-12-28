@@ -29,10 +29,8 @@ public final class KafkaProducerInterceptor implements ProducerInterceptor<Objec
     }
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 
     @Override
-    public void configure(Map<String, ?> configs) {
-    }
+    public void configure(Map<String, ?> configs) {}
 }

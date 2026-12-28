@@ -28,12 +28,10 @@ class GrpcApiKeyClientInterceptorTest {
 
     private static final Metadata.Key<String> SERVICE_NAME_KEY = Metadata.Key.of(
             Headers.SERVICE_NAME_HEADER,
-            Metadata.ASCII_STRING_MARSHALLER
-    );
+            Metadata.ASCII_STRING_MARSHALLER);
     private static final Metadata.Key<String> API_KEY_KEY = Metadata.Key.of(
             Headers.API_KEY_HEADER,
-            Metadata.ASCII_STRING_MARSHALLER
-    );
+            Metadata.ASCII_STRING_MARSHALLER);
 
     @Mock
     private OutboundApiKeyService outboundApiKeyService;
@@ -97,12 +95,10 @@ class GrpcApiKeyClientInterceptorTest {
     void rejectsMissingTargetKeyBeforeFirstCall() {
         // Arrange
         when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenThrow(
-                new IllegalStateException("Missing account key")
-        );
+                new IllegalStateException("Missing account key"));
 
         // Act & Assert
         assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService)).isInstanceOf(
-                IllegalStateException.class
-        );
+                IllegalStateException.class);
     }
 }

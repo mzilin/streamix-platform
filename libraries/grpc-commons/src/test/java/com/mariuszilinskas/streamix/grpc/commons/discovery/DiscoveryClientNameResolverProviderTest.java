@@ -42,8 +42,7 @@ class DiscoveryClientNameResolverProviderTest {
         // Act
         NameResolver resolver = provider.newNameResolver(
                 new URI("static://localhost:9090"),
-                mock(NameResolver.Args.class)
-        );
+                mock(NameResolver.Args.class));
 
         // Assert
         assertThat(resolver).isNull();

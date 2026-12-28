@@ -24,8 +24,7 @@ class AbstractOutboxEventTest {
                 new byte[]{1, 2, 3},
                 MAPPER.readTree("{}"),
                 42,
-                NOW
-        );
+                NOW);
     }
 
     private TestOutboxEvent rabbitEvent() throws Exception {
@@ -35,8 +34,7 @@ class AbstractOutboxEventTest {
                 "events.exchange",
                 "user.registered",
                 MAPPER.readTree("{}"),
-                NOW
-        );
+                NOW);
     }
 
     // --- Construction ---
@@ -111,8 +109,7 @@ class AbstractOutboxEventTest {
                 original,
                 MAPPER.readTree("{}"),
                 null,
-                NOW
-        );
+                NOW);
 
         original[0] = (byte) 0xFF;
 
@@ -144,8 +141,7 @@ class AbstractOutboxEventTest {
                 new byte[]{1},
                 original,
                 null,
-                NOW
-        );
+                NOW);
 
         // Act & Assert
         assertThat(event.getPayloadJson()).isEqualTo(original);

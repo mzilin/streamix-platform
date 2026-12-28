@@ -38,12 +38,12 @@ public class StreamixSecurityAutoConfiguration {
             HttpApiKeyFilter httpApiKeyFilter,
             RoleAuthenticationFilter roleAuthenticationFilter
     ) throws Exception {
-        return http.csrf(AbstractHttpConfigurer::disable).sessionManagement(
-                session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-        ).authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).addFilterBefore(
-                httpApiKeyFilter,
-                UsernamePasswordAuthenticationFilter.class
-        ).addFilterAfter(roleAuthenticationFilter, HttpApiKeyFilter.class).build();
+        return http.csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .addFilterBefore(httpApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(roleAuthenticationFilter, HttpApiKeyFilter.class)
+                .build();
     }
 
 }

@@ -22,9 +22,7 @@ class OutboundApiKeyServiceTest {
                     "accounts-user",
                     "users-test",
                     "accounts-profile",
-                    "profile-test"
-            )
-    );
+                    "profile-test"));
     private final OutboundApiKeyService service = new OutboundApiKeyServiceImpl(AUTH_IDENTITY, properties);
 
     @Test

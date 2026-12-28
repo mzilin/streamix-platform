@@ -89,9 +89,8 @@ public class StreamixGrpcClientAutoConfiguration {
             String address = targets.addresses().getOrDefault(id, discoveryAddress(id));
             requireDiscovery(id, address, discoveryAvailable);
             var authentication = new GrpcApiKeyClientInterceptor(target, keys);
-            var options = ChannelBuilderOptions.defaults().withInterceptors(
-                    List.of(observability, authentication, deadline)
-            );
+            var options = ChannelBuilderOptions.defaults()
+                    .withInterceptors(List.of(observability, authentication, deadline));
             return factory.createChannel(named ? id : address, options);
         });
     }
@@ -105,8 +104,9 @@ public class StreamixGrpcClientAutoConfiguration {
         }
         if (local && address.startsWith("static://")) {
             URI uri = URI.create(address);
-            if (uri.getHost() != null && uri.getPort() > 0 && uri.getPort() <= 65535 && uri.getUserInfo() == null
-                    && uri.getPath().isEmpty() && uri.getQuery() == null && uri.getFragment() == null) {
+            if (uri.getHost() != null && uri.getPort() > 0 && uri.getPort() <= 65535 && uri.getUserInfo() == null && uri
+                    .getPath()
+                    .isEmpty() && uri.getQuery() == null && uri.getFragment() == null) {
                 return uri.getRawAuthority();
             }
         }

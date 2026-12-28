@@ -40,8 +40,7 @@ public class JwtServiceImpl implements JwtService {
                     claims.getSubject(),
                     safelyExtractListFromClaims(claims, "roles"),
                     safelyExtractListFromClaims(claims, "authorities"),
-                    claims.getExpiration()
-            );
+                    claims.getExpiration());
 
             return Optional.of(payload);
         }
@@ -51,18 +50,22 @@ public class JwtServiceImpl implements JwtService {
 
     @Override
     public String extractAccessToken(ServerWebExchange exchange) {
-        return exchange.getRequest().getCookies().getOrDefault(
-                ACCESS_TOKEN_NAME,
-                Collections.emptyList()
-        ).stream().findFirst().map(HttpCookie::getValue).orElse(null);
+        return exchange.getRequest()
+                .getCookies()
+                .getOrDefault(ACCESS_TOKEN_NAME, Collections.emptyList())
+                .stream()
+                .findFirst()
+                .map(HttpCookie::getValue)
+                .orElse(null);
     }
 
     protected List<String> safelyExtractListFromClaims(Map<String, Object> claims, String claimKey) {
         Object claimValue = claims.get(claimKey);
         if (claimValue instanceof List<?> rawList) {
-            return rawList.stream().filter(obj -> obj instanceof String).map(obj -> (String) obj).collect(
-                    Collectors.toList()
-            );
+            return rawList.stream()
+                    .filter(obj -> obj instanceof String)
+                    .map(obj -> (String) obj)
+                    .collect(Collectors.toList());
         }
         return Collections.emptyList();
     }

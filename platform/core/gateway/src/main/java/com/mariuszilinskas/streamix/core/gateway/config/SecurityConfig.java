@@ -31,29 +31,31 @@ public class SecurityConfig {
 
     @Bean
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
-        return http.cors(cors -> cors.configurationSource(corsConfigurationSource)).csrf(
-                ServerHttpSecurity.CsrfSpec::disable
-        ).authorizeExchange(this::configureAuthorization).addFilterAt(
-                authenticationFilter,
-                SecurityWebFiltersOrder.AUTHENTICATION
-        ).build();
+        return http.cors(cors -> cors.configurationSource(corsConfigurationSource))
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .authorizeExchange(this::configureAuthorization)
+                .addFilterAt(authenticationFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+                .build();
     }
 
     private void configureAuthorization(ServerHttpSecurity.AuthorizeExchangeSpec authorization) {
         var security = appProperties.security();
 
-        authorization.pathMatchers(HttpMethod.GET, toArray(security.publicGetPaths())).permitAll().pathMatchers(
-                HttpMethod.POST,
-                toArray(security.publicPostPaths())
-        ).permitAll().pathMatchers(HttpMethod.PUT, toArray(security.publicPutPaths())).permitAll();
+        authorization.pathMatchers(HttpMethod.GET, toArray(security.publicGetPaths()))
+                .permitAll()
+                .pathMatchers(HttpMethod.POST, toArray(security.publicPostPaths()))
+                .permitAll()
+                .pathMatchers(HttpMethod.PUT, toArray(security.publicPutPaths()))
+                .permitAll();
 
         if (!security.anyMethodPaths().isEmpty()) {
             authorization.pathMatchers(toArray(security.anyMethodPaths())).permitAll();
         }
 
-        authorization.pathMatchers(toArray(security.adminPaths())).hasRole(
-                UserRole.ADMIN.name()
-        ).anyExchange().authenticated();
+        authorization.pathMatchers(toArray(security.adminPaths()))
+                .hasRole(UserRole.ADMIN.name())
+                .anyExchange()
+                .authenticated();
     }
 
     private String[] toArray(List<String> list) {

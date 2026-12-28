@@ -16,9 +16,10 @@ public class OutboxMetrics {
     }
 
     public void recordPublished(OutboxDestination destination) {
-        Counter.builder("outbox.events.published").tag(TAG_DESTINATION, destination.name()).register(
-                registry
-        ).increment();
+        Counter.builder("outbox.events.published")
+                .tag(TAG_DESTINATION, destination.name())
+                .register(registry)
+                .increment();
     }
 
     public void recordFailed(OutboxDestination destination) {
@@ -26,9 +27,10 @@ public class OutboxMetrics {
     }
 
     public void recordRetried(OutboxDestination destination) {
-        Counter.builder("outbox.events.retried").tag(TAG_DESTINATION, destination.name()).register(
-                registry
-        ).increment();
+        Counter.builder("outbox.events.retried")
+                .tag(TAG_DESTINATION, destination.name())
+                .register(registry)
+                .increment();
     }
 
     public Timer.Sample startRelayTimer() {

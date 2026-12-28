@@ -27,10 +27,8 @@ public class PasswordGrpcService extends PasswordServiceGrpc.PasswordServiceImpl
     public void verifyPassword(VerifyPasswordRequest request, StreamObserver<Empty> responseObserver) {
         if (request.getUserId().isBlank() || request.getPassword().isBlank()) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription(
-                            "user_id and password" + CANNOT_BE_BLANK
-                    ).asRuntimeException()
-            );
+                    Status.INVALID_ARGUMENT.withDescription("user_id and password" + CANNOT_BE_BLANK)
+                            .asRuntimeException());
             return;
         }
 
@@ -39,8 +37,7 @@ public class PasswordGrpcService extends PasswordServiceGrpc.PasswordServiceImpl
             userId = UUID.fromString(request.getUserId());
         } catch (IllegalArgumentException e) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException()
-            );
+                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException());
             return;
         }
 
@@ -51,8 +48,7 @@ public class PasswordGrpcService extends PasswordServiceGrpc.PasswordServiceImpl
             responseObserver.onCompleted();
         } catch (CredentialsValidationException e) {
             responseObserver.onError(
-                    Status.UNAUTHENTICATED.withDescription("Invalid credentials").asRuntimeException()
-            );
+                    Status.UNAUTHENTICATED.withDescription("Invalid credentials").asRuntimeException());
         } catch (Exception e) {
             log.error("Unexpected error during password verification [userId: '{}']", userId, e);
             responseObserver.onError(Status.INTERNAL.withDescription("Internal error").asRuntimeException());

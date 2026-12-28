@@ -57,8 +57,7 @@ public abstract class KafkaOutboxService<T extends AbstractOutboxEvent> extends 
 
         byte[] payloadBytes = Objects.requireNonNull(
                 kafkaAvroSerializer.serialize(topic, payload),
-                "Kafka Avro serializer returned null"
-        );
+                "Kafka Avro serializer returned null");
 
         JsonNode payloadJson = toJsonNode(payload);
         int schemaId = extractSchemaId(payloadBytes);
@@ -70,8 +69,7 @@ public abstract class KafkaOutboxService<T extends AbstractOutboxEvent> extends 
                 payloadBytes,
                 payloadJson,
                 schemaId,
-                Instant.now(clock)
-        );
+                Instant.now(clock));
 
         repository.save(event);
     }

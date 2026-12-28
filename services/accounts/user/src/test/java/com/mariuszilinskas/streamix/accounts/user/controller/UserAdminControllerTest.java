@@ -69,8 +69,7 @@ public class UserAdminControllerTest {
                 "ACTIVE",
                 Set.of(UserRole.USER),
                 Set.of(),
-                null
-        );
+                null);
     }
 
     @Test
@@ -79,11 +78,12 @@ public class UserAdminControllerTest {
         when(userAdminService.getUsers()).thenReturn(List.of(userAdminResponse));
 
         // Act & Assert
-        mockMvc.perform(get("/admin/users").headers(headers)).andExpect(status().isOk()).andExpect(
-                content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
-        ).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].id").value(userId.toString())).andExpect(
-                jsonPath("$[0].email").value("john@example.com")
-        );
+        mockMvc.perform(get("/admin/users").headers(headers))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(userId.toString()))
+                .andExpect(jsonPath("$[0].email").value("john@example.com"));
     }
 
     @Test
@@ -92,17 +92,17 @@ public class UserAdminControllerTest {
         headers.set(USER_ROLE_HEADER, UserRole.USER.name());
 
         // Act & Assert
-        mockMvc.perform(get("/admin/users").headers(headers)).andExpect(status().isForbidden()).andExpect(
-                jsonPath("$.error").value("Forbidden")
-        );
+        mockMvc.perform(get("/admin/users").headers(headers))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("Forbidden"));
     }
 
     @Test
     void testGrantUserRole_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(
-                post("/admin/users/{userId}/role/{userRole}", userId, UserRole.ADMIN).headers(headers)
-        ).andExpect(status().isNoContent()).andExpect(content().string(""));
+        mockMvc.perform(post("/admin/users/{userId}/role/{userRole}", userId, UserRole.ADMIN).headers(headers))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).grantUserRole(userId, UserRole.ADMIN);
     }
@@ -110,23 +110,21 @@ public class UserAdminControllerTest {
     @Test
     void testGrantUserRole_NotFound() throws Exception {
         // Arrange
-        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId)).when(userAdminService).grantUserRole(
-                nonExistentId,
-                UserRole.ADMIN
-        );
+        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId)).when(userAdminService)
+                .grantUserRole(nonExistentId, UserRole.ADMIN);
 
         // Act & Assert
-        mockMvc.perform(
-                post("/admin/users/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN).headers(headers)
-        ).andExpect(status().isNotFound()).andExpect(jsonPath("$.error").value("Not Found"));
+        mockMvc.perform(post("/admin/users/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN).headers(headers))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not Found"));
     }
 
     @Test
     void testRemoveUserRole_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(
-                delete("/admin/users/{userId}/role/{userRole}", userId, UserRole.USER).headers(headers)
-        ).andExpect(status().isNoContent()).andExpect(content().string(""));
+        mockMvc.perform(delete("/admin/users/{userId}/role/{userRole}", userId, UserRole.USER).headers(headers))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).removeUserRole(userId, UserRole.USER);
     }
@@ -134,23 +132,20 @@ public class UserAdminControllerTest {
     @Test
     void testRemoveUserRole_NotFound() throws Exception {
         // Arrange
-        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId)).when(userAdminService).removeUserRole(
-                nonExistentId,
-                UserRole.ADMIN
-        );
+        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId)).when(userAdminService)
+                .removeUserRole(nonExistentId, UserRole.ADMIN);
 
         // Act & Assert
-        mockMvc.perform(
-                delete("/admin/users/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN).headers(headers)
-        ).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/admin/users/{userId}/role/{userRole}", nonExistentId, UserRole.ADMIN).headers(headers))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     void testSuspendUser_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(patch("/admin/users/{userId}/suspend", userId).headers(headers)).andExpect(
-                status().isNoContent()
-        ).andExpect(content().string(""));
+        mockMvc.perform(patch("/admin/users/{userId}/suspend", userId).headers(headers))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
         verify(userAdminService).suspendUser(userId);
     }
@@ -158,14 +153,12 @@ public class UserAdminControllerTest {
     @Test
     void testSuspendUser_NotFound() throws Exception {
         // Arrange
-        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId)).when(userAdminService).suspendUser(
-                nonExistentId
-        );
+        doThrow(new ResourceNotFoundException(User.class, "id", nonExistentId)).when(userAdminService)
+                .suspendUser(nonExistentId);
 
         // Act & Assert
-        mockMvc.perform(patch("/admin/users/{userId}/suspend", nonExistentId).headers(headers)).andExpect(
-                status().isNotFound()
-        );
+        mockMvc.perform(patch("/admin/users/{userId}/suspend", nonExistentId).headers(headers))
+                .andExpect(status().isNotFound());
     }
 
 }

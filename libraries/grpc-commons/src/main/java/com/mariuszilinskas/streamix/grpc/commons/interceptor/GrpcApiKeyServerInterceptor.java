@@ -31,8 +31,9 @@ public final class GrpcApiKeyServerInterceptor implements ServerInterceptor {
         String callerServiceName = singleValue(headers, SERVICE_NAME_KEY);
         String apiKey = singleValue(headers, API_KEY_KEY);
 
-        if ((apiKey != null && apiKey.startsWith("${"))
-                || !inboundApiKeyService.isValidApiKey(callerServiceName, apiKey)) {
+        if ((apiKey != null && apiKey.startsWith("${")) || !inboundApiKeyService.isValidApiKey(
+                callerServiceName,
+                apiKey)) {
             call.close(Status.UNAUTHENTICATED.withDescription("Invalid or missing gRPC credentials"), new Metadata());
             return new ServerCall.Listener<>() {
             };

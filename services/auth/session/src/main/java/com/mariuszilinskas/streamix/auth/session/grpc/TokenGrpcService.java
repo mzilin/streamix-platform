@@ -32,8 +32,7 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
     public void issueTokens(IssueTokensRequest request, StreamObserver<IssueTokensResponse> responseObserver) {
         if (request.getUserId().isBlank()) {
             responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id " + CANNOT_BE_BLANK).asRuntimeException()
-            );
+                    Status.INVALID_ARGUMENT.withDescription("user_id " + CANNOT_BE_BLANK).asRuntimeException());
             return;
         }
 
@@ -45,9 +44,10 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
                 return;
             }
             List<UserRole> roles = request.getRolesList().stream().map(TokenGrpcService::toJavaRole).toList();
-            List<UserAuthority> authorities = request.getAuthoritiesList().stream().map(
-                    TokenGrpcService::toJavaAuthority
-            ).toList();
+            List<UserAuthority> authorities = request.getAuthoritiesList()
+                    .stream()
+                    .map(TokenGrpcService::toJavaAuthority)
+                    .toList();
             UserStatus status = toJavaStatus(request.getStatus());
 
             authDetails = new AuthDetails(userId, roles, authorities, status);
@@ -59,9 +59,10 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
         try {
             TokenIssueResponse result = sessionService.issueTokens(authDetails);
 
-            var response = IssueTokensResponse.newBuilder().setAccessToken(result.accessToken()).setRefreshToken(
-                    result.refreshToken()
-            ).build();
+            var response = IssueTokensResponse.newBuilder()
+                    .setAccessToken(result.accessToken())
+                    .setRefreshToken(result.refreshToken())
+                    .build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
         } catch (UserStatusAccessException e) {

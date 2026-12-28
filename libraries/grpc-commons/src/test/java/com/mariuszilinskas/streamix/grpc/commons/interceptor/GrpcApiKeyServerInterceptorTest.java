@@ -31,12 +31,10 @@ class GrpcApiKeyServerInterceptorTest {
 
     private static final Metadata.Key<String> SERVICE_NAME_KEY = Metadata.Key.of(
             Headers.SERVICE_NAME_HEADER,
-            Metadata.ASCII_STRING_MARSHALLER
-    );
+            Metadata.ASCII_STRING_MARSHALLER);
     private static final Metadata.Key<String> API_KEY_KEY = Metadata.Key.of(
             Headers.API_KEY_HEADER,
-            Metadata.ASCII_STRING_MARSHALLER
-    );
+            Metadata.ASCII_STRING_MARSHALLER);
 
     @Mock
     private InboundApiKeyService inboundApiKeyService;
@@ -96,10 +94,12 @@ class GrpcApiKeyServerInterceptorTest {
         // Arrange
         when(inboundApiKeyService.isValidApiKey(SERVICE_NAME, API_KEY)).thenReturn(true);
         when(serverCall.getMethodDescriptor()).thenReturn(
-                MethodDescriptor.newBuilder().setFullMethodName("test/Read").setType(
-                        MethodDescriptor.MethodType.UNARY
-                ).setRequestMarshaller(marshaller).setResponseMarshaller(marshaller).build()
-        );
+                MethodDescriptor.newBuilder()
+                        .setFullMethodName("test/Read")
+                        .setType(MethodDescriptor.MethodType.UNARY)
+                        .setRequestMarshaller(marshaller)
+                        .setResponseMarshaller(marshaller)
+                        .build());
         when(next.startCall(any(), any())).thenReturn(listener);
 
         Metadata headers = new Metadata();

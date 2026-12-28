@@ -21,22 +21,24 @@ public class JwtServiceImpl implements JwtService {
 
         response.addHeader(
                 "Set-Cookie",
-                buildCookie(IdentityUtils.ACCESS_TOKEN_NAME, accessToken, accessMaxAge).toString()
-        );
+                buildCookie(IdentityUtils.ACCESS_TOKEN_NAME, accessToken, accessMaxAge).toString());
 
         response.addHeader(
                 "Set-Cookie",
-                buildCookie(IdentityUtils.REFRESH_TOKEN_NAME, refreshToken, refreshMaxAge).toString()
-        );
+                buildCookie(IdentityUtils.REFRESH_TOKEN_NAME, refreshToken, refreshMaxAge).toString());
 
         log.info("Auth cookies set");
     }
 
     private ResponseCookie buildCookie(String name, String value, int maxAge) {
         boolean isSecure = IdentityUtils.PRODUCTION_ENV.equals(environment);
-        return ResponseCookie.from(name, value).path("/").maxAge(maxAge).httpOnly(true).secure(isSecure).sameSite(
-                isSecure ? "None" : "Lax"
-        ).build();
+        return ResponseCookie.from(name, value)
+                .path("/")
+                .maxAge(maxAge)
+                .httpOnly(true)
+                .secure(isSecure)
+                .sameSite(isSecure ? "None" : "Lax")
+                .build();
     }
 
 }

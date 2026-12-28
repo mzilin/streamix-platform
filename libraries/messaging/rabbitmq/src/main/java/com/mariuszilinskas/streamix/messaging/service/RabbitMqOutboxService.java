@@ -43,8 +43,7 @@ public abstract class RabbitMqOutboxService<T extends AbstractOutboxEvent> exten
                 exchangeName,
                 routingKey,
                 payloadJson,
-                Instant.now(clock)
-        );
+                Instant.now(clock));
 
         repository.save(event);
     }

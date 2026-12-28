@@ -41,8 +41,7 @@ public class UserAdminMapperTest {
                 "enc:john@example.com",
                 "email-hash",
                 "United Kingdom",
-                createdAt
-        );
+                createdAt);
         user.verifyEmail(createdAt);
     }
 

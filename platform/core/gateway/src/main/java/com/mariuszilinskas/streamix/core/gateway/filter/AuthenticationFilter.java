@@ -69,8 +69,7 @@ public class AuthenticationFilter implements WebFilter {
 
         return chain.filter(mutatedExchange).contextWrite(ctx -> {
             Map<String, String> merged = new HashMap<>(
-                    Objects.requireNonNull(ctx.getOrDefault(MDC_CONTEXT_KEY, Map.of()))
-            );
+                    Objects.requireNonNull(ctx.getOrDefault(MDC_CONTEXT_KEY, Map.of())));
             merged.put(MDC_USER_ID, userId);
             return ctx.put(MDC_CONTEXT_KEY, merged);
         }).contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
@@ -85,17 +84,16 @@ public class AuthenticationFilter implements WebFilter {
             case "PUT" -> security.publicPutPaths();
             default -> List.of();
         };
-        return Stream.concat(methodPaths.stream(), security.anyMethodPaths().stream()).map(
-                PathPatternParser.defaultInstance::parse
-        ).anyMatch(pattern -> pattern.matches(path));
+        return Stream.concat(methodPaths.stream(), security.anyMethodPaths().stream())
+                .map(PathPatternParser.defaultInstance::parse)
+                .anyMatch(pattern -> pattern.matches(path));
     }
 
     private List<GrantedAuthority> extractAuthorities(JwtPayload payload) {
         List<GrantedAuthority> authorities = new ArrayList<>();
         if (payload.roles() != null) {
             authorities.addAll(
-                    payload.roles().stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).toList()
-            );
+                    payload.roles().stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).toList());
         }
         if (payload.authorities() != null) {
             authorities.addAll(payload.authorities().stream().map(SimpleGrantedAuthority::new).toList());

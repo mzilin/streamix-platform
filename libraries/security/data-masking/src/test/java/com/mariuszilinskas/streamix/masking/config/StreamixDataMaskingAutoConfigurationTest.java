@@ -12,8 +12,7 @@ import static org.mockito.Mockito.mock;
 class StreamixDataMaskingAutoConfigurationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
-            AutoConfigurations.of(StreamixDataMaskingAutoConfiguration.class)
-    );
+            AutoConfigurations.of(StreamixDataMaskingAutoConfiguration.class));
 
     @Test
     void registersMaskingServiceBeanWhenNoCustomBeanPresent() {

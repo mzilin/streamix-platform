@@ -12,8 +12,7 @@ import java.util.UUID;
 @Table(name = "test_outbox_events")
 public class TestOutboxEvent extends AbstractOutboxEvent {
 
-    protected TestOutboxEvent() {
-    }
+    protected TestOutboxEvent() {}
 
     public TestOutboxEvent(
             UUID aggregateId,

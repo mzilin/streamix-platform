@@ -24,8 +24,7 @@ class DiscoveryServiceApplicationTests {
         // Act & Assert
         assertSame(
                 context.getBean(PeerAwareInstanceRegistry.class),
-                context.getBean(EurekaServerContext.class).getRegistry()
-        );
+                context.getBean(EurekaServerContext.class).getRegistry());
     }
 
 }

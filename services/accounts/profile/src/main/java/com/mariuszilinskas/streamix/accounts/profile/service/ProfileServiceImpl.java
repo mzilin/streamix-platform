@@ -93,9 +93,8 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     private Profile findUserProfileByIdAndUserId(UUID profileId, UUID userId) {
-        return profileRepository.findByIdAndUserId(profileId, userId).orElseThrow(
-                () -> new ResourceNotFoundException(Profile.class, "id", profileId)
-        );
+        return profileRepository.findByIdAndUserId(profileId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException(Profile.class, "id", profileId));
     }
 
     @Override

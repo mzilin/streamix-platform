@@ -46,8 +46,7 @@ public final class StreamixLoggingWebFilter implements WebFilter, Ordered {
                 MDC_SERVICE,
                 serviceName,
                 MDC_ENVIRONMENT,
-                environment
-        );
+                environment);
 
         return chain.filter(mutatedExchange).contextWrite(ctx -> ctx.put(MDC_CONTEXT_KEY, mdcMap));
     }

@@ -53,8 +53,7 @@ class OutboxRelayTemplateTest {
                 properties.baseBackoffMs(),
                 properties.maxBackoffMs(),
                 Clock.fixed(FIXED_NOW, ZoneOffset.UTC),
-                () -> 1.0
-        );
+                () -> 1.0);
 
         when(transactionTemplate.execute(any())).thenAnswer(invocation -> {
             TransactionCallback<?> callback = invocation.getArgument(0);
@@ -67,8 +66,7 @@ class OutboxRelayTemplateTest {
                 properties,
                 retryPolicy,
                 transactionTemplate,
-                null
-        );
+                null);
         lenient().when(kafkaPublisher.supports(OutboxDestination.KAFKA)).thenReturn(true);
     }
 
@@ -132,8 +130,7 @@ class OutboxRelayTemplateTest {
                 eq(FIXED_NOW),
                 anyString(),
                 eq(properties.maxAttempts()),
-                any(UUID.class)
-        );
+                any(UUID.class));
         verify(repository, never()).scheduleRetry(any(), anyInt(), any(), any(), any(UUID.class));
     }
 
@@ -143,8 +140,7 @@ class OutboxRelayTemplateTest {
         TestOutboxEvent failing = pendingKafkaEvent();
         TestOutboxEvent succeeding = pendingKafkaEvent();
         when(repository.findEligibleForClaim(any(), any(), any(Pageable.class))).thenReturn(
-                List.of(failing, succeeding)
-        );
+                List.of(failing, succeeding));
         when(repository.claimEvent(any(UUID.class), any(), any(), any(), any(UUID.class))).thenReturn(1);
         doThrow(new RuntimeException("oops")).when(kafkaPublisher).publish(failing);
         doNothing().when(kafkaPublisher).publish(succeeding);
@@ -328,16 +324,14 @@ class OutboxRelayTemplateTest {
                 properties.baseBackoffMs(),
                 properties.maxBackoffMs(),
                 Clock.fixed(FIXED_NOW, ZoneOffset.UTC),
-                () -> 1.0
-        );
+                () -> 1.0);
         return new OutboxRelayTemplate<>(
                 repository,
                 List.of(kafkaPublisher),
                 properties,
                 retryPolicy,
                 transactionTemplate,
-                outboxMetrics
-        );
+                outboxMetrics);
     }
 
 }

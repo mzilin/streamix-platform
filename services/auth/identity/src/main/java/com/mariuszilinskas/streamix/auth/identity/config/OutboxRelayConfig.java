@@ -36,8 +36,7 @@ public class OutboxRelayConfig {
                 properties,
                 retryPolicy,
                 transactionTemplate,
-                metricsProvider.getIfAvailable()
-        );
+                metricsProvider.getIfAvailable());
     }
 
     @Bean

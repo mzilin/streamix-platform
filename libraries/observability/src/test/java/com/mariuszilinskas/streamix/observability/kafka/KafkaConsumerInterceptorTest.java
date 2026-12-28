@@ -51,8 +51,7 @@ class KafkaConsumerInterceptorTest {
                 null,
                 null,
                 headers,
-                Optional.empty()
-        );
+                Optional.empty());
     }
 
     @Test

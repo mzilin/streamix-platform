@@ -34,9 +34,9 @@ public abstract class CommonExceptionHandler {
     ) {
         Map<String, String> errors = new LinkedHashMap<>();
 
-        ex.getBindingResult().getFieldErrors().forEach(
-                error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage())
-        );
+        ex.getBindingResult()
+                .getFieldErrors()
+                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
         return buildFieldErrorResponse(errors);
     }
@@ -45,9 +45,11 @@ public abstract class CommonExceptionHandler {
     public ResponseEntity<FieldErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
 
-        ex.getConstraintViolations().forEach(
-                violation -> errors.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage())
-        );
+        ex.getConstraintViolations()
+                .forEach(
+                        violation -> errors.putIfAbsent(
+                                violation.getPropertyPath().toString(),
+                                violation.getMessage()));
 
         return buildFieldErrorResponse(errors);
     }
@@ -61,16 +63,14 @@ public abstract class CommonExceptionHandler {
     public ResponseEntity<ErrorResponse> handleMissingRequestParameter(MissingServletRequestParameterException ex) {
         return buildErrorResponse(
                 "Required parameter '%s' is missing.".formatted(ex.getParameterName()),
-                HttpStatus.BAD_REQUEST
-        );
+                HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return buildErrorResponse(
                 "Parameter '%s' has an invalid value.".formatted(ex.getName()),
-                HttpStatus.BAD_REQUEST
-        );
+                HttpStatus.BAD_REQUEST);
     }
 
     private ResponseEntity<FieldErrorResponse> buildFieldErrorResponse(Map<String, String> errors) {
@@ -113,8 +113,7 @@ public abstract class CommonExceptionHandler {
         return buildErrorResponse(
                 "The resource was modified by another request. Please retry.",
                 HttpStatus.CONFLICT,
-                ex
-        );
+                ex);
     }
 
     // --------------------- Unexpected Exceptions ----------------
