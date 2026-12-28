@@ -1,4 +1,4 @@
-# Video Streaming Platform – Session Service
+# Streamix – Session Service
 
 ![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
 

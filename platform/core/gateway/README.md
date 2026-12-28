@@ -1,4 +1,4 @@
-# Streamix – API Gateway
+# Streamix – Gateway Service
 
 ![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
 

@@ -1,4 +1,4 @@
-# Streamix – Account Service
+# Streamix – User Service
 
 ![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
 
