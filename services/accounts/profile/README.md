@@ -1,222 +1,55 @@
-# Streamix – Profile Service
+# Streamix Profile Service
 
-![Status](https://img.shields.io/badge/status-complete-brightgreen?label=Status)
+![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat)
 
+Profile owns user profiles and the shared avatar catalog.
 
-This repository contains the **Profile Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Users** cluster. It is responsible for managing user profiles, including creation, updates and deletion.
+## Responsibilities
 
-For a complete system overview and links to all microservices, please refer to the [Microservices Hub Repository](https://github.com/mzilin/streamix-microservices-hub).
+- Manage each user's profiles, including profile names, avatar selections, and the kids profile flag.
+- Manage avatar metadata and images in Amazon S3.
+- Delete a user's profiles when a user deletion event arrives.
 
+## Interfaces
 
-## Table of Contents
+### REST
 
-* [Introduction](#introduction)
-* [Technology Stack](#technology-stack)
-* [Dependencies](#dependencies)
-* [Setting Up Your Environment](#setting-up-your-environment)
-  * [Prerequisites](#prerequisites)
-  * [Installation & Running](#installation--running)
-  * [Running with Docker](#running-with-docker)
-  * [Environment Variables](#environment-variables)
-* [Testing](#testing)
-* [Endpoints](#endpoints)
-* [CI/CD & Deployment](#cicd--deployment)
-* [Future Improvements](#future-improvements)
-* [License](#license)
-* [Contact](#contact)
+Paths below are relative to the service. Gateway mounts them under `/api/v1/profiles`. Profile CRUD uses the trusted user ID supplied by Gateway. Avatar administration requires the `ADMIN` role.
 
+| Method | Path | Operation | Success status |
+| --- | --- | --- | --- |
+| POST | `/` | Create a profile | 201 |
+| GET | `/` | List the user's profiles | 200 |
+| GET | `/{profileId}` | Get a profile | 200 |
+| PUT | `/{profileId}` | Update a profile | 200 |
+| DELETE | `/{profileId}` | Delete a profile | 204 |
+| DELETE | `/` | Delete all profiles for the user | 204 |
+| GET | `/avatars` | List available avatars | 200 |
+| POST | `/admin/avatars` | Create an avatar | 201 |
+| PUT | `/admin/avatars/{avatarId}` | Update an avatar | 200 |
+| DELETE | `/admin/avatars/{avatarId}` | Delete an avatar | 204 |
 
-## Introduction
+Avatar create and update accept multipart parts `avatarName` and `file`. The file is optional on update.
 
-The **Profile Service** is a core component of the **Video Streaming Platform**, dedicated to managing user profiles. It handles key responsibilities such as:
+### Messaging
 
-- **Profile Creation**: Manages the onboarding process by creating new user profiles and associating them with user accounts.
-- **Profile Updates**: Allows users to update their profile information, such as display name, avatar, preferences and settings.
-- **Profile Deletion**: Supports secure and compliant deletion of user profiles, ensuring user data is removed when no longer needed.
+Consumes [`UserDeleted`](../../../libraries/contracts/kafka/src/main/avro/user/UserDeleted.avsc) from `streamix.user.deleted` to remove the user's profiles.
 
-By centralising profile management, the **Profile Service** enhances user personalisation and ensures a consistent user experience across the platform.
+## Runtime dependencies
 
+- PostgreSQL for profiles and avatar metadata.
+- Amazon S3 for avatar images.
+- Kafka and Schema Registry for user deletion events.
+- Discovery for registration.
 
-## Technology Stack
+## Configuration
 
-This service is built using a modern, cloud-native Java stack, optimised for reactive, scalable microservices:
+- HTTP port `8111`.
+- Set `GATEWAY_PROFILE_API_KEY` to match Gateway. Supply `AWS_ACCESS_KEY` and `AWS_SECRET_KEY` for S3.
+- Set `aws.s3.region` and `aws.s3.avatar-bucket-name` for the target bucket.
 
-- **Java** `21`: LTS version with enhanced performance and modern language features.
-- **Spring Boot** `4.1.0`: Rapid development framework for standalone, production-ready Java apps.
-- **Spring Cloud** `2025.1.2`: Provides essential microservice components like config management, service discovery and API routing.
-- **Gradle** `9.5.1`: Powerful build tool with fast incremental builds and powerful dependency management.
-- **Docker**: Containerises apps for consistent, portable development and deployment.
+See [`application.yml`](src/main/resources/application.yml) for the full configuration.
 
+## Local development
 
-## Dependencies
-
-This project relies on a set of key libraries and frameworks that support its core functionality, infrastructure and testing:
-
-- **Spring Boot**
-  - **Actuator**: Exposes app health, metrics, and monitoring endpoints.
-  - **Data JPA**: Simplifies database integration by managing relational data access using the Java Persistence API.
-  - **OpenTelemetry**: Provides distributed tracing, metrics and logging export via OTLP for observability.
-  - **Validation**: Provides declarative validation using JSR-380 annotations.
-  - **Web**: Supports building RESTful endpoints and traditional MVC-based web applications.
-
-- **Spring Cloud**
-  - **Config Client**: Integrates with a centralised Spring Cloud Config Server for dynamic configuration management.
-  - **Netflix Eureka Client**: Integrates with the Eureka Server for service registration and discovery.
-
-- **Database**
-  - **Flyway**: Manages and tracks database migrations, ensuring that schema changes are version-controlled and consistently applied across environments.
-  - **PostgreSQL**: A robust, open-source relational database system known for its advanced features and proven architecture.
-
-- **Messaging & Events**
-  - **Kafka**: Provides high-throughput, fault-tolerant event streaming for asynchronous inter-service communication.
-
-- **Storage**
-  - **AWS S3**: Stores and retrieves user avatar images from a managed object storage bucket.
-
-- **Streamix Platform**
-  - **streamix-data-masking**: Shared library for masking sensitive data in responses.
-  - **streamix-observability**: Shared observability configuration and utilities.
-  - **streamix-security**: Shared security configuration including API key authentication.
-  - **streamix-web-commons**: Shared web utilities, exception handling and common DTOs.
-
-- **Developer Experience**
-  - **Lombok**: Reduces boilerplate with annotations for getters, setters, and constructors.
-  - **DevTools**: Enables hot reloading for faster development iterations.
-
-- **Testing**
-  - **JUnit**: Framework for writing and running unit and integration tests in Java.
-  - **Mockito**: Allows mocking and stubbing dependencies to isolate components during testing.
-  - **H2**: In-memory relational database used for fast, isolated integration tests.
-  - **Spring Kafka Test**: Provides embedded Kafka broker support for testing Kafka consumers and producers.
-
-## Setting Up Your Environment
-
-Follow the steps below to set up your local development environment and run the application.
-
-
-### Prerequisites
-
-Ensure you have the following installed on your machine:
-- [Java JDK 21](https://www.oracle.com/uk/java/technologies/downloads/#java21)
-- [Gradle 9.5.1](https://gradle.org/)
-- [Docker](https://docs.docker.com/get-started/get-docker/)
-- [Docker Compose](https://docs.docker.com/compose/)
-
-
-### Installation & Running
-
-1. Clone the monorepo:
-    ```bash
-    git clone https://github.com/mzilin/streamix-platform.git
-    ```
-
-2. Navigate into the project directory:
-    ```bash
-    cd streamix-platform/services/accounts/profile
-    ```
-
-3. Build the project and run tests:
-    ```bash
-    SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
-    ```
-
-4. Start the service:
-    ```bash
-    ./gradlew bootRun
-    ```
-
-   The service will start on http://localhost:8111 using the embedded Tomcat web server.
-
-
-### Running with Docker
-
-1. Build the image from the `streamix-platform` repository root:
-    ```bash
-    docker build -f services/accounts/profile/Dockerfile -t streamix-accounts-profile:latest .
-    ```
-2. Run the container:
-    ```bash
-    docker run --rm --name streamix_profile -p 8111:8111 streamix-accounts-profile:latest
-    ```
-
-
-### Environment Variables
-
-This microservice requires the following environment variables to be configured:
-
-| Variable          | Description                                              |
-|-------------------|----------------------------------------------------------|
-| `GATEWAY_PROFILE_API_KEY` | Inbound API key for `core-gateway` in the bundled configuration. |
-| `AWS_ACCESS_KEY`  | AWS access key ID for authenticating with AWS services.  |
-| `AWS_SECRET_KEY`  | AWS secret access key for authenticating with AWS services. |
-
-
-## Testing
-
-This project uses a combination of **unit tests** and **integration tests** to ensure reliability, correctness and maintainability.
-
-To execute all tests, run:
-```bash
-./gradlew test
-```
-
-This setup ensures that changes can be safely verified and that the codebase remains robust, maintainable and well-documented.
-
-
-## Endpoints
-
-All endpoints are served on port `8111`.
-
-### Profile Endpoints
-
-| Method   | Path                              | Description                        | Status |
-|----------|-----------------------------------|------------------------------------|--------|
-| `POST`   | `/profile/{userId}`               | Create a new user profile          | 201    |
-| `GET`    | `/profile/{userId}`               | Get all profiles for a user        | 200    |
-| `GET`    | `/profile/{userId}/{profileId}`   | Get a specific user profile        | 200    |
-| `PUT`    | `/profile/{userId}/{profileId}`   | Update a user profile              | 200    |
-| `DELETE` | `/profile/{userId}/{profileId}`   | Delete a specific user profile     | 204    |
-| `DELETE` | `/profile/{userId}`               | Delete all profiles for a user     | 204    |
-
-### Avatar Endpoints
-
-| Method | Path      | Description         | Status |
-|--------|-----------|---------------------|--------|
-| `GET`  | `/avatar` | Get all avatars     | 200    |
-
-### Admin Avatar Endpoints
-
-| Method   | Path                      | Description                        | Status |
-|----------|---------------------------|------------------------------------|--------|
-| `POST`   | `/admin/avatars`          | Upload and create a new avatar     | 201    |
-| `DELETE` | `/admin/avatars/{avatarId}` | Delete an avatar                 | 204    |
-
-
-## CI/CD & Deployment
-
-This project uses **GitHub Actions** to automate the build, test and deployment processes, ensuring continuous integration and delivery.
-
-- The **Build** workflow runs on every push and pull request to the `main` branch. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
-- Finally, a **Deploy** workflow is triggered when a pull request is merged into the `prod` branch. It builds a Docker image of the microservice, pushes it to the **AWS ECR** container registry and deploys it to the **AWS ECS** environment.
-
-Branch protections and **GitHub Secrets** are used to manage credentials and safeguard the CI/CD pipelines.
-
-
-## Future Improvements
-
-TBC
-
-
-## License
-
-This project is proprietary. All rights reserved. See the [LICENSE](../../../LICENSE) file for details.
-
-
-## Contact
-
-For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
-
-
----
-
-###### © 2024–present Marius Zilinskas. All rights reserved.
+See the [local development guide](../../../docs/guides/local-development.md).

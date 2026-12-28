@@ -1,185 +1,59 @@
-# Streamix – Identity Service
+# Streamix Identity Service
 
-![Status](https://img.shields.io/badge/status-in_progress-yellow?label=Status)
+![Status](https://img.shields.io/badge/Status-In_Progress-yellow?style=flat)
 
+Identity owns passwords, email verification tokens, and password reset tokens. It coordinates registration with User and sign-in with Session.
 
-This repository contains the **Identity Service** microservice for the **Streamix** (Video Streaming Platform), deployed in the **Auth** cluster. It is responsible for user authentication as well as managing user passwords, passcodes and reset tokens.
+## Responsibilities
 
-For a complete system overview and links to all microservices, please refer to the [Microservices Hub Repository](https://github.com/mzilin/streamix-microservices-hub).
+- Orchestrate registration and confirm email verification.
+- Verify passwords for sign-in and account operations.
+- Handle password recovery, resets, authenticated password changes, and account deletion requests.
 
+## Interfaces
 
-## Table of Contents
+### REST
 
-* [Introduction](#introduction)
-* [Technology Stack](#technology-stack)
-* [Dependencies](#dependencies)
-* [Setting Up Your Environment](#setting-up-your-environment)
-  * [Prerequisites](#prerequisites)
-  * [Installation & Running](#installation--running)
-  * [Running with Docker](#running-with-docker)
-  * [Environment Variables](#environment-variables)
-* [Testing](#testing)
-* [Endpoints](#endpoints)
-* [CI/CD & Deployment](#cicd--deployment)
-* [Future Improvements](#future-improvements)
-* [License](#license)
-* [Contact](#contact)
+| Method | Gateway path | Operation |
+| --- | --- | --- |
+| POST | `/api/v1/auth/login` | Sign in and set authentication cookies |
+| PUT | `/api/v1/auth/passwords/recovery-requests` | Request a password reset email |
+| PUT | `/api/v1/auth/passwords/resets` | Reset a password using a reset token |
+| PUT | `/api/v1/auth/passwords` | Change the signed-in user's password |
+| POST | `/api/v1/accounts` | Register an account |
+| GET | `/api/v1/accounts/verification/{token}` | Confirm an email address |
+| DELETE | `/api/v1/accounts` | Request asynchronous account deletion |
 
+### gRPC
 
-## Introduction
+[`PasswordService`](../../../libraries/contracts/grpc/src/main/proto/auth/password_service.proto) exposes `VerifyPassword` to User.
 
-The **Identity Service** is a core component of the **Video Streaming Platform**, dedicated to managing user authentication and secure credential storage. Its key responsibilities include:
+### Messaging
 
-- **User Authentication**: Validates user credentials and ensures secure access to the platform.
-- **Password Management**: Handles password storage, hashing, and verification, ensuring robust security practices.
-- **Passcode Management**: Manages one-time passcodes or temporary codes used for multi-factor authentication or verification processes.
-- **Token Management**: Issues, stores, and validates reset tokens to enable secure password recovery.
+| Direction | Avro contract | Kafka topic |
+| --- | --- | --- |
+| Publishes | [`UserEmailVerified`](../../../libraries/contracts/kafka/src/main/avro/user/UserEmailVerified.avsc) | `streamix.user.email.verified` |
+| Publishes | [`UserDeletionRequested`](../../../libraries/contracts/kafka/src/main/avro/user/UserDeletionRequested.avsc) | `streamix.user.deletion.requested` |
+| Consumes | [`UserDeleted`](../../../libraries/contracts/kafka/src/main/avro/user/UserDeleted.avsc) | `streamix.user.deleted` |
 
-By centralising these responsibilities, the Identity Service ensures that authentication processes are secure, scalable and maintainable—laying the foundation for a secure user experience across the platform.
+Queues verification, welcome, and password reset requests via the RabbitMQ outbox for the [Email Service](../../comms/email/).
 
+## Runtime dependencies
 
-## Technology Stack
+- PostgreSQL for identity data and the outbox.
+- Kafka and Schema Registry for account lifecycle events.
+- RabbitMQ for email requests.
+- Discovery for registration and RPC resolution.
+- User for registration and account lookup, and Session for token issuance.
 
-This service is built using a modern, cloud-native Java stack, optimised for reactive, scalable microservices:
+## Configuration
 
-- **Java** `21`: LTS version with enhanced performance and modern language features.
-- **Spring Boot** `4.1.0`: Rapid development framework for standalone, production-ready Java apps.
-- **Spring Cloud** `2025.1.2`: Provides essential microservice components like config management, service discovery and API routing.
-- **Gradle** `9.5.1`: Powerful build tool with fast incremental builds and powerful dependency management.
-- **Docker**: Containerises apps for consistent, portable development and deployment.
+- HTTP port `8100` and gRPC port `9100`.
+- Set `GATEWAY_IDENTITY_API_KEY` and `USER_IDENTITY_API_KEY` for inbound calls and `IDENTITY_USER_API_KEY` and `IDENTITY_SESSION_API_KEY` for outbound calls.
+- Set `HMAC_KEY` for registration lookup and select a field encryption provider. The [dev profile](src/main/resources/application-dev.yml) selects the local provider.
 
+See [`application.yml`](src/main/resources/application.yml) for the full configuration.
 
-## Dependencies
+## Local development
 
-This project relies on a set of key libraries and frameworks that support its core functionality, infrastructure and testing:
-
-- **Spring Boot**
-  - **Actuator**: Exposes app health, metrics, and monitoring endpoints.
-  - **RabbitMQ (AMQP)**: Facilitates robust, asynchronous messaging between microservices, enhancing scalability and decoupling.
-  - **Data JPA**: Simplifies database integration by managing relational data access using the Java Persistence API.
-  - **Security-Crypto**: Provides robust encryption and decryption functionalities to secure sensitive data, ensuring data privacy and integrity.
-  - **Validation**: Provides declarative validation using JSR-380 annotations.
-  - **Web**: Supports building RESTful endpoints and traditional MVC-based web applications.
-
-- **Spring Cloud**
-  - **Config Client**: Integrates with a centralised Spring Cloud Config Server for dynamic configuration management.
-  - **Netflix Eureka Client**: Integrates with the Eureka Server for service registration and discovery.
-
-- **Database**
-  - **Flyway**: Manages and tracks database migrations, ensuring that schema changes are version-controlled and consistently applied across environments.
-  - **PostgreSQL**: A robust, open-source relational database system known for its advanced features and proven architecture.
-
-- **Inter-Service Communication**
-  - **gRPC**: Facilitates efficient, language-agnostic communication between microservices with strong typing, streaming support and high performance.
-
-- **Developer Experience**
-  - **Lombok**: Reduces boilerplate with annotations for getters, setters, and constructors.
-  - **DevTools**: Enables hot reloading for faster development iterations.
-
-- **Testing**
-  - **JUnit**: Framework for writing and running unit and integration tests in Java.
-  - **Mockito**: Allows mocking and stubbing dependencies to isolate components during testing.
-
-## Setting Up Your Environment
-
-Follow the steps below to set up your local development environment and run the application.
-
-
-### Prerequisites
-
-Ensure you have the following installed on your machine:
-- [Java JDK 21](https://www.oracle.com/uk/java/technologies/downloads/#java21)
-- [Gradle 9.5.1](https://gradle.org/)
-- [Docker](https://docs.docker.com/get-started/get-docker/)
-- [Docker Compose](https://docs.docker.com/compose/)
-
-
-### Installation & Running
-
-1. Clone the monorepo:
-    ```bash
-    git clone https://github.com/mzilin/streamix-platform.git
-    ```
-
-2. Navigate into the project directory:
-    ```bash
-    cd streamix-platform/services/auth/identity
-    ```
-
-3. Build the project and run tests:
-    ```bash
-    SPRING_PROFILES_ACTIVE=ci ./gradlew build --no-daemon
-    ```
-
-4. Start the service:
-    ```bash
-    ./gradlew bootRun
-    ```
-
-   The service will start on http://localhost:8100 using the embedded Tomcat web server.
-
-
-### Running with Docker
-
-1. Build the image from the `streamix-platform` repository root:
-    ```bash
-    docker build -f services/auth/identity/Dockerfile -t streamix-auth-identity:latest .
-    ```
-2. Run the container:
-    ```bash
-    docker run --rm --name streamix_identity -p 8100:8100 streamix-auth-identity:latest
-    ```
-
-
-### Environment Variables
-
-This microservice requires the following environment variables to be configured:
-
-TBC
-
-
-## Testing
-
-This project uses a combination of **unit tests** and **integration tests** to ensure reliability, correctness and maintainability.
-
-To execute all tests, run:
-```bash
-./gradlew test
-```
-
-This setup ensures that changes can be safely verified and that the codebase remains robust, maintainable and well-documented.
-
-
-## Endpoints
-
-TBC
-
-
-## CI/CD & Deployment
-
-This project uses **GitHub Actions** to automate the build, test and deployment processes, ensuring continuous integration and delivery.
-
-- The **Build** workflow runs on every push and pull request to the `main` branch. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
-- Finally, a **Deploy** workflow is triggered when a pull request is merged into the `prod` branch. It builds a Docker image of the microservice, pushes it to the **AWS ECR** container registry and deploys it to the **AWS ECS** environment.
-
-Branch protections and **GitHub Secrets** are used to manage credentials and safeguard the CI/CD pipelines.
-
-
-## Future Improvements
-
-TBC
-
-
-## License
-
-This project is proprietary. All rights reserved. See the [LICENSE](../../../LICENSE) file for details.
-
-
-## Contact
-
-For any questions about the project, please [contact the project owner](https://www.mariuszilinskas.com/contact).
-
-
----
-
-###### © 2024–present Marius Zilinskas. All rights reserved.
+See the [local development guide](../../../docs/guides/local-development.md).
