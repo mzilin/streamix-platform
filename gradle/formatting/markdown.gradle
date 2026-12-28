@@ -3,7 +3,10 @@ import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.Document
 import org.commonmark.node.Heading
+import org.commonmark.node.Image
+import org.commonmark.node.Node
 import org.commonmark.node.Paragraph
+import org.commonmark.node.Text
 import org.commonmark.parser.IncludeSourceSpans
 import org.commonmark.parser.Parser
 
@@ -22,7 +25,6 @@ buildscript {
 class DocumentFormatter {
 
     private static final int BLANK_LINES_BETWEEN_SECTIONS = 1
-    private static final int BLANK_LINES_AT_END_OF_FILE = 1
 
     private static final Parser MARKDOWN_PARSER = Parser.builder()
             .includeSourceSpans(IncludeSourceSpans.BLOCKS)
@@ -52,6 +54,9 @@ class DocumentFormatter {
 
             @Override
             void visit(Paragraph paragraph) {
+                if (!DocumentFormatter.containsProse(paragraph)) {
+                    return
+                }
                 paragraph.sourceSpans.drop(1).each { span ->
                     String previous = lines[span.lineIndex - 1]
                     if (!previous.endsWith('  ') && !previous.endsWith('\\')) {
@@ -77,8 +82,22 @@ class DocumentFormatter {
             }
         }
         trimBlankLines(output)
-        String ending = newline.repeat(BLANK_LINES_AT_END_OF_FILE)
-        return output ? output.join(newline) + newline + ending : ending
+        return output.join(newline) + newline
+    }
+
+    private static boolean containsProse(Node node) {
+        if (node instanceof Image) {
+            return false
+        }
+        if (node instanceof Text) {
+            return !node.literal.isBlank()
+        }
+        for (Node child = node.firstChild; child != null; child = child.next) {
+            if (containsProse(child)) {
+                return true
+            }
+        }
+        return false
     }
 
     private static void trimBlankLines(List<String> lines) {
