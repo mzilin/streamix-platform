@@ -38,13 +38,13 @@ Streamix follows a distributed, domain-oriented microservices architecture guide
 
 | Directory | Purpose |
 | --- | --- |
-| [platform/](platform/) | Independently deployable services providing shared technical capabilities. |
-| [services/](services/) | Independently deployable services providing domain-specific business capabilities. |
-| [libraries/](libraries/README.md) | Shared libraries and communication contracts. |
-| [gradle/](gradle/) | Gradle wrapper, formatting and coverage configuration. |
+| [platform/](platform/) | Independently deployable applications providing shared technical capabilities. |
+| [services/](services/) | Independently deployable applications providing domain-specific business capabilities. |
+| [libraries/](libraries/) | Shared libraries and inter-service communication contracts. |
+| [gradle/](gradle/) | Shared Gradle configuration, formatting and coverage rules. |
 | [local/](local/) | Local development infrastructure and supporting configuration. |
 | `iac/` | Reserved for infrastructure as code. |
-| [docs/](docs/) | Architecture documentation, design decisions and service flows. |
+| [docs/](docs/) | Architecture documentation, engineering standards and development guides. |
 
 ## Service catalog
 
@@ -65,6 +65,16 @@ Streamix services are organized into pillars that represent shared technical cap
 | Accounts | [Session](services/accounts/session/) | User sessions, token lifecycle and device management. |
 | Accounts | [User](services/accounts/user/) | User accounts, authentication and credential management. |
 | Comms | [Email](services/comms/email/) | Email delivery, message templates and email preferences. |
+
+## Documentation
+
+| Document | Description |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Platform architecture and service boundaries. |
+| [Coding standards](docs/coding-standards.md) | Engineering conventions and development standards. |
+| [Library integration](docs/libraries.md) | Shared libraries and communication contracts. |
+| [Local development](docs/guides/local-development.md) | Environment setup, running services and testing. |
+| [CI/CD](docs/guides/ci-cd.md) | Automated builds, testing, coverage and library publishing. |
 
 ## License
 
