@@ -45,8 +45,7 @@ class AccountServiceApplicationTests {
                 () -> context.getBean(AddressService.class),
                 () -> context.getBean(RegistrationService.class),
                 () -> context.getBean(UserAdminService.class),
-                () -> context.getBean(UserService.class)
-        );
+                () -> context.getBean(UserService.class));
     }
 
     @Test
@@ -55,8 +54,7 @@ class AccountServiceApplicationTests {
         assertAll(
                 () -> context.getBean(AddressRepository.class),
                 () -> context.getBean(OutboxEventRepository.class),
-                () -> context.getBean(UserRepository.class)
-        );
+                () -> context.getBean(UserRepository.class));
     }
 
     @Test
@@ -70,8 +68,7 @@ class AccountServiceApplicationTests {
                 () -> context.getBean(UserGrpcService.class),
                 () -> context.getBean(PasswordGrpcClient.class),
                 () -> context.getBean(AccountOutboxService.class),
-                () -> context.getBean(KafkaConsumer.class)
-        );
+                () -> context.getBean(KafkaConsumer.class));
     }
 
     @Test

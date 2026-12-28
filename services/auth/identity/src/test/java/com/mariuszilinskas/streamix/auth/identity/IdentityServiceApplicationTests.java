@@ -53,8 +53,7 @@ class IdentityServiceApplicationTests {
                 () -> context.getBean(RegistrationSetupService.class),
                 () -> context.getBean(ResetTokenService.class),
                 () -> context.getBean(TokenGenerationService.class),
-                () -> context.getBean(UserService.class)
-        );
+                () -> context.getBean(UserService.class));
     }
 
     @Test
@@ -64,8 +63,7 @@ class IdentityServiceApplicationTests {
                 () -> context.getBean(PasswordRepository.class),
                 () -> context.getBean(RegistrationRepository.class),
                 () -> context.getBean(ResetTokenRepository.class),
-                () -> context.getBean(VerificationTokenRepository.class)
-        );
+                () -> context.getBean(VerificationTokenRepository.class));
     }
 
     @Test
@@ -80,8 +78,7 @@ class IdentityServiceApplicationTests {
                 () -> context.getBean(TokenGrpcClient.class),
                 () -> context.getBean(UserGrpcClient.class),
                 () -> context.getBean(IdentityRabbitMqOutboxService.class),
-                () -> context.getBean(KafkaConsumer.class)
-        );
+                () -> context.getBean(KafkaConsumer.class));
     }
 
 }

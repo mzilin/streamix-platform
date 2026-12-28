@@ -38,9 +38,8 @@ public class RegistrationSetupService {
 
     @Transactional
     public void setupAndQueue(UUID operationId) {
-        Registration operation = registrationRepository.lockById(operationId).orElseThrow(
-                () -> new ResourceNotFoundException(Registration.class, "operationId", operationId)
-        );
+        Registration operation = registrationRepository.lockById(operationId)
+                .orElseThrow(() -> new ResourceNotFoundException(Registration.class, "operationId", operationId));
 
         if (operation.getState() == RegistrationState.VERIFICATION_PENDING
                 || operation.getState() == RegistrationState.VERIFIED) {
@@ -61,22 +60,19 @@ public class RegistrationSetupService {
                 tokenHash,
                 operation.getEncryptedFirstName(),
                 operation.getEncryptedEmail(),
-                now.plus(VERIFICATION_TOKEN_TTL)
-        );
+                now.plus(VERIFICATION_TOKEN_TTL));
 
         var emailPayload = new VerificationEmailRequested(
                 userId,
                 operation.getEncryptedFirstName(),
                 operation.getEncryptedEmail(),
-                fieldEncryptionService.encrypt(rawToken)
-        );
+                fieldEncryptionService.encrypt(rawToken));
         rabbitMqOutboxService.save(
                 userId,
                 VerificationEmailRequested.class.getSimpleName(),
                 rabbitMqProperties.exchange(),
                 rabbitMqProperties.routingKeys().platformEmails(),
-                emailPayload
-        );
+                emailPayload);
 
         operation.markVerificationPending(now);
         registrationRepository.save(operation);

@@ -107,8 +107,7 @@ class AuthServiceIntegrationTest {
         var properties = new SecurityProperties(Map.of("auth-identity", key), null);
         var security = new GrpcApiKeyServerInterceptor(
                 new InboundApiKeyServiceImpl(properties),
-                Map.of(method, Set.of("auth-identity"))
-        );
+                Map.of(method, Set.of("auth-identity")));
         var address = new InetSocketAddress("127.0.0.1", 0);
         var server = NettyServerBuilder.forAddress(address).addService(service).intercept(security).build().start();
         var instance = new DefaultServiceInstance(
@@ -117,8 +116,7 @@ class AuthServiceIntegrationTest {
                 "127.0.0.1",
                 8080,
                 false,
-                Map.of("gRPC_port", Integer.toString(server.getPort()))
-        );
+                Map.of("gRPC_port", Integer.toString(server.getPort())));
         when(discovery.getInstances(target)).thenReturn(List.of(instance));
         return server;
     }

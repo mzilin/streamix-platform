@@ -104,8 +104,7 @@ class PasswordServiceImplTest {
                 passwordEncoder,
                 fieldEncryptionService,
                 userGrpcClient,
-                clock
-        );
+                clock);
     }
 
     @Test
@@ -194,8 +193,7 @@ class PasswordServiceImplTest {
                 userId,
                 "encrypted-first-name",
                 "encrypted-email",
-                "encrypted-reset-token"
-        );
+                "encrypted-reset-token");
         when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenReturn(authDetails);
         when(userGrpcClient.getUser(userId)).thenReturn(user);
         when(resetTokenService.createResetToken(userId)).thenReturn(rawToken);
@@ -212,22 +210,19 @@ class PasswordServiceImplTest {
                 PasswordResetEmailRequested.class.getSimpleName(),
                 rabbitMqProperties.exchange(),
                 rabbitMqProperties.routingKeys().platformEmails(),
-                email
-        );
+                email);
     }
 
     @Test
     void skipsPasswordRecoveryForAnUnknownUser() {
         // Arrange
-        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenThrow(
-                CredentialsValidationException.class
-        );
+        when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email()))
+                .thenThrow(CredentialsValidationException.class);
 
         // Act & Assert
         assertThrows(
                 CredentialsValidationException.class,
-                () -> passwordService.requestPasswordRecovery(recoveryRequest)
-        );
+                () -> passwordService.requestPasswordRecovery(recoveryRequest));
 
         // Assert
         verifyNoInteractions(userGrpcClient, resetTokenService, rabbitMqOutboxService);

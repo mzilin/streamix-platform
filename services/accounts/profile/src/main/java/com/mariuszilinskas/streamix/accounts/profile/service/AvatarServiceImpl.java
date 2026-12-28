@@ -28,16 +28,8 @@ public class AvatarServiceImpl implements AvatarService {
     private final S3Service s3Service;
     private final AwsProperties awsProperties;
 
-    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
-            ".jpg",
-            ".jpeg",
-            ".png",
-            ".gif",
-            ".bmp",
-            ".tiff",
-            ".webp",
-            ".svg"
-    );
+    private static final Set<String> ALLOWED_EXTENSIONS = Set
+            .of(".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp", ".svg");
 
     @Override
     @Transactional
@@ -112,8 +104,7 @@ public class AvatarServiceImpl implements AvatarService {
                 "https://%s.s3.%s.amazonaws.com/%s",
                 awsProperties.s3().avatarBucketName(),
                 awsProperties.s3().region(),
-                objectKey
-        );
+                objectKey);
     }
 
     @Override
@@ -152,8 +143,7 @@ public class AvatarServiceImpl implements AvatarService {
     }
 
     private Avatar findAvatarById(UUID avatarId) {
-        return avatarRepository.findById(avatarId).orElseThrow(
-                () -> new ResourceNotFoundException(Avatar.class, "id", avatarId)
-        );
+        return avatarRepository.findById(avatarId)
+                .orElseThrow(() -> new ResourceNotFoundException(Avatar.class, "id", avatarId));
     }
 }

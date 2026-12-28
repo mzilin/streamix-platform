@@ -83,8 +83,7 @@ class RegistrationSetupServiceTest {
                 "US",
                 passwordHash,
                 now.plus(Duration.ofDays(7)),
-                now.minusSeconds(1)
-        );
+                now.minusSeconds(1));
         registration.markAccountCreated(userId, now.minusSeconds(1));
         var routingKeys = new RabbitMqProperties.RoutingKeys("emails");
         rabbitMqProperties = new RabbitMqProperties("streamix", routingKeys);
@@ -96,8 +95,7 @@ class RegistrationSetupServiceTest {
                 tokenGenerationService,
                 fieldEncryptionService,
                 rabbitMqOutboxService,
-                rabbitMqProperties
-        );
+                rabbitMqProperties);
 
         when(registrationRepository.lockById(operationId)).thenReturn(Optional.of(registration));
     }
@@ -109,8 +107,7 @@ class RegistrationSetupServiceTest {
                 userId,
                 encryptedFirstName,
                 encryptedEmail,
-                "encrypted-verification-token"
-        );
+                "encrypted-verification-token");
         when(tokenGenerationService.generateToken()).thenReturn(rawToken);
         when(fieldEncryptionService.encrypt(rawToken)).thenReturn(email.verificationToken());
 
@@ -122,23 +119,16 @@ class RegistrationSetupServiceTest {
                 passwordService,
                 verificationTokenRepository,
                 rabbitMqOutboxService,
-                registrationRepository
-        );
+                registrationRepository);
         order.verify(passwordService).setupPassword(userId, passwordHash);
-        order.verify(verificationTokenRepository).upsert(
-                userId,
-                tokenHash,
-                encryptedFirstName,
-                encryptedEmail,
-                now.plus(Duration.ofHours(24))
-        );
+        order.verify(verificationTokenRepository)
+                .upsert(userId, tokenHash, encryptedFirstName, encryptedEmail, now.plus(Duration.ofHours(24)));
         order.verify(rabbitMqOutboxService).save(
                 userId,
                 VerificationEmailRequested.class.getSimpleName(),
                 rabbitMqProperties.exchange(),
                 rabbitMqProperties.routingKeys().platformEmails(),
-                email
-        );
+                email);
         order.verify(registrationRepository).save(registration);
         assertEquals(RegistrationState.VERIFICATION_PENDING, registration.getState());
         assertEquals(now, registration.getUpdatedAt());
@@ -158,8 +148,7 @@ class RegistrationSetupServiceTest {
                 passwordService,
                 tokenGenerationService,
                 verificationTokenRepository,
-                rabbitMqOutboxService
-        );
+                rabbitMqOutboxService);
         verify(registrationRepository, never()).save(registration);
     }
 
@@ -181,13 +170,8 @@ class RegistrationSetupServiceTest {
     void skipsTheVerificationEmailWhenTokenStorageFails() {
         // Arrange
         when(tokenGenerationService.generateToken()).thenReturn(rawToken);
-        doThrow(DataIntegrityViolationException.class).when(verificationTokenRepository).upsert(
-                userId,
-                tokenHash,
-                encryptedFirstName,
-                encryptedEmail,
-                now.plus(Duration.ofHours(24))
-        );
+        doThrow(DataIntegrityViolationException.class).when(verificationTokenRepository)
+                .upsert(userId, tokenHash, encryptedFirstName, encryptedEmail, now.plus(Duration.ofHours(24)));
 
         // Act & Assert
         assertThrows(DataIntegrityViolationException.class, () -> registrationSetupService.setupAndQueue(operationId));

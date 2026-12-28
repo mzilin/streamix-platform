@@ -55,8 +55,7 @@ public class UserAdminServiceImplTest {
                 "enc:john@example.com",
                 "john-hash",
                 "United Kingdom",
-                createdAt
-        );
+                createdAt);
         user2 = new User(
                 UUID.randomUUID(),
                 UUID.randomUUID(),
@@ -65,14 +64,12 @@ public class UserAdminServiceImplTest {
                 "enc:jane@example.com",
                 "jane-hash",
                 "United Kingdom",
-                createdAt
-        );
+                createdAt);
 
         userAdminService = new UserAdminServiceImp(
                 userRepository,
                 new UserAdminMapper(encryptionService),
-                Clock.fixed(updatedAt, ZoneOffset.UTC)
-        );
+                Clock.fixed(updatedAt, ZoneOffset.UTC));
         user.verifyEmail(createdAt);
         user2.verifyEmail(createdAt);
     }
@@ -83,9 +80,8 @@ public class UserAdminServiceImplTest {
         List<User> users = List.of(user, user2);
 
         when(userRepository.findAll()).thenReturn(users);
-        when(encryptionService.decrypt(anyString())).thenAnswer(
-                invocation -> invocation.<String>getArgument(0).substring(4)
-        );
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring(4));
 
         // Act
         List<UserAdminResponse> response = userAdminService.getUsers();

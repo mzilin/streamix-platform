@@ -89,9 +89,8 @@ public class StreamixGrpcClientAutoConfiguration {
             String address = targets.addresses().getOrDefault(id, discoveryAddress(id));
             requireDiscovery(id, address, discoveryAvailable);
             var authentication = new GrpcApiKeyClientInterceptor(target, keys);
-            var options = ChannelBuilderOptions.defaults().withInterceptors(
-                    List.of(observability, authentication, deadline)
-            );
+            var options = ChannelBuilderOptions.defaults()
+                    .withInterceptors(List.of(observability, authentication, deadline));
             return factory.createChannel(named ? id : address, options);
         });
     }

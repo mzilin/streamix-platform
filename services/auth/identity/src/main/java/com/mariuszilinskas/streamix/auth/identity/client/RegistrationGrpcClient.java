@@ -27,17 +27,14 @@ public class RegistrationGrpcClient {
 
     public AccountRegistrationResponse registerUser(AccountRegistrationRequest request) {
         try {
-            RegisterUserRequest grpcRequest = RegisterUserRequest.newBuilder().setRegistrationId(
-                    request.registrationId().toString()
-            ).setFirstName(request.firstName()).setLastName(request.lastName()).setEmail(request.email()).setCountry(
-                    request.country()
-            ).build();
+            RegisterUserRequest grpcRequest = RegisterUserRequest.newBuilder()
+                    .setRegistrationId(request.registrationId().toString()).setFirstName(request.firstName())
+                    .setLastName(request.lastName()).setEmail(request.email()).setCountry(request.country()).build();
             RegisterUserResponse response = stub.registerUser(grpcRequest);
             return new AccountRegistrationResponse(
                     UUID.fromString(response.getUserId()),
                     response.getEmail(),
-                    response.getFirstName()
-            );
+                    response.getFirstName());
         } catch (StatusRuntimeException ex) {
             if (ex.getStatus().getCode() == Status.Code.ALREADY_EXISTS) {
                 throw new DuplicateRegistrationException();

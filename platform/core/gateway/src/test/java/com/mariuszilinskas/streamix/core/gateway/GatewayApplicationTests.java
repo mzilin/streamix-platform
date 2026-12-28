@@ -34,8 +34,7 @@ class GatewayApplicationTests {
         assertAll(
                 () -> context.getBean(SecurityConfig.class),
                 () -> context.getBean(AuthenticationFilter.class),
-                () -> context.getBean(JwtService.class)
-        );
+                () -> context.getBean(JwtService.class));
     }
 
 }

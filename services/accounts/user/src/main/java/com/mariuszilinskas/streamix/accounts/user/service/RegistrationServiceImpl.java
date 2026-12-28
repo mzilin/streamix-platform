@@ -39,10 +39,8 @@ public class RegistrationServiceImpl implements RegistrationService {
         String hash = deterministicHashService.hash(request.email());
         try {
             return transactions.execute(
-                    status -> userRepository.findByRegistrationId(request.registrationId()).map(
-                            user -> replay(user, hash)
-                    ).orElseGet(() -> createNewUser(request))
-            );
+                    status -> userRepository.findByRegistrationId(request.registrationId())
+                            .map(user -> replay(user, hash)).orElseGet(() -> createNewUser(request)));
         } catch (DataIntegrityViolationException | RegistrationConflictException conflict) {
             // Read the winner only after the losing transaction has rolled back.
             var winner = userRepository.findByRegistrationId(request.registrationId());
@@ -74,14 +72,12 @@ public class RegistrationServiceImpl implements RegistrationService {
                 fieldEncryptionService.encrypt(request.email()),
                 fieldEncryptionService.encrypt(request.firstName()),
                 fieldEncryptionService.encrypt(request.lastName()),
-                request.country()
-        );
+                request.country());
         outboxService.save(
                 user.id(),
                 UserRegistered.class.getSimpleName(),
                 kafkaProperties.topics().userRegistered(),
-                userPayload
-        );
+                userPayload);
 
         var response = new InternalRegistrationResponse(user.id());
         return new RegistrationResult(response, true);

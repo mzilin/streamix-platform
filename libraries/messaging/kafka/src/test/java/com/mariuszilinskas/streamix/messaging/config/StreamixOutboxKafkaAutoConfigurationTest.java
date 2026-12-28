@@ -13,16 +13,14 @@ import static org.mockito.Mockito.mock;
 class StreamixOutboxKafkaAutoConfigurationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
-            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class, StreamixOutboxKafkaAutoConfiguration.class)
-    );
+            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class, StreamixOutboxKafkaAutoConfiguration.class));
 
     @Test
     @SuppressWarnings("unchecked")
     void registersKafkaOutboxPublisher_whenOutboxKafkaTemplatePresent() {
         // Act & Assert
-        contextRunner.withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class)).run(
-                context -> assertThat(context).hasSingleBean(KafkaOutboxPublisher.class)
-        );
+        contextRunner.withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
+                .run(context -> assertThat(context).hasSingleBean(KafkaOutboxPublisher.class));
     }
 
     @Test
@@ -38,21 +36,18 @@ class StreamixOutboxKafkaAutoConfigurationTest {
         KafkaOutboxPublisher custom = mock(KafkaOutboxPublisher.class);
 
         // Act & Assert
-        contextRunner.withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class)).withBean(
-                KafkaOutboxPublisher.class,
-                () -> custom
-        ).run(context -> {
-            assertThat(context).hasSingleBean(KafkaOutboxPublisher.class);
-            assertThat(context.getBean(KafkaOutboxPublisher.class)).isSameAs(custom);
-        });
+        contextRunner.withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
+                .withBean(KafkaOutboxPublisher.class, () -> custom).run(context -> {
+                    assertThat(context).hasSingleBean(KafkaOutboxPublisher.class);
+                    assertThat(context.getBean(KafkaOutboxPublisher.class)).isSameAs(custom);
+                });
     }
 
     @Test
     void registersOutboxKafkaTemplate_whenKafkaPropertiesPresent() {
         // Act & Assert
-        contextRunner.withBean(KafkaProperties.class, KafkaProperties::new).run(
-                context -> assertThat(context).hasBean("outboxKafkaTemplate")
-        );
+        contextRunner.withBean(KafkaProperties.class, KafkaProperties::new)
+                .run(context -> assertThat(context).hasBean("outboxKafkaTemplate"));
     }
 
     @Test
@@ -68,26 +63,19 @@ class StreamixOutboxKafkaAutoConfigurationTest {
         KafkaTemplate<String, byte[]> custom = mock(KafkaTemplate.class);
 
         // Act & Assert
-        contextRunner.withBean(KafkaProperties.class, KafkaProperties::new).withBean(
-                "outboxKafkaTemplate",
-                KafkaTemplate.class,
-                () -> custom
-        ).run(context -> {
-            assertThat(context).hasBean("outboxKafkaTemplate");
-            assertThat(context.getBean("outboxKafkaTemplate", KafkaTemplate.class)).isSameAs(custom);
-        });
+        contextRunner.withBean(KafkaProperties.class, KafkaProperties::new)
+                .withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> custom).run(context -> {
+                    assertThat(context).hasBean("outboxKafkaTemplate");
+                    assertThat(context.getBean("outboxKafkaTemplate", KafkaTemplate.class)).isSameAs(custom);
+                });
     }
 
     @Test
     void usesConfiguredPublishTimeout() {
         // Act & Assert
-        contextRunner.withBean(
-                "outboxKafkaTemplate",
-                KafkaTemplate.class,
-                () -> mock(KafkaTemplate.class)
-        ).withPropertyValues("streamix.outbox.relay.kafka.publish-timeout-ms=3000").run(
-                context -> assertThat(context).hasSingleBean(KafkaOutboxPublisher.class)
-        );
+        contextRunner.withBean("outboxKafkaTemplate", KafkaTemplate.class, () -> mock(KafkaTemplate.class))
+                .withPropertyValues("streamix.outbox.relay.kafka.publish-timeout-ms=3000")
+                .run(context -> assertThat(context).hasSingleBean(KafkaOutboxPublisher.class));
     }
 
 }

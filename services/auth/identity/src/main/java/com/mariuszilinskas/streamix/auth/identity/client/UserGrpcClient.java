@@ -55,9 +55,8 @@ public class UserGrpcClient {
 
     private AuthDetails toAuthDetails(AuthDetailsResponse response) {
         List<UserRole> roles = response.getRolesList().stream().map(UserGrpcClient::toJavaRole).toList();
-        List<UserAuthority> authorities = response.getAuthoritiesList().stream().map(
-                UserGrpcClient::toJavaAuthority
-        ).toList();
+        List<UserAuthority> authorities = response.getAuthoritiesList().stream().map(UserGrpcClient::toJavaAuthority)
+                .toList();
         UserStatus status = toJavaStatus(response.getStatus());
         return new AuthDetails(UUID.fromString(response.getUserId()), roles, authorities, status);
     }

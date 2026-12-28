@@ -72,9 +72,8 @@ public class UserAdminServiceImp implements UserAdminService {
     }
 
     private User findUserById(UUID userId) {
-        return userRepository.findById(userId).orElseThrow(
-                () -> new ResourceNotFoundException(User.class, "id", userId)
-        );
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(User.class, "id", userId));
     }
 
 }

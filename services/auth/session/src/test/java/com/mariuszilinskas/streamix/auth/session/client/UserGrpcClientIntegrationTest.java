@@ -57,12 +57,11 @@ class UserGrpcClientIntegrationTest {
                 userId,
                 List.of(UserRole.USER, UserRole.ADMIN),
                 List.of(UserAuthority.MANAGE_SETTINGS),
-                UserStatus.ACTIVE
-        );
+                UserStatus.ACTIVE);
         downstreamStatus = Status.OK;
-        var reply = AuthDetailsResponse.newBuilder().setUserId(userId.toString()).addRoles(USER_ROLE_USER).addRoles(
-                USER_ROLE_ADMIN
-        ).addAuthorities(USER_AUTHORITY_MANAGE_SETTINGS).setStatus(USER_STATUS_ACTIVE).build();
+        var reply = AuthDetailsResponse.newBuilder().setUserId(userId.toString()).addRoles(USER_ROLE_USER)
+                .addRoles(USER_ROLE_ADMIN).addAuthorities(USER_AUTHORITY_MANAGE_SETTINGS).setStatus(USER_STATUS_ACTIVE)
+                .build();
         var account = new UserServiceGrpc.UserServiceImplBase() {
 
             @Override
@@ -83,9 +82,8 @@ class UserGrpcClientIntegrationTest {
                 respond(observer, reply);
             }
         };
-        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(
-                account
-        ).build().start();
+        server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0)).addService(account).build()
+                .start();
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         client = new UserGrpcClient(UserServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5, SECONDS));
     }
@@ -136,8 +134,7 @@ class UserGrpcClientIntegrationTest {
     private static Stream<Arguments> lookupFailures() {
         return Stream.of(
                 arguments(Status.NOT_FOUND, ResourceNotFoundException.class),
-                arguments(Status.UNAVAILABLE, UserRetrievalException.class)
-        );
+                arguments(Status.UNAVAILABLE, UserRetrievalException.class));
     }
 
     private void respond(StreamObserver<AuthDetailsResponse> observer, AuthDetailsResponse reply) {

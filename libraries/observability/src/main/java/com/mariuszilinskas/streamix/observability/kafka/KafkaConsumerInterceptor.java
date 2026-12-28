@@ -31,9 +31,8 @@ public final class KafkaConsumerInterceptor implements RecordInterceptor<Object,
     ) {
         previousContextHolder.set(MDC.getCopyOfContextMap());
 
-        String correlationId = LogContextManager.resolveCorrelationId(
-                headerValue(record, Headers.CORRELATION_ID_HEADER)
-        );
+        String correlationId = LogContextManager
+                .resolveCorrelationId(headerValue(record, Headers.CORRELATION_ID_HEADER));
         String userId = headerValue(record, Headers.USER_ID_HEADER);
 
         LogContextManager.put(LogContext.MDC_CORRELATION_ID, correlationId);

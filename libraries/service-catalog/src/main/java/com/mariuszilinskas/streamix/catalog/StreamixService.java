@@ -24,9 +24,8 @@ public enum StreamixService {
     STREAMING_PLAYBACK("streaming-playback", STREAMING),
     STREAMING_WATCH_HISTORY("streaming-watch-history", STREAMING);
 
-    private static final Map<String, StreamixService> BY_ID = Arrays.stream(values()).collect(
-            Collectors.toUnmodifiableMap(StreamixService::id, Function.identity())
-    );
+    private static final Map<String, StreamixService> BY_ID = Arrays.stream(values())
+            .collect(Collectors.toUnmodifiableMap(StreamixService::id, Function.identity()));
 
     private final String id;
     private final StreamixCluster cluster;

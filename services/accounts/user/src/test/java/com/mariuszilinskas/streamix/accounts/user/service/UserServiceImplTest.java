@@ -71,8 +71,7 @@ public class UserServiceImplTest {
                 "enc:" + email,
                 emailHash,
                 "United Kingdom",
-                createdAt
-        );
+                createdAt);
 
         userService = new UserServiceImpl(
                 userRepository,
@@ -80,8 +79,7 @@ public class UserServiceImplTest {
                 encryptionService,
                 deterministicHashService,
                 new UserMapper(encryptionService),
-                Clock.fixed(updatedAt, ZoneOffset.UTC)
-        );
+                Clock.fixed(updatedAt, ZoneOffset.UTC));
     }
 
     @Test
@@ -352,8 +350,7 @@ public class UserServiceImplTest {
         // Act & Assert
         assertThrows(
                 ResourceNotFoundException.class,
-                () -> userService.getUserAuthDetailsByEmail(nonExistentUserEmail)
-        );
+                () -> userService.getUserAuthDetailsByEmail(nonExistentUserEmail));
 
         // Assert
         verify(userRepository, times(1)).findByEmailHash(nonExistentEmailHash);
@@ -400,15 +397,13 @@ public class UserServiceImplTest {
     }
 
     private void stubEncryption() {
-        when(encryptionService.encrypt(anyString())).thenAnswer(
-                invocation -> "enc:" + invocation.<String>getArgument(0)
-        );
+        when(encryptionService.encrypt(anyString()))
+                .thenAnswer(invocation -> "enc:" + invocation.<String>getArgument(0));
     }
 
     private void stubDecryption() {
-        when(encryptionService.decrypt(anyString())).thenAnswer(
-                invocation -> invocation.<String>getArgument(0).substring("enc:".length())
-        );
+        when(encryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> invocation.<String>getArgument(0).substring("enc:".length()));
     }
 
 }

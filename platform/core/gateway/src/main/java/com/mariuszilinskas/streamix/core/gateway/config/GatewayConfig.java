@@ -44,10 +44,8 @@ public class GatewayConfig {
 
     private void registerRootRoute(RouteLocatorBuilder.Builder routes) {
         routes.route(
-                route -> route.path("/").filters(filters -> filters.redirect(302, frontendProperties.baseUrl())).uri(
-                        frontendProperties.baseUrl()
-                )
-        );
+                route -> route.path("/").filters(filters -> filters.redirect(302, frontendProperties.baseUrl()))
+                        .uri(frontendProperties.baseUrl()));
     }
 
     private void registerServiceRoute(RouteLocatorBuilder.Builder routes, RouteDefinition route) {
@@ -58,10 +56,9 @@ public class GatewayConfig {
         String serviceUri = "lb://" + route.service().id();
 
         routes.route(
-                builder -> builder.path(prefix + "/**").filters(
-                        filters -> applyServiceFilters(filters, pathPattern, route.service())
-                ).uri(serviceUri)
-        );
+                builder -> builder.path(prefix + "/**")
+                        .filters(filters -> applyServiceFilters(filters, pathPattern, route.service()))
+                        .uri(serviceUri));
     }
 
     private GatewayFilterSpec applyServiceFilters(
@@ -69,16 +66,14 @@ public class GatewayConfig {
             String pathPattern,
             StreamixService target
     ) {
-        return filters.rewritePath(pathPattern, "/${segment}").filter(serviceCredentials(target)).filter(
-                responseTimeFilter()
-        );
+        return filters.rewritePath(pathPattern, "/${segment}").filter(serviceCredentials(target))
+                .filter(responseTimeFilter());
     }
 
     // Keep the key out of route filter descriptions exposed by actuator.
     private GatewayFilter serviceCredentials(StreamixService target) {
         return (exchange, chain) -> chain.filter(
-                exchange.mutate().request(request -> request.headers(headers -> keys.apply(target, headers))).build()
-        );
+                exchange.mutate().request(request -> request.headers(headers -> keys.apply(target, headers))).build());
     }
 
     private GatewayFilter responseTimeFilter() {

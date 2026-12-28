@@ -34,9 +34,8 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             StreamObserver<AuthDetailsResponse> responseObserver
     ) {
         if (request.getEmail().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("email" + CANNOT_BE_BLANK).asRuntimeException()
-            );
+            responseObserver
+                    .onError(Status.INVALID_ARGUMENT.withDescription("email" + CANNOT_BE_BLANK).asRuntimeException());
             return;
         }
 
@@ -58,9 +57,8 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             StreamObserver<AuthDetailsResponse> responseObserver
     ) {
         if (request.getUserId().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException()
-            );
+            responseObserver
+                    .onError(Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException());
             return;
         }
 
@@ -68,9 +66,8 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
         try {
             userId = UUID.fromString(request.getUserId());
         } catch (IllegalArgumentException e) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException()
-            );
+            responseObserver
+                    .onError(Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException());
             return;
         }
 
@@ -89,9 +86,8 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     @Override
     public void getUser(GetUserRequest request, StreamObserver<UserResponse> responseObserver) {
         if (request.getUserId().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException()
-            );
+            responseObserver
+                    .onError(Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException());
             return;
         }
 
@@ -99,17 +95,15 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
         try {
             userId = UUID.fromString(request.getUserId());
         } catch (IllegalArgumentException e) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException()
-            );
+            responseObserver
+                    .onError(Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException());
             return;
         }
 
         try {
             var dto = userService.getUser(userId);
-            var response = UserResponse.newBuilder().setFirstName(dto.firstName()).setLastName(dto.lastName()).setEmail(
-                    dto.email()
-            ).build();
+            var response = UserResponse.newBuilder().setFirstName(dto.firstName()).setLastName(dto.lastName())
+                    .setEmail(dto.email()).build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
         } catch (ResourceNotFoundException e) {
@@ -121,11 +115,10 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     }
 
     private AuthDetailsResponse toProto(com.mariuszilinskas.streamix.accounts.user.dto.AuthDetailsResponse dto) {
-        return AuthDetailsResponse.newBuilder().setUserId(dto.userId().toString()).addAllRoles(
-                dto.roles().stream().map(this::toProtoRole).toList()
-        ).addAllAuthorities(dto.authorities().stream().map(this::toProtoAuthority).toList()).setStatus(
-                toProtoStatus(dto.status())
-        ).build();
+        return AuthDetailsResponse.newBuilder().setUserId(dto.userId().toString())
+                .addAllRoles(dto.roles().stream().map(this::toProtoRole).toList())
+                .addAllAuthorities(dto.authorities().stream().map(this::toProtoAuthority).toList())
+                .setStatus(toProtoStatus(dto.status())).build();
     }
 
     private UserRole toProtoRole(com.mariuszilinskas.streamix.accounts.user.model.UserRole role) {

@@ -10,9 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixRabbitObservabilityAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
-            AutoConfigurations.of(StreamixRabbitObservabilityAutoConfiguration.class)
-    );
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(StreamixRabbitObservabilityAutoConfiguration.class));
 
     @Test
     void registersBothBeans() {
@@ -26,17 +25,14 @@ class StreamixRabbitObservabilityAutoConfigurationTest {
     @Test
     void doesNotRegisterConsumerInterceptorWhenUserProvidesOne() {
         // Act & Assert
-        contextRunner.withBean(
-                RabbitMqConsumerInterceptor.class,
-                () -> new RabbitMqConsumerInterceptor("svc", "test")
-        ).run(context -> assertThat(context).hasSingleBean(RabbitMqConsumerInterceptor.class));
+        contextRunner.withBean(RabbitMqConsumerInterceptor.class, () -> new RabbitMqConsumerInterceptor("svc", "test"))
+                .run(context -> assertThat(context).hasSingleBean(RabbitMqConsumerInterceptor.class));
     }
 
     @Test
     void doesNotRegisterProducerPostProcessorWhenUserProvidesOne() {
         // Act & Assert
-        contextRunner.withBean(RabbitMqProducerPostProcessor.class, RabbitMqProducerPostProcessor::new).run(
-                context -> assertThat(context).hasSingleBean(RabbitMqProducerPostProcessor.class)
-        );
+        contextRunner.withBean(RabbitMqProducerPostProcessor.class, RabbitMqProducerPostProcessor::new)
+                .run(context -> assertThat(context).hasSingleBean(RabbitMqProducerPostProcessor.class));
     }
 }

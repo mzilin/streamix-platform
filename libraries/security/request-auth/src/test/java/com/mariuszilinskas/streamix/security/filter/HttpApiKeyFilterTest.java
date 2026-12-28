@@ -28,8 +28,7 @@ class HttpApiKeyFilterTest {
 
     private final SecurityProperties properties = new SecurityProperties(
             Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", "account-key"),
-            null
-    );
+            null);
     private final HttpApiKeyFilter filter = new HttpApiKeyFilter(new InboundApiKeyServiceImpl(properties));
 
     @Test

@@ -40,14 +40,8 @@ public final class StreamixLoggingWebFilter implements WebFilter, Ordered {
             h.remove(USER_ROLE_HEADER);
         })).build();
 
-        Map<String, String> mdcMap = Map.of(
-                MDC_CORRELATION_ID,
-                correlationId,
-                MDC_SERVICE,
-                serviceName,
-                MDC_ENVIRONMENT,
-                environment
-        );
+        Map<String, String> mdcMap = Map
+                .of(MDC_CORRELATION_ID, correlationId, MDC_SERVICE, serviceName, MDC_ENVIRONMENT, environment);
 
         return chain.filter(mutatedExchange).contextWrite(ctx -> ctx.put(MDC_CONTEXT_KEY, mdcMap));
     }

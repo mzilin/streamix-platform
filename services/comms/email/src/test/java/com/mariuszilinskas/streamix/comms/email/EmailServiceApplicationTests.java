@@ -40,8 +40,7 @@ class EmailServiceApplicationTests {
         assertAll(
                 () -> context.getBean(AwsSesConfig.class),
                 () -> context.getBean(AmazonSimpleEmailService.class),
-                () -> context.getBean(RabbitMQConsumer.class)
-        );
+                () -> context.getBean(RabbitMQConsumer.class));
     }
 
 }

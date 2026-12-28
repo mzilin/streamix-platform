@@ -20,8 +20,7 @@ class OutboxRetryPolicyTest {
             BASE_BACKOFF_MS,
             MAX_BACKOFF_MS,
             FIXED_CLOCK,
-            () -> 1.0
-    );
+            () -> 1.0);
 
     @Test
     void now_returnsClockInstant() {
@@ -79,16 +78,14 @@ class OutboxRetryPolicyTest {
 
     @Test
     void constructor_throwsWhenBaseBackoffIsZero() {
-        assertThatThrownBy(() -> new OutboxRetryPolicy(0L, MAX_BACKOFF_MS, FIXED_CLOCK, () -> 1.0)).isInstanceOf(
-                IllegalArgumentException.class
-        );
+        assertThatThrownBy(() -> new OutboxRetryPolicy(0L, MAX_BACKOFF_MS, FIXED_CLOCK, () -> 1.0))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void constructor_throwsWhenMaxBackoffLessThanBase() {
-        assertThatThrownBy(
-                () -> new OutboxRetryPolicy(BASE_BACKOFF_MS, BASE_BACKOFF_MS - 1, FIXED_CLOCK, () -> 1.0)
-        ).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OutboxRetryPolicy(BASE_BACKOFF_MS, BASE_BACKOFF_MS - 1, FIXED_CLOCK, () -> 1.0))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -112,8 +109,7 @@ class OutboxRetryPolicyTest {
                 BASE_BACKOFF_MS,
                 MAX_BACKOFF_MS,
                 FIXED_CLOCK,
-                () -> Double.NaN
-        );
+                () -> Double.NaN);
 
         // Act & Assert
         assertThatThrownBy(() -> nanJitter.calculateBackoffMs(1)).isInstanceOf(IllegalStateException.class);

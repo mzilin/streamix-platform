@@ -13,15 +13,13 @@ import static org.mockito.Mockito.mock;
 class StreamixOutboxRabbitAutoConfigurationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
-            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class, StreamixOutboxRabbitAutoConfiguration.class)
-    );
+            AutoConfigurations.of(StreamixOutboxAutoConfiguration.class, StreamixOutboxRabbitAutoConfiguration.class));
 
     @Test
     void registersOutboxRabbitTemplate_whenConnectionFactoryPresent() {
         // Act & Assert
-        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).run(
-                context -> assertThat(context).hasBean("outboxRabbitTemplate")
-        );
+        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
+                .run(context -> assertThat(context).hasBean("outboxRabbitTemplate"));
     }
 
     @Test
@@ -33,9 +31,8 @@ class StreamixOutboxRabbitAutoConfigurationTest {
     @Test
     void registersRabbitMqOutboxPublisher_whenOutboxRabbitTemplatePresent() {
         // Act & Assert
-        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).run(
-                context -> assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class)
-        );
+        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
+                .run(context -> assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class));
     }
 
     @Test
@@ -47,9 +44,9 @@ class StreamixOutboxRabbitAutoConfigurationTest {
     @Test
     void usesConfiguredTimeout() {
         // Act & Assert
-        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).withPropertyValues(
-                "streamix.outbox.relay.rabbitmq.confirm-timeout-ms=3000"
-        ).run(context -> assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class));
+        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
+                .withPropertyValues("streamix.outbox.relay.rabbitmq.confirm-timeout-ms=3000")
+                .run(context -> assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class));
     }
 
     @Test
@@ -58,14 +55,11 @@ class StreamixOutboxRabbitAutoConfigurationTest {
         RabbitTemplate customTemplate = mock(RabbitTemplate.class);
 
         // Act & Assert
-        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).withBean(
-                "outboxRabbitTemplate",
-                RabbitTemplate.class,
-                () -> customTemplate
-        ).run(context -> {
-            assertThat(context).hasBean("outboxRabbitTemplate");
-            assertThat(context.getBean("outboxRabbitTemplate", RabbitTemplate.class)).isSameAs(customTemplate);
-        });
+        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
+                .withBean("outboxRabbitTemplate", RabbitTemplate.class, () -> customTemplate).run(context -> {
+                    assertThat(context).hasBean("outboxRabbitTemplate");
+                    assertThat(context.getBean("outboxRabbitTemplate", RabbitTemplate.class)).isSameAs(customTemplate);
+                });
     }
 
     @Test
@@ -74,31 +68,26 @@ class StreamixOutboxRabbitAutoConfigurationTest {
         RabbitMqOutboxPublisher custom = mock(RabbitMqOutboxPublisher.class);
 
         // Act & Assert
-        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).withBean(
-                RabbitMqOutboxPublisher.class,
-                () -> custom
-        ).run(context -> {
-            assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class);
-            assertThat(context.getBean(RabbitMqOutboxPublisher.class)).isSameAs(custom);
-        });
+        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
+                .withBean(RabbitMqOutboxPublisher.class, () -> custom).run(context -> {
+                    assertThat(context).hasSingleBean(RabbitMqOutboxPublisher.class);
+                    assertThat(context.getBean(RabbitMqOutboxPublisher.class)).isSameAs(custom);
+                });
     }
 
     @Test
     void doesNotRegisterSharedRabbitTemplateCustomizer() {
         // Act & Assert
         contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).run(
-                context -> assertThat(context).doesNotHaveBean(
-                        org.springframework.boot.amqp.autoconfigure.RabbitTemplateCustomizer.class
-                )
-        );
+                context -> assertThat(context)
+                        .doesNotHaveBean(org.springframework.boot.amqp.autoconfigure.RabbitTemplateCustomizer.class));
     }
 
     @Test
     void registersRabbitPublisherConfigurationCheck_whenConnectionFactoryPresent() {
         // Act & Assert
-        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class)).run(
-                context -> assertThat(context).hasBean("rabbitPublisherConfigurationCheck")
-        );
+        contextRunner.withBean(ConnectionFactory.class, () -> mock(ConnectionFactory.class))
+                .run(context -> assertThat(context).hasBean("rabbitPublisherConfigurationCheck"));
     }
 
     @Test

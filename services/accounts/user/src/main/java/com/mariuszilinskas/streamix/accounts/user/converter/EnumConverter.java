@@ -37,9 +37,8 @@ public abstract class EnumConverter<E extends Enum<E>> implements AttributeConve
             return Set.of();
         }
 
-        return Arrays.stream(dbData.split(",")).map(String::trim).map(name -> Enum.valueOf(enumType, name)).collect(
-                Collectors.toUnmodifiableSet()
-        );
+        return Arrays.stream(dbData.split(",")).map(String::trim).map(name -> Enum.valueOf(enumType, name))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
 }

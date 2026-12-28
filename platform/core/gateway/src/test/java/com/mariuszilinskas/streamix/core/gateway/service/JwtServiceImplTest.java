@@ -93,8 +93,7 @@ public class JwtServiceImplTest {
                 "roles",
                 List.of(UserRole.USER.name(), UserRole.ADMIN.name()),
                 "authorities",
-                List.of(UserAuthority.MANAGE_SETTINGS.name())
-        );
+                List.of(UserAuthority.MANAGE_SETTINGS.name()));
 
         // Act
         List<String> roles = jwtService.safelyExtractListFromClaims(claims, "roles");

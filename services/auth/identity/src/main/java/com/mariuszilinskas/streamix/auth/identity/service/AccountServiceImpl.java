@@ -67,10 +67,8 @@ public class AccountServiceImpl implements AccountService {
 
     private static final String GENERIC_RESPONSE = "Registration initiated. Check your email.";
 
-    private static final List<RegistrationState> UNCONFIRMED_STATES = List.of(
-            RegistrationState.INITIATED,
-            RegistrationState.FAILED_REQUIRES_RECONCILIATION
-    );
+    private static final List<RegistrationState> UNCONFIRMED_STATES = List
+            .of(RegistrationState.INITIATED, RegistrationState.FAILED_REQUIRES_RECONCILIATION);
 
     @Override
     public RegistrationResponse register(RegistrationRequest request) {
@@ -100,10 +98,8 @@ public class AccountServiceImpl implements AccountService {
     }
 
     private Registration findRegistration(String emailHash) {
-        return registrationRepository.findResumableOrBlocking(
-                emailHash,
-                PageRequest.of(0, 1)
-        ).stream().findFirst().orElse(null);
+        return registrationRepository.findResumableOrBlocking(emailHash, PageRequest.of(0, 1)).stream().findFirst()
+                .orElse(null);
     }
 
     private Registration prepareRegistration(RegistrationRequest request, String emailHash) {
@@ -117,8 +113,7 @@ public class AccountServiceImpl implements AccountService {
                 request.country(),
                 passwordEncoder.encode(request.password()),
                 now.plus(IdentityUtils.OPERATION_TTL),
-                now
-        );
+                now);
     }
 
     private boolean createAccount(Registration registration) {
@@ -127,8 +122,7 @@ public class AccountServiceImpl implements AccountService {
                 fieldEncryptionService.decrypt(registration.getEncryptedFirstName()),
                 fieldEncryptionService.decrypt(registration.getEncryptedLastName()),
                 fieldEncryptionService.decrypt(registration.getEncryptedEmail()),
-                registration.getCountry()
-        );
+                registration.getCountry());
         UUID id = registration.getId();
         AccountRegistrationResponse response;
         try {
@@ -169,9 +163,8 @@ public class AccountServiceImpl implements AccountService {
 
         String tokenHash = TokenHasher.hash(rawToken);
 
-        VerificationToken token = verificationTokenRepository.findByTokenHash(tokenHash).orElseThrow(
-                VerificationTokenValidationException::new
-        );
+        VerificationToken token = verificationTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(VerificationTokenValidationException::new);
 
         Instant now = clock.instant();
 
@@ -185,9 +178,8 @@ public class AccountServiceImpl implements AccountService {
 
         log.info("Verifying email for User [userId: '{}']", userId);
 
-        Registration registration = registrationRepository.findByUserId(userId).orElseThrow(
-                VerificationTokenValidationException::new
-        );
+        Registration registration = registrationRepository.findByUserId(userId)
+                .orElseThrow(VerificationTokenValidationException::new);
 
         registration.markVerified(now);
         registrationRepository.save(registration);
@@ -202,23 +194,20 @@ public class AccountServiceImpl implements AccountService {
                 userId,
                 UserEmailVerified.class.getSimpleName(),
                 kafkaProperties.topics().userEmailVerified(),
-                userEmailVerifiedEvent
-        );
+                userEmailVerifiedEvent);
 
         // Welcome email.
         var welcomeRequest = new WelcomeEmailRequested(
                 userId,
                 fieldEncryptionService.encrypt(firstName),
-                fieldEncryptionService.encrypt(email)
-        );
+                fieldEncryptionService.encrypt(email));
 
         rabbitMqOutboxService.save(
                 userId,
                 WelcomeEmailRequested.class.getSimpleName(),
                 rabbitMqProperties.exchange(),
                 rabbitMqProperties.routingKeys().platformEmails(),
-                welcomeRequest
-        );
+                welcomeRequest);
     }
 
     @Override
@@ -237,8 +226,7 @@ public class AccountServiceImpl implements AccountService {
                 userId,
                 UserDeletionRequested.class.getSimpleName(),
                 kafkaProperties.topics().userDeletionRequested(),
-                event
-        );
+                event);
 
         log.info("Account deletion requested successfully [userId: '{}']", userId);
     }

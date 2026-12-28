@@ -48,8 +48,7 @@ public class AddressServiceImpl implements AddressService {
                 request.county(),
                 request.country(),
                 encrypt(request.postcode()),
-                now
-        );
+                now);
 
         addressRepository.save(address);
 
@@ -88,8 +87,7 @@ public class AddressServiceImpl implements AddressService {
                 request.county(),
                 request.country(),
                 encrypt(request.postcode()),
-                clock.instant()
-        );
+                clock.instant());
 
         return addressMapper.toResponse(address);
     }
@@ -121,9 +119,8 @@ public class AddressServiceImpl implements AddressService {
     }
 
     private Address findAddress(UUID addressId, UUID userId) {
-        return addressRepository.findByIdAndUserId(addressId, userId).orElseThrow(
-                () -> new ResourceNotFoundException(Address.class, "id", addressId)
-        );
+        return addressRepository.findByIdAndUserId(addressId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException(Address.class, "id", addressId));
     }
 
     private String encrypt(String value) {

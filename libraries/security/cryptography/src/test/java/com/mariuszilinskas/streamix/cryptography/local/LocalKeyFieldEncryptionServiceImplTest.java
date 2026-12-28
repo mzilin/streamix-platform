@@ -35,9 +35,8 @@ class LocalKeyFieldEncryptionServiceImplTest {
 
     @Test
     void decrypt_withInvalidBase64_throwsCryptographyException() {
-        assertThatThrownBy(() -> service.decrypt("not-valid-base64!!!")).isInstanceOf(
-                CryptographyException.class
-        ).hasMessage("Invalid Base64 ciphertext");
+        assertThatThrownBy(() -> service.decrypt("not-valid-base64!!!")).isInstanceOf(CryptographyException.class)
+                .hasMessage("Invalid Base64 ciphertext");
     }
 
     @Test
@@ -46,16 +45,14 @@ class LocalKeyFieldEncryptionServiceImplTest {
         String invalidEncryptedValue = Base64.getEncoder().encodeToString(new byte[12]);
 
         // Act & Assert
-        assertThatThrownBy(() -> service.decrypt(invalidEncryptedValue)).isInstanceOf(
-                CryptographyException.class
-        ).hasMessage("Invalid encrypted value");
+        assertThatThrownBy(() -> service.decrypt(invalidEncryptedValue)).isInstanceOf(CryptographyException.class)
+                .hasMessage("Invalid encrypted value");
     }
 
     @Test
     void constructor_withInvalidKey_throwsIllegalArgumentException() {
-        assertThatThrownBy(() -> new LocalKeyFieldEncryptionServiceImpl("not-a-key")).isInstanceOf(
-                IllegalArgumentException.class
-        ).hasMessage("Encryption key must be valid Base64");
+        assertThatThrownBy(() -> new LocalKeyFieldEncryptionServiceImpl("not-a-key"))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Encryption key must be valid Base64");
     }
 
     @Test
@@ -64,9 +61,9 @@ class LocalKeyFieldEncryptionServiceImplTest {
         String invalidKey = Base64.getEncoder().encodeToString(new byte[10]);
 
         // Act & Assert
-        assertThatThrownBy(() -> new LocalKeyFieldEncryptionServiceImpl(invalidKey)).isInstanceOf(
-                IllegalArgumentException.class
-        ).hasMessage("Encryption key must be 128, 192, or 256 bits");
+        assertThatThrownBy(() -> new LocalKeyFieldEncryptionServiceImpl(invalidKey))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Encryption key must be 128, 192, or 256 bits");
     }
 
     @Test

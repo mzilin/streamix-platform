@@ -20,8 +20,7 @@ class RabbitMqEmailContractsTest {
                 UUID.randomUUID(),
                 "encrypted-first-name",
                 "encrypted-email",
-                "encrypted-verification-token"
-        );
+                "encrypted-verification-token");
 
         // Act
         JsonNode json = objectMapper.valueToTree(request);
@@ -46,8 +45,7 @@ class RabbitMqEmailContractsTest {
         WelcomeEmailRequested request = new WelcomeEmailRequested(
                 UUID.randomUUID(),
                 "encrypted-first-name",
-                "encrypted-email"
-        );
+                "encrypted-email");
 
         // Act
         JsonNode json = objectMapper.valueToTree(request);
@@ -73,8 +71,7 @@ class RabbitMqEmailContractsTest {
                 UUID.randomUUID(),
                 "encrypted-first-name",
                 "encrypted-email",
-                "encrypted-reset-token"
-        );
+                "encrypted-reset-token");
 
         // Act
         JsonNode json = objectMapper.valueToTree(request);

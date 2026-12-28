@@ -84,16 +84,14 @@ public class PasswordServiceImpl implements PasswordService {
                 authDetails.userId(),
                 fieldEncryptionService.encrypt(response.firstName()),
                 fieldEncryptionService.encrypt(response.email()),
-                fieldEncryptionService.encrypt(token)
-        );
+                fieldEncryptionService.encrypt(token));
 
         rabbitMqOutboxService.save(
                 authDetails.userId(),
                 PasswordResetEmailRequested.class.getSimpleName(),
                 rabbitMqProperties.exchange(),
                 rabbitMqProperties.routingKeys().platformEmails(),
-                emailRequest
-        );
+                emailRequest);
     }
 
     private UserResponse getUserInfo(UUID userId) {
@@ -104,9 +102,8 @@ public class PasswordServiceImpl implements PasswordService {
     @Transactional
     public void resetPassword(PasswordResetRequest request) {
         UUID userId = resetTokenService.consumeResetToken(request.resetToken());
-        Password password = passwordRepository.findByUserIdForUpdate(userId).orElseGet(
-                () -> new Password(userId, clock.instant())
-        );
+        Password password = passwordRepository.findByUserIdForUpdate(userId)
+                .orElseGet(() -> new Password(userId, clock.instant()));
         updateHashedPassword(password, request.password());
         passwordRepository.save(password);
     }
@@ -116,9 +113,8 @@ public class PasswordServiceImpl implements PasswordService {
     public void updatePassword(UUID userId, PasswordUpdateRequest request) {
         log.info("Updating Password for User [userId: '{}']", userId);
 
-        Password password = passwordRepository.findByUserIdForUpdate(userId).orElseThrow(
-                () -> new ResourceNotFoundException(Password.class, "userId", userId)
-        );
+        Password password = passwordRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(Password.class, "userId", userId));
 
         validatePassword(request.currentPassword(), password);
         updateHashedPassword(password, request.newPassword());

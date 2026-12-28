@@ -32,8 +32,7 @@ class SessionServiceApplicationTests {
                 () -> context.getBean(JwtService.class),
                 () -> context.getBean(RefreshTokenService.class),
                 () -> context.getBean(SessionService.class),
-                () -> context.getBean(UserService.class)
-        );
+                () -> context.getBean(UserService.class));
     }
 
     @Test
@@ -48,8 +47,7 @@ class SessionServiceApplicationTests {
         assertAll(
                 () -> context.getBean(SessionController.class),
                 () -> context.getBean(TokenGrpcService.class),
-                () -> context.getBean(UserGrpcClient.class)
-        );
+                () -> context.getBean(UserGrpcClient.class));
     }
 
 }

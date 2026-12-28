@@ -63,9 +63,8 @@ public class EmailServiceImplTest {
     void setup() {
         when(emailProperties.fromEmail()).thenReturn("noreply@example.com");
         when(templateEngine.process(anyString(), any(Context.class))).thenReturn("Mock template content");
-        when(fieldEncryptionService.decrypt(anyString())).thenAnswer(
-                invocation -> "decrypted-" + invocation.getArgument(0)
-        );
+        when(fieldEncryptionService.decrypt(anyString()))
+                .thenAnswer(invocation -> "decrypted-" + invocation.getArgument(0));
     }
 
     private VerificationEmailRequested createVerificationRequest() {
@@ -120,10 +119,8 @@ public class EmailServiceImplTest {
         // Assert
         ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
 
-        verify(templateEngine, times(1)).process(
-                eq(EmailTemplate.VERIFY_ACCOUNT.getTemplate()),
-                contextCaptor.capture()
-        );
+        verify(templateEngine, times(1))
+                .process(eq(EmailTemplate.VERIFY_ACCOUNT.getTemplate()), contextCaptor.capture());
 
         Context context = contextCaptor.getValue();
 
@@ -131,8 +128,7 @@ public class EmailServiceImplTest {
         assertEquals("decrypted-" + EMAIL, context.getVariable("email"));
         assertEquals(
                 FRONTEND_URL + VERIFY_ACCOUNT_PATH + "?token=decrypted-" + VERIFICATION_TOKEN,
-                context.getVariable("verificationUrl")
-        );
+                context.getVariable("verificationUrl"));
     }
 
     @Test
@@ -221,8 +217,7 @@ public class EmailServiceImplTest {
         // Act & Assert
         EmailSendException exception = assertThrows(
                 EmailSendException.class,
-                () -> emailService.sendWelcomeEmail(request)
-        );
+                () -> emailService.sendWelcomeEmail(request));
 
         assertTrue(exception.getMessage().contains(WelcomeEmailRequested.class.getSimpleName()));
         assertEquals(sesFailure, exception.getCause());
@@ -234,9 +229,8 @@ public class EmailServiceImplTest {
     void sendWelcomeEmail_whenSesFails_persistsFailedLog() {
         // Arrange
         WelcomeEmailRequested request = createWelcomeRequest();
-        doThrow(new AmazonSimpleEmailServiceException("AWS SES Failure")).when(sesClient).sendEmail(
-                any(SendEmailRequest.class)
-        );
+        doThrow(new AmazonSimpleEmailServiceException("AWS SES Failure")).when(sesClient)
+                .sendEmail(any(SendEmailRequest.class));
 
         // Act
         assertThrows(EmailSendException.class, () -> emailService.sendWelcomeEmail(request));
@@ -279,10 +273,8 @@ public class EmailServiceImplTest {
         // Assert
         ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
 
-        verify(templateEngine, times(1)).process(
-                eq(EmailTemplate.RESET_PASSWORD.getTemplate()),
-                contextCaptor.capture()
-        );
+        verify(templateEngine, times(1))
+                .process(eq(EmailTemplate.RESET_PASSWORD.getTemplate()), contextCaptor.capture());
 
         Context context = contextCaptor.getValue();
 
@@ -290,8 +282,7 @@ public class EmailServiceImplTest {
         assertEquals("decrypted-" + EMAIL, context.getVariable("email"));
         assertEquals(
                 FRONTEND_URL + RESET_PASSWORD_PATH + "?token=decrypted-" + RESET_TOKEN,
-                context.getVariable("resetLink")
-        );
+                context.getVariable("resetLink"));
     }
 
     @Test

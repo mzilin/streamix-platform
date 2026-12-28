@@ -99,14 +99,12 @@ final class DiscoveryClientNameResolver extends NameResolver {
                 }
             }
         } catch (RuntimeException ex) {
-            return StatusOr.fromStatus(
-                    Status.UNAVAILABLE.withDescription("Discovery lookup failed for " + serviceName)
-            );
+            return StatusOr
+                    .fromStatus(Status.UNAVAILABLE.withDescription("Discovery lookup failed for " + serviceName));
         }
         if (addresses.isEmpty()) {
-            return StatusOr.fromStatus(
-                    Status.UNAVAILABLE.withDescription("No gRPC instances registered for " + serviceName)
-            );
+            return StatusOr
+                    .fromStatus(Status.UNAVAILABLE.withDescription("No gRPC instances registered for " + serviceName));
         }
         return StatusOr.fromValue(addresses);
     }

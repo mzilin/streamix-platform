@@ -50,8 +50,7 @@ class KafkaOutboxPublisherTest {
                 AVRO_BYTES,
                 JsonNodeFactory.instance.objectNode(),
                 null,
-                Instant.EPOCH
-        );
+                Instant.EPOCH);
     }
 
     @Test
@@ -68,9 +67,8 @@ class KafkaOutboxPublisherTest {
     void publish_brokerAcknowledges_completesNormally() throws Exception {
         // Arrange
         @SuppressWarnings("unchecked")
-        CompletableFuture<SendResult<String, byte[]>> future = CompletableFuture.completedFuture(
-                mock(SendResult.class)
-        );
+        CompletableFuture<SendResult<String, byte[]>> future = CompletableFuture
+                .completedFuture(mock(SendResult.class));
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
         // Act & Assert
@@ -85,9 +83,8 @@ class KafkaOutboxPublisherTest {
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
         // Act & Assert
-        assertThatThrownBy(() -> publisher.publish(event())).isInstanceOf(
-                OutboxPublicationException.class
-        ).hasMessageContaining("broker unavailable");
+        assertThatThrownBy(() -> publisher.publish(event())).isInstanceOf(OutboxPublicationException.class)
+                .hasMessageContaining("broker unavailable");
     }
 
     @Test
@@ -95,20 +92,16 @@ class KafkaOutboxPublisherTest {
         // Arrange
         TestOutboxEvent event = event();
         @SuppressWarnings("unchecked")
-        CompletableFuture<SendResult<String, byte[]>> future = CompletableFuture.completedFuture(
-                mock(SendResult.class)
-        );
+        CompletableFuture<SendResult<String, byte[]>> future = CompletableFuture
+                .completedFuture(mock(SendResult.class));
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
         // Act
         publisher.publish(event);
 
         // Assert
-        verify(kafkaTemplate).send(
-                eq(event.getTopic()),
-                eq(event.getAggregateId().toString()),
-                eq(event.getPayloadBytes())
-        );
+        verify(kafkaTemplate)
+                .send(eq(event.getTopic()), eq(event.getAggregateId().toString()), eq(event.getPayloadBytes()));
     }
 
     @Test
@@ -117,9 +110,8 @@ class KafkaOutboxPublisherTest {
         TestOutboxEvent event = event();
         byte[] originalPayload = event.getPayloadBytes();
         @SuppressWarnings("unchecked")
-        CompletableFuture<SendResult<String, byte[]>> future = CompletableFuture.completedFuture(
-                mock(SendResult.class)
-        );
+        CompletableFuture<SendResult<String, byte[]>> future = CompletableFuture
+                .completedFuture(mock(SendResult.class));
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
         // Act
@@ -137,9 +129,8 @@ class KafkaOutboxPublisherTest {
         when(kafkaTemplate.send(anyString(), anyString(), any(byte[].class))).thenReturn(future);
 
         // Act & Assert
-        assertThatThrownBy(() -> shortTimeoutPublisher.publish(event())).isInstanceOf(
-                OutboxPublicationException.class
-        ).hasMessageContaining("timed out");
+        assertThatThrownBy(() -> shortTimeoutPublisher.publish(event())).isInstanceOf(OutboxPublicationException.class)
+                .hasMessageContaining("timed out");
     }
 
     @Test

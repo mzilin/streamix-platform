@@ -27,9 +27,7 @@ public final class InboundApiKeyServiceImpl implements InboundApiKeyService {
         expectedKeys = properties.inboundKeys().entrySet().stream().collect(
                 Collectors.toUnmodifiableMap(
                         Map.Entry::getKey,
-                        entry -> entry.getValue().getBytes(StandardCharsets.UTF_8)
-                )
-        );
+                        entry -> entry.getValue().getBytes(StandardCharsets.UTF_8)));
     }
 
     @Override

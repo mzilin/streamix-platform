@@ -47,8 +47,7 @@ public class AddressMapperTest {
                 "County",
                 "Country",
                 "enc:AB12 3CD",
-                createdAt
-        );
+                createdAt);
     }
 
     @Test
@@ -89,8 +88,7 @@ public class AddressMapperTest {
                 null,
                 "Country",
                 "enc:AB12 3CD",
-                createdAt
-        );
+                createdAt);
 
         stubDecryption();
 
@@ -122,8 +120,7 @@ public class AddressMapperTest {
                 null,
                 "Country",
                 "enc:AB12 3CD",
-                updatedAt
-        );
+                updatedAt);
 
         when(encryptionService.decrypt(anyString())).thenAnswer(invocation -> {
             String encrypted = invocation.getArgument(0);

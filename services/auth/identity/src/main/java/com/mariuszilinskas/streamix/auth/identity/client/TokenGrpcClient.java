@@ -25,11 +25,11 @@ public class TokenGrpcClient {
 
     public TokenIssueResponse issueTokens(AuthDetails authDetails) {
         try {
-            IssueTokensRequest request = IssueTokensRequest.newBuilder().setUserId(
-                    authDetails.userId().toString()
-            ).addAllRoles(authDetails.roles().stream().map(TokenGrpcClient::toProtoRole).toList()).addAllAuthorities(
-                    authDetails.authorities().stream().map(TokenGrpcClient::toProtoAuthority).toList()
-            ).setStatus(toProtoStatus(authDetails.status())).build();
+            IssueTokensRequest request = IssueTokensRequest.newBuilder().setUserId(authDetails.userId().toString())
+                    .addAllRoles(authDetails.roles().stream().map(TokenGrpcClient::toProtoRole).toList())
+                    .addAllAuthorities(
+                            authDetails.authorities().stream().map(TokenGrpcClient::toProtoAuthority).toList())
+                    .setStatus(toProtoStatus(authDetails.status())).build();
             IssueTokensResponse response = stub.issueTokens(request);
             return new TokenIssueResponse(response.getAccessToken(), response.getRefreshToken());
         } catch (StatusRuntimeException ex) {

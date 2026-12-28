@@ -24,65 +24,56 @@ class StreamixSecurityAutoConfigurationTest {
                     SecurityAutoConfiguration.class,
                     ServletWebSecurityAutoConfiguration.class,
                     StreamixApiKeyAutoConfiguration.class,
-                    StreamixSecurityAutoConfiguration.class
-            )
-    ).withPropertyValues(
-            "spring.application.name=auth-identity",
-            "streamix.security.inbound-keys.core-gateway=gateway-test"
-    );
+                    StreamixSecurityAutoConfiguration.class))
+            .withPropertyValues(
+                    "spring.application.name=auth-identity",
+                    "streamix.security.inbound-keys.core-gateway=gateway-test");
 
     @Test
     void registersApiKeyServicesAndServletFilter() {
         // Act & Assert
         contextRunner.run(
-                context -> assertThat(context).hasSingleBean(HttpApiKeyFilter.class).hasSingleBean(
-                        InboundApiKeyServiceImpl.class
-                ).hasSingleBean(OutboundApiKeyServiceImpl.class)
-        );
+                context -> assertThat(context).hasSingleBean(HttpApiKeyFilter.class)
+                        .hasSingleBean(InboundApiKeyServiceImpl.class).hasSingleBean(OutboundApiKeyServiceImpl.class));
     }
 
     @Test
     void rejectsUnregisteredApplicationName() {
         // Act & Assert
-        contextRunner.withPropertyValues("spring.application.name=unknown").run(
-                context -> assertThat(context).hasFailed()
-        );
+        contextRunner.withPropertyValues("spring.application.name=unknown")
+                .run(context -> assertThat(context).hasFailed());
     }
 
     @Test
     void servletRejectsBlankInboundKey() {
         // Act & Assert
-        contextRunner.withPropertyValues("streamix.security.inbound-keys.core-gateway=").run(
-                context -> assertThat(context).hasFailed()
-        );
+        contextRunner.withPropertyValues("streamix.security.inbound-keys.core-gateway=")
+                .run(context -> assertThat(context).hasFailed());
     }
 
     @Test
     void outboundOnlyCallerDoesNotRequireInboundKeysOrServletFilters() {
         // Act & Assert
         new ApplicationContextRunner().withConfiguration(
-                AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class, StreamixSecurityAutoConfiguration.class)
-        ).withPropertyValues(
-                "spring.application.name=core-gateway",
-                "streamix.security.outbound-keys.auth-identity=auth-test"
-        ).run(context -> {
-            assertThat(context).doesNotHaveBean(HttpApiKeyFilter.class);
-            var keys = context.getBean(OutboundApiKeyServiceImpl.class);
-            assertThat(keys.getApiKey(AUTH_IDENTITY)).isEqualTo("auth-test");
-        });
+                AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class, StreamixSecurityAutoConfiguration.class))
+                .withPropertyValues(
+                        "spring.application.name=core-gateway",
+                        "streamix.security.outbound-keys.auth-identity=auth-test")
+                .run(context -> {
+                    assertThat(context).doesNotHaveBean(HttpApiKeyFilter.class);
+                    var keys = context.getBean(OutboundApiKeyServiceImpl.class);
+                    assertThat(keys.getApiKey(AUTH_IDENTITY)).isEqualTo("auth-test");
+                });
     }
 
     @Test
     void respectsCustomFiltersAndKeyServices() {
         // Act & Assert
-        contextRunner.withBean(HttpApiKeyFilter.class, () -> mock(HttpApiKeyFilter.class)).withBean(
-                InboundApiKeyService.class,
-                () -> mock(InboundApiKeyService.class)
-        ).withBean(OutboundApiKeyServiceImpl.class, () -> mock(OutboundApiKeyServiceImpl.class)).run(
-                context -> assertThat(context).hasSingleBean(InboundApiKeyService.class).hasSingleBean(
-                        OutboundApiKeyServiceImpl.class
-                ).hasSingleBean(HttpApiKeyFilter.class)
-        );
+        contextRunner.withBean(HttpApiKeyFilter.class, () -> mock(HttpApiKeyFilter.class))
+                .withBean(InboundApiKeyService.class, () -> mock(InboundApiKeyService.class))
+                .withBean(OutboundApiKeyServiceImpl.class, () -> mock(OutboundApiKeyServiceImpl.class)).run(
+                        context -> assertThat(context).hasSingleBean(InboundApiKeyService.class)
+                                .hasSingleBean(OutboundApiKeyServiceImpl.class).hasSingleBean(HttpApiKeyFilter.class));
     }
 
     @Test
@@ -94,9 +85,8 @@ class StreamixSecurityAutoConfigurationTest {
     @Test
     void doesNotRegisterRoleAuthenticationFilterWhenBeanAlreadyExists() {
         // Act & Assert
-        contextRunner.withBean(RoleAuthenticationFilter.class, RoleAuthenticationFilter::new).run(
-                context -> assertThat(context).hasSingleBean(RoleAuthenticationFilter.class)
-        );
+        contextRunner.withBean(RoleAuthenticationFilter.class, RoleAuthenticationFilter::new)
+                .run(context -> assertThat(context).hasSingleBean(RoleAuthenticationFilter.class));
     }
 
     @Test
@@ -108,9 +98,8 @@ class StreamixSecurityAutoConfigurationTest {
     @Test
     void doesNotRegisterSecurityFilterChainWhenBeanAlreadyExists() {
         // Act & Assert
-        contextRunner.withBean(SecurityFilterChain.class, () -> mock(SecurityFilterChain.class)).run(
-                context -> assertThat(context).hasSingleBean(SecurityFilterChain.class)
-        );
+        contextRunner.withBean(SecurityFilterChain.class, () -> mock(SecurityFilterChain.class))
+                .run(context -> assertThat(context).hasSingleBean(SecurityFilterChain.class));
     }
 
 }

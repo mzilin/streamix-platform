@@ -46,18 +46,11 @@ public class EmailServiceImpl implements EmailService {
         EmailDetails details = decryptEmailDetails(request.firstName(), request.email());
         String verificationToken = fieldEncryptionService.decrypt(request.verificationToken());
 
-        String verificationUrl = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl()).path(
-                VERIFY_ACCOUNT_PATH
-        ).queryParam("token", verificationToken).build().encode().toUriString();
+        String verificationUrl = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl())
+                .path(VERIFY_ACCOUNT_PATH).queryParam("token", verificationToken).build().encode().toUriString();
 
-        Map<String, Object> model = Map.of(
-                "firstName",
-                details.firstName(),
-                "email",
-                details.email(),
-                "verificationUrl",
-                verificationUrl
-        );
+        Map<String, Object> model = Map
+                .of("firstName", details.firstName(), "email", details.email(), "verificationUrl", verificationUrl);
 
         String body = buildEmail(EmailTemplate.VERIFY_ACCOUNT, model);
 
@@ -66,8 +59,7 @@ public class EmailServiceImpl implements EmailService {
                 VerificationEmailRequested.class.getSimpleName(),
                 details.email(),
                 EmailTemplate.VERIFY_ACCOUNT,
-                body
-        );
+                body);
     }
 
     @Override
@@ -83,8 +75,7 @@ public class EmailServiceImpl implements EmailService {
                 WelcomeEmailRequested.class.getSimpleName(),
                 details.email(),
                 EmailTemplate.WELCOME,
-                body
-        );
+                body);
     }
 
     @Override
@@ -92,18 +83,11 @@ public class EmailServiceImpl implements EmailService {
         EmailDetails details = decryptEmailDetails(request.firstName(), request.email());
         String resetToken = fieldEncryptionService.decrypt(request.resetToken());
 
-        String resetLink = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl()).path(
-                RESET_PASSWORD_PATH
-        ).queryParam("token", resetToken).build().encode().toUriString();
+        String resetLink = UriComponentsBuilder.fromUriString(emailProperties.frontendBaseUrl())
+                .path(RESET_PASSWORD_PATH).queryParam("token", resetToken).build().encode().toUriString();
 
-        Map<String, Object> model = Map.of(
-                "firstName",
-                details.firstName(),
-                "email",
-                details.email(),
-                "resetLink",
-                resetLink
-        );
+        Map<String, Object> model = Map
+                .of("firstName", details.firstName(), "email", details.email(), "resetLink", resetLink);
 
         String body = buildEmail(EmailTemplate.RESET_PASSWORD, model);
 
@@ -112,8 +96,7 @@ public class EmailServiceImpl implements EmailService {
                 PasswordResetEmailRequested.class.getSimpleName(),
                 details.email(),
                 EmailTemplate.RESET_PASSWORD,
-                body
-        );
+                body);
     }
 
     private EmailDetails decryptEmailDetails(String firstName, String email) {
@@ -141,9 +124,8 @@ public class EmailServiceImpl implements EmailService {
 
         Message message = new Message().withBody(new Body().withHtml(htmlBodyContent)).withSubject(subjectContent);
 
-        SendEmailRequest sendEmailRequest = new SendEmailRequest().withDestination(destination).withMessage(
-                message
-        ).withSource(fromFormatted);
+        SendEmailRequest sendEmailRequest = new SendEmailRequest().withDestination(destination).withMessage(message)
+                .withSource(fromFormatted);
 
         if (emailProperties.skipSending()) {
             log.info("{} email skipped because sending is disabled", type);

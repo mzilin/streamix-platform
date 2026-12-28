@@ -47,13 +47,11 @@ public final class MaskingServiceImpl implements MaskingService {
             return maskPartial(value);
         }
 
-        String localPart = Arrays.stream(parts[0].split("\\.", -1)).map(this::maskSegment).collect(
-                Collectors.joining(".")
-        );
+        String localPart = Arrays.stream(parts[0].split("\\.", -1)).map(this::maskSegment)
+                .collect(Collectors.joining("."));
 
-        String domainPart = Arrays.stream(parts[1].split("\\.", -1)).map(this::maskSegment).collect(
-                Collectors.joining(".")
-        );
+        String domainPart = Arrays.stream(parts[1].split("\\.", -1)).map(this::maskSegment)
+                .collect(Collectors.joining("."));
 
         return localPart + "@" + domainPart;
     }

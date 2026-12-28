@@ -15,14 +15,13 @@ public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
             throw new IllegalArgumentException("At least one RPC access rule is required");
         }
 
-        callersByMethod = callersByMethod.entrySet().stream().collect(
-                Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> {
+        callersByMethod = callersByMethod.entrySet().stream()
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> {
                     if (entry.getValue().isEmpty()) {
                         throw new IllegalArgumentException("No callers configured for " + entry.getKey());
                     }
                     return Set.copyOf(entry.getValue());
-                })
-        );
+                }));
     }
 
     public static Builder builder() {

@@ -9,9 +9,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StreamixAsyncObservabilityAutoConfigurationTest {
 
-    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner().withConfiguration(
-            AutoConfigurations.of(StreamixAsyncObservabilityAutoConfiguration.class)
-    );
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(StreamixAsyncObservabilityAutoConfiguration.class));
 
     @Test
     void registersTaskDecorator() {
@@ -20,8 +19,7 @@ class StreamixAsyncObservabilityAutoConfigurationTest {
 
     @Test
     void doesNotRegisterDecoratorWhenUserProvidesOne() {
-        contextRunner.withBean(MdcTaskDecorator.class, MdcTaskDecorator::new).run(
-                context -> assertThat(context).hasSingleBean(MdcTaskDecorator.class)
-        );
+        contextRunner.withBean(MdcTaskDecorator.class, MdcTaskDecorator::new)
+                .run(context -> assertThat(context).hasSingleBean(MdcTaskDecorator.class));
     }
 }

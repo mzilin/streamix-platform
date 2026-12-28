@@ -42,15 +42,11 @@ class GatewayRoutesTest {
 
         for (String suffix : List.of("", "/nested/path")) {
             var exchange = MockServerWebExchange.from(
-                    MockServerHttpRequest.get("http://localhost/api/v1/" + path + suffix).header(
-                            API_KEY_HEADER,
-                            "untrusted",
-                            "duplicate"
-                    ).header(SERVICE_NAME_HEADER, "auth-session").build()
-            );
-            var route = routes.getRoutes().filterWhen(
-                    candidate -> candidate.getPredicate().apply(exchange)
-            ).single().block();
+                    MockServerHttpRequest.get("http://localhost/api/v1/" + path + suffix)
+                            .header(API_KEY_HEADER, "untrusted", "duplicate")
+                            .header(SERVICE_NAME_HEADER, "auth-session").build());
+            var route = routes.getRoutes().filterWhen(candidate -> candidate.getPredicate().apply(exchange)).single()
+                    .block();
             assertNotNull(route);
             assertEquals("lb://" + target, route.getUri().toString());
 

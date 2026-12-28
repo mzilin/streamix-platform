@@ -40,8 +40,7 @@ public class AuthenticationFilterTest {
             TEST_USER_ID,
             List.of("USER", "ADMIN"),
             List.of("MANAGE_SETTINGS"),
-            new Date()
-    );
+            new Date());
 
     @BeforeEach
     void setUp() {
@@ -50,8 +49,7 @@ public class AuthenticationFilterTest {
                 List.of("/actuator/refresh", "/api/v1/auth/login", "/api/v1/sessions/logout/**"),
                 List.of(),
                 List.of(),
-                List.of("/api/v1/account/admin/**")
-        );
+                List.of("/api/v1/account/admin/**"));
         AppProperties appProps = new AppProperties(List.of(), security);
         filter = new AuthenticationFilter(jwtService, appProps);
     }
@@ -61,9 +59,8 @@ public class AuthenticationFilterTest {
     @Test
     void testFilter_PublicPath_BypassesAuthentication() {
         // Arrange
-        MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/actuator/health").build()
-        );
+        MockServerWebExchange exchange = MockServerWebExchange
+                .from(MockServerHttpRequest.get("/actuator/health").build());
         when(chain.filter(exchange)).thenReturn(Mono.empty());
 
         // Act
@@ -79,9 +76,8 @@ public class AuthenticationFilterTest {
     @Test
     void testFilter_PrivatePath_MissingToken_ReturnsUnauthorized() {
         // Arrange
-        MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/users/profile").build()
-        );
+        MockServerWebExchange exchange = MockServerWebExchange
+                .from(MockServerHttpRequest.get("/users/profile").build());
         when(jwtService.extractPayload(exchange)).thenReturn(Optional.empty());
 
         // Act
@@ -97,9 +93,8 @@ public class AuthenticationFilterTest {
     @Test
     void testFilter_ValidToken_SetsUserIdHeaderOnRequest() {
         // Arrange
-        MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/users/profile").build()
-        );
+        MockServerWebExchange exchange = MockServerWebExchange
+                .from(MockServerHttpRequest.get("/users/profile").build());
         when(jwtService.extractPayload(exchange)).thenReturn(Optional.of(payload));
 
         ArgumentCaptor<ServerWebExchange> captor = ArgumentCaptor.forClass(ServerWebExchange.class);
@@ -116,9 +111,8 @@ public class AuthenticationFilterTest {
     void testFilter_ValidToken_NullRolesAndAuthorities_CallsChain() {
         // Arrange
         JwtPayload nullPayload = new JwtPayload(TEST_USER_ID, null, null, new Date());
-        MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/users/profile").build()
-        );
+        MockServerWebExchange exchange = MockServerWebExchange
+                .from(MockServerHttpRequest.get("/users/profile").build());
         when(jwtService.extractPayload(exchange)).thenReturn(Optional.of(nullPayload));
         when(chain.filter(any())).thenReturn(Mono.empty());
 

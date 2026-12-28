@@ -67,9 +67,8 @@ class TokenGrpcServiceIntegrationTest {
     void setUp(@Autowired GrpcServerLifecycle server) {
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         identity = TokenServiceGrpc.newBlockingStub(caller("auth-identity", identityApiKey));
-        request = IssueTokensRequest.newBuilder().setUserId(UUID.randomUUID().toString()).addRoles(
-                UserRole.USER_ROLE_USER
-        ).setStatus(UserStatus.USER_STATUS_ACTIVE).build();
+        request = IssueTokensRequest.newBuilder().setUserId(UUID.randomUUID().toString())
+                .addRoles(UserRole.USER_ROLE_USER).setStatus(UserStatus.USER_STATUS_ACTIVE).build();
     }
 
     @AfterEach
@@ -80,10 +79,8 @@ class TokenGrpcServiceIntegrationTest {
     @Test
     void rejectsGatewayTokenRequests() {
         // Arrange
-        var gateway = TokenServiceGrpc.newBlockingStub(caller("core-gateway", gatewayApiKey)).withDeadlineAfter(
-                5,
-                TimeUnit.SECONDS
-        );
+        var gateway = TokenServiceGrpc.newBlockingStub(caller("core-gateway", gatewayApiKey))
+                .withDeadlineAfter(5, TimeUnit.SECONDS);
 
         // Act & Assert
         var denied = assertThrows(StatusRuntimeException.class, () -> gateway.issueTokens(request));
