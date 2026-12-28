@@ -2,7 +2,7 @@
 spring:
   config:
     import:
-      - optional:file:../env/dev.properties
+      - optional:file:../../../env.properties
 
 email:
   skip-sending: true
