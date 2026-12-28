@@ -53,10 +53,12 @@ Use the generated builder API to construct requests and parse responses:
 
 ```java
 
-IssueTokensRequest request = IssueTokensRequest.newBuilder().setUserId(userId.toString())
+IssueTokensRequest request = IssueTokensRequest.newBuilder()
+        .setUserId(userId.toString())
         .addRoles(UserRole.USER_ROLE_USER)
         .addAuthorities(UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS)
-        .setStatus(UserStatus.USER_STATUS_ACTIVE).build();
+        .setStatus(UserStatus.USER_STATUS_ACTIVE)
+        .build();
 ```
 
 ---
@@ -89,10 +91,16 @@ Use the generated classes directly when building or consuming Kafka messages. Th
 
 ```java
 
-UserRegistered event = UserRegistered.newBuilder().setEventId(UUID.randomUUID())
-        .setEventVersion("1.0").setOccurredAt(clock.instant()).setUserId(userId)
-        .setEmail(encryptedEmail).setFirstName(encryptedFirstName).setLastName(encryptedLastName)
-        .setCountry(country).build();
+UserRegistered event = UserRegistered.newBuilder()
+        .setEventId(UUID.randomUUID())
+        .setEventVersion("1.0")
+        .setOccurredAt(clock.instant())
+        .setUserId(userId)
+        .setEmail(encryptedEmail)
+        .setFirstName(encryptedFirstName)
+        .setLastName(encryptedLastName)
+        .setCountry(country)
+        .build();
 ```
 
 ---
@@ -395,8 +403,7 @@ CREATE INDEX idx_outbox_events_claimed_at ON outbox_events (claimed_at) WHERE cl
 @Table(name = "outbox_events", schema = "my_service")
 public class OutboxEvent extends AbstractOutboxEvent {
 
-    protected OutboxEvent() {
-    }
+    protected OutboxEvent() {}
 
     public OutboxEvent(
             UUID aggregateId,
@@ -648,8 +655,12 @@ public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
 **Save events** from within a `@Transactional` method:
 
 ```java
-myOutboxService
-        .save(aggregateId, "WelcomeEmailRequest", "my.exchange", "my.routing.key", rabbitPayload);
+myOutboxService.save(
+        aggregateId,
+        "WelcomeEmailRequest",
+        "my.exchange",
+        "my.routing.key",
+        rabbitPayload);
 ```
 
 > `RabbitMqOutboxService` uses `Propagation.MANDATORY` — it will throw if called outside an active transaction.
@@ -826,7 +837,8 @@ public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex
 @ExceptionHandler(MethodArgumentNotValidException.class)
 public ResponseEntity<FieldErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
     Map<String, String> fieldErrors = new LinkedHashMap<>();
-    ex.getBindingResult().getFieldErrors()
+    ex.getBindingResult()
+            .getFieldErrors()
             .forEach(error -> fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
     var body = new FieldErrorResponse(fieldErrors, HttpStatus.BAD_REQUEST.value(), "Bad Request");
