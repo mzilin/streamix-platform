@@ -1,0 +1,109 @@
+import org.eclipse.jdt.core.JavaCore
+import org.eclipse.jdt.core.ToolFactory
+import org.eclipse.jdt.core.formatter.CodeFormatter
+import org.eclipse.jface.text.Document
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'org.eclipse.jdt:org.eclipse.jdt.core:3.47.0'
+    }
+}
+
+class JavaSnippetFormatter {
+
+    static void formatBlock(
+            Object block,
+            List<String> lines,
+            CodeFormatter formatter,
+            Map<Integer, List<String>> replacements) {
+
+        if (block.closingFenceLength == null ||
+                block.info?.split(/\s+/, 2)?.first() != 'java' ||
+                block.literal.isBlank()) {
+            return
+        }
+
+        int first = block.sourceSpans.first().lineIndex + 1
+        int end = block.sourceSpans.last().lineIndex
+        var original = block.literal.readLines()
+
+        if (original.size() != end - first) {
+            return
+        }
+
+        String prefix = null
+
+        for (int index = 0; index < original.size(); index++) {
+            String codeLine = original[index]
+
+            if (codeLine.isBlank()) {
+                continue
+            }
+
+            String markdownLine = lines[first + index]
+
+            if (!markdownLine.endsWith(codeLine)) {
+                return
+            }
+
+            String linePrefix = markdownLine.substring( 0, markdownLine.length() - codeLine.length())
+
+            if (prefix != null && prefix != linePrefix) {
+                return
+            }
+
+            prefix = linePrefix
+        }
+
+        if (prefix == null) {
+            return
+        }
+
+        String snippet = block.literal
+        def edit = formatter.format(
+            CodeFormatter.K_UNKNOWN | CodeFormatter.F_INCLUDE_COMMENTS,
+            snippet, 0, snippet.length(), 0, '\n')
+
+        if (edit == null) {
+            return
+        }
+
+        var document = new Document(snippet)
+        edit.apply(document)
+
+        var formatted = document.get().readLines()
+        String fence = block.fenceCharacter.repeat(block.openingFenceLength)
+
+        if (formatted == original || formatted.any { it.stripLeading().startsWith(fence) }) {
+            return
+        }
+
+        replacements[first] = formatted.collect {
+            it.isEmpty() ? prefix.stripTrailing() : prefix + it
+        }
+
+        for (int index = first + 1; index < end; index++) {
+            replacements[index] = []
+        }
+    }
+}
+
+def javaOptions = new Properties()
+
+file('gradle/formatting/eclipse-formatter.properties').withReader('UTF-8') {
+    javaOptions.load(it)
+}
+
+javaOptions.setProperty('org.eclipse.jdt.core.formatter.lineSplit', '100')
+JavaCore.setComplianceOptions(JavaCore.VERSION_21, javaOptions)
+
+ext.createJavaSnippetFormatter = { ->
+    CodeFormatter formatter = ToolFactory.createCodeFormatter(javaOptions)
+    return { block, List<String> lines, Map<Integer, List<String>> replacements ->
+        JavaSnippetFormatter.formatBlock(block, lines, formatter, replacements)
+    }
+}
