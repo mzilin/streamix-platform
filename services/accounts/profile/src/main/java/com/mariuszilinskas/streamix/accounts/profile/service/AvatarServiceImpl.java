@@ -153,4 +153,5 @@ public class AvatarServiceImpl implements AvatarService {
         return avatarRepository.findById(avatarId)
                 .orElseThrow(() -> new ResourceNotFoundException(Avatar.class, "id", avatarId));
     }
+
 }

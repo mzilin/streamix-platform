@@ -31,4 +31,5 @@ public class ReactiveObservabilityAutoConfiguration {
         String environment = String.join(",", env.getActiveProfiles());
         return new StreamixLoggingWebFilter(serviceName, environment);
     }
+
 }

@@ -58,6 +58,7 @@ class PasswordGrpcClientIntegrationTest {
                     observer.onError(status.asRuntimeException());
                 }
             }
+
         };
         server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
                 .addService(identity)

@@ -22,4 +22,5 @@ public record UpdateUserRequest(
         if (country != null)
             country = country.trim();
     }
+
 }

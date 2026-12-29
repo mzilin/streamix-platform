@@ -36,4 +36,5 @@ public record UpdateAddressRequest(
         if (postcode != null)
             postcode = postcode.trim();
     }
+
 }

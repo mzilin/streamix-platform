@@ -161,4 +161,5 @@ class GrpcServerInterceptorTest {
         assertThat(MDC.get(LogContext.MDC_CORRELATION_ID)).isNull();
         assertThat(MDC.get("pre-existing")).isEqualTo("value");
     }
+
 }

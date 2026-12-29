@@ -11,8 +11,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
+@SpringBootTest(
+        properties = {
+                "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
+                        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"}
+)
 class GrpcConfigIntegrationTest {
 
     @MockitoBean
@@ -28,4 +31,5 @@ class GrpcConfigIntegrationTest {
         assertSame(users.getChannel(), registrations.getChannel());
         assertNotSame(users.getChannel(), tokens.getChannel());
     }
+
 }

@@ -41,4 +41,5 @@ public class EmailLog {
         this.status = status;
         this.createdAt = Instant.now();
     }
+
 }

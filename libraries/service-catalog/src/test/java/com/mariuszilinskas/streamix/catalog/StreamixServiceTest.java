@@ -17,4 +17,5 @@ class StreamixServiceTest {
         assertThrows(IllegalArgumentException.class, () -> StreamixService.fromId("unknown"));
         assertThrows(IllegalArgumentException.class, () -> StreamixService.fromId(null));
     }
+
 }

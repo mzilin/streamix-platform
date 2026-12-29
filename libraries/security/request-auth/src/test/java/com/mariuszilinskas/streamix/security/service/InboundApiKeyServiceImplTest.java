@@ -80,4 +80,5 @@ class InboundApiKeyServiceImplTest {
         assertThatThrownBy(() -> new InboundApiKeyServiceImpl(outbound)).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("inbound");
     }
+
 }

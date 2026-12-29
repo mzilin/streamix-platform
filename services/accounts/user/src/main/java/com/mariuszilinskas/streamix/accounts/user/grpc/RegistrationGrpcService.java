@@ -75,4 +75,5 @@ public class RegistrationGrpcService extends RegistrationServiceGrpc.Registratio
             responseObserver.onError(Status.INTERNAL.asRuntimeException());
         }
     }
+
 }

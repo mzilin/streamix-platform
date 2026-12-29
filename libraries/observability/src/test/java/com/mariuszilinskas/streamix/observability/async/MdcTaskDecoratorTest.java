@@ -103,4 +103,5 @@ class MdcTaskDecoratorTest {
         // Assert
         assertThat(capturedCorrelation.get()).isNull();
     }
+
 }

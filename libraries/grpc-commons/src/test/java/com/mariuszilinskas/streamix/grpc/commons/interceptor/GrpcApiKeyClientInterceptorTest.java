@@ -101,4 +101,5 @@ class GrpcApiKeyClientInterceptorTest {
         assertThatThrownBy(() -> new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService)).isInstanceOf(
                 IllegalStateException.class);
     }
+
 }

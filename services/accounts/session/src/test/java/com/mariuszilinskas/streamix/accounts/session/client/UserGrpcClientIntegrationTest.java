@@ -85,6 +85,7 @@ class UserGrpcClientIntegrationTest {
                 receivedUserId = incoming.getUserId();
                 respond(observer, reply);
             }
+
         };
         server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
                 .addService(account)

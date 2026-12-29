@@ -137,4 +137,5 @@ public class UserMapperTest {
             return encrypted.substring("enc:".length());
         });
     }
+
 }

@@ -35,5 +35,7 @@ public class StreamixObservabilityAutoConfiguration {
             registration.setOrder(Integer.MIN_VALUE + 10);
             return registration;
         }
+
     }
+
 }

@@ -34,6 +34,8 @@ public final class GrpcClientInterceptor implements ClientInterceptor {
                 }
                 super.start(responseListener, headers);
             }
+
         };
     }
+
 }

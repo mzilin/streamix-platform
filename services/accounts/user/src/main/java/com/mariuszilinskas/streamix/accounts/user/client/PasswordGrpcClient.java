@@ -31,4 +31,5 @@ public class PasswordGrpcClient {
             throw new ServiceUnavailableException("Identity", ex);
         }
     }
+
 }

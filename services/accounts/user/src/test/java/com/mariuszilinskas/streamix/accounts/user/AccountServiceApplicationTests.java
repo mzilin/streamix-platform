@@ -11,18 +11,25 @@ import com.mariuszilinskas.streamix.accounts.user.grpc.RegistrationGrpcService;
 import com.mariuszilinskas.streamix.accounts.user.grpc.UserGrpcService;
 import com.mariuszilinskas.streamix.accounts.user.repository.AddressRepository;
 import com.mariuszilinskas.streamix.accounts.user.repository.OutboxEventRepository;
+import com.mariuszilinskas.streamix.accounts.user.repository.PasswordRepository;
+import com.mariuszilinskas.streamix.accounts.user.repository.ResetTokenRepository;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.accounts.user.repository.VerificationTokenRepository;
 import com.mariuszilinskas.streamix.accounts.user.service.AccountOutboxService;
 import com.mariuszilinskas.streamix.accounts.user.service.AddressService;
 import com.mariuszilinskas.streamix.accounts.user.service.RegistrationService;
+import com.mariuszilinskas.streamix.accounts.user.service.TokenGenerationService;
+import com.mariuszilinskas.streamix.accounts.user.service.UserRabbitMqOutboxService;
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.accounts.user.service.admin.UserAdminService;
 import com.mariuszilinskas.streamix.contracts.grpc.auth.PasswordServiceGrpc;
 import com.mariuszilinskas.streamix.grpc.commons.client.StreamixGrpcChannelFactory;
+import com.mariuszilinskas.streamix.messaging.rabbitmq.RabbitMqOutboxPublisher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -43,7 +50,9 @@ class AccountServiceApplicationTests {
         // Act & Assert
         assertAll(
                 () -> context.getBean(AddressService.class),
+                () -> context.getBean(PasswordEncoder.class),
                 () -> context.getBean(RegistrationService.class),
+                () -> context.getBean(TokenGenerationService.class),
                 () -> context.getBean(UserAdminService.class),
                 () -> context.getBean(UserService.class));
     }
@@ -54,7 +63,10 @@ class AccountServiceApplicationTests {
         assertAll(
                 () -> context.getBean(AddressRepository.class),
                 () -> context.getBean(OutboxEventRepository.class),
-                () -> context.getBean(UserRepository.class));
+                () -> context.getBean(PasswordRepository.class),
+                () -> context.getBean(ResetTokenRepository.class),
+                () -> context.getBean(UserRepository.class),
+                () -> context.getBean(VerificationTokenRepository.class));
     }
 
     @Test
@@ -68,6 +80,8 @@ class AccountServiceApplicationTests {
                 () -> context.getBean(UserGrpcService.class),
                 () -> context.getBean(PasswordGrpcClient.class),
                 () -> context.getBean(AccountOutboxService.class),
+                () -> context.getBean(UserRabbitMqOutboxService.class),
+                () -> context.getBean(RabbitMqOutboxPublisher.class),
                 () -> context.getBean(KafkaConsumer.class));
     }
 

@@ -31,8 +31,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UserAdminController.class)
-@ImportAutoConfiguration({StreamixApiKeyAutoConfiguration.class, StreamixSecurityAutoConfiguration.class,
-        ServletWebSecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class})
+@ImportAutoConfiguration(
+    {
+            StreamixApiKeyAutoConfiguration.class,
+            StreamixSecurityAutoConfiguration.class,
+            ServletWebSecurityAutoConfiguration.class,
+            SecurityFilterAutoConfiguration.class}
+)
 public class UserAdminControllerTest {
 
     @Autowired

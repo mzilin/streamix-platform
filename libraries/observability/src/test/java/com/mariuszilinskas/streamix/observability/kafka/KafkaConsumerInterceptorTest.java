@@ -127,4 +127,5 @@ class KafkaConsumerInterceptorTest {
         // Assert
         assertThat(result).isSameAs(record);
     }
+
 }

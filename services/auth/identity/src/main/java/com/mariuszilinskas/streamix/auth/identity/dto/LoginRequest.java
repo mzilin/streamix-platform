@@ -16,4 +16,5 @@ public record LoginRequest(
         if (email != null)
             email = email.trim().toLowerCase();
     }
+
 }

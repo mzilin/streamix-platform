@@ -6,4 +6,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record RabbitMqProperties(String exchange, RoutingKeys routingKeys) {
 
     public record RoutingKeys(String platformEmails) {}
+
 }

@@ -114,4 +114,5 @@ final class DiscoveryClientNameResolver extends NameResolver {
         shutdown = true;
         listener = null;
     }
+
 }

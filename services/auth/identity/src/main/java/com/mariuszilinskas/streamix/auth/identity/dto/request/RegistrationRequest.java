@@ -15,16 +15,21 @@ public record RegistrationRequest(
 
         @Email(message = INVALID_EMAIL) @NotBlank(message = "email " + CANNOT_BE_BLANK) String email,
 
-        @NotBlank(message = "password "
-                + CANNOT_BE_BLANK) @Size(min = 8, max = 64, message = PASSWORD_INCORRECT_LENGTH) @Pattern.List({
-                        @Pattern(regexp = ".*[a-z].*", message = PASSWORD_MISSING_LOWERCASE),
-                        @Pattern(regexp = ".*[A-Z].*", message = PASSWORD_MISSING_UPPERCASE),
-                        @Pattern(regexp = ".*\\d.*", message = PASSWORD_MISSING_DIGIT),
-                        @Pattern(regexp = ".*[!@#$%^&*(),.?\":{}|<>].*", message = PASSWORD_MISSING_SPECIAL)}) String password,
+        @NotBlank(message = "password " + CANNOT_BE_BLANK) @Size(
+                min = 8,
+                max = 64,
+                message = PASSWORD_INCORRECT_LENGTH
+        ) @Pattern.List(
+            {
+                    @Pattern(regexp = ".*[a-z].*", message = PASSWORD_MISSING_LOWERCASE),
+                    @Pattern(regexp = ".*[A-Z].*", message = PASSWORD_MISSING_UPPERCASE),
+                    @Pattern(regexp = ".*\\d.*", message = PASSWORD_MISSING_DIGIT),
+                    @Pattern(regexp = ".*[!@#$%^&*(),.?\":{}|<>].*", message = PASSWORD_MISSING_SPECIAL)}
+        ) String password,
 
         @NotBlank(message = "country " + CANNOT_BE_BLANK) String country
 
-    ) {
+) {
 
     public RegistrationRequest {
         if (firstName != null)
@@ -36,4 +41,5 @@ public record RegistrationRequest(
         if (country != null)
             country = country.trim();
     }
+
 }

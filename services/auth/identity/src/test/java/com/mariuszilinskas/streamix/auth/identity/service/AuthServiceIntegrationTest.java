@@ -24,8 +24,11 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
+@SpringBootTest(
+        properties = {
+                "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
+                        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"}
+)
 class AuthServiceIntegrationTest {
 
     @Value("${streamix.security.outbound-keys.accounts-user}")
@@ -120,4 +123,5 @@ class AuthServiceIntegrationTest {
         when(discovery.getInstances(target)).thenReturn(List.of(instance));
         return server;
     }
+
 }

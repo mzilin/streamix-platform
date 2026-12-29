@@ -183,4 +183,5 @@ class RegistrationSetupServiceTest {
         verify(registrationRepository, never()).save(registration);
         assertEquals(RegistrationState.ACCOUNT_CREATED, registration.getState());
     }
+
 }

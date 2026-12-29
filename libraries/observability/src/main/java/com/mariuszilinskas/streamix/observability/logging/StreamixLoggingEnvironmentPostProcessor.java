@@ -32,4 +32,5 @@ public class StreamixLoggingEnvironmentPostProcessor implements EnvironmentPostP
     public int getOrder() {
         return Ordered.LOWEST_PRECEDENCE;
     }
+
 }

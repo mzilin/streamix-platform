@@ -52,4 +52,5 @@ public class RoleAuthenticationFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
+
 }

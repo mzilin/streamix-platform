@@ -100,4 +100,5 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
             default -> throw new IllegalArgumentException("Unexpected proto status: " + status);
         };
     }
+
 }

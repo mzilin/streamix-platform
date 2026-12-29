@@ -37,4 +37,5 @@ public class StreamixRabbitObservabilityAutoConfiguration {
     ) {
         return () -> rabbitTemplate.addBeforePublishPostProcessors(postProcessor);
     }
+
 }

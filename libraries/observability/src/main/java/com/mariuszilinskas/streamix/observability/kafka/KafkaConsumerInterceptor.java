@@ -74,4 +74,5 @@ public final class KafkaConsumerInterceptor implements RecordInterceptor<Object,
         }
         return new String(header.value(), StandardCharsets.UTF_8);
     }
+
 }

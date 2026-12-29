@@ -36,4 +36,5 @@ public class TestOutboxEvent extends AbstractOutboxEvent {
     ) {
         super(aggregateId, eventType, exchangeName, routingKey, payloadJson, createdAt);
     }
+
 }

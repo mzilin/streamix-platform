@@ -17,4 +17,5 @@ public record UpdateEmailRequest(
         if (email != null)
             email = email.trim().toLowerCase();
     }
+
 }

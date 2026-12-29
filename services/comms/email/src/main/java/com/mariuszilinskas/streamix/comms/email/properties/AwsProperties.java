@@ -6,4 +6,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record AwsProperties(String accessKey, String secretKey, Ses ses) {
 
     public record Ses(String region) {}
+
 }

@@ -63,6 +63,7 @@ class RabbitMqOutboxServiceTest {
         ) {
             return new TestOutboxEvent(aggregateId, eventType, exchangeName, routingKey, payload, createdAt);
         }
+
     }
 
     // --- save (RabbitMQ): happy path ---

@@ -95,4 +95,5 @@ class StreamixObservabilityAutoConfigurationTest {
             assertThat(MDC.get(LogContext.MDC_ENVIRONMENT)).isNull();
         });
     }
+
 }

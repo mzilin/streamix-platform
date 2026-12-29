@@ -11,4 +11,5 @@ public record GrpcProperties(@DefaultValue("5000") long deadlineMs) {
             throw new IllegalArgumentException("streamix.grpc.deadline-ms must be positive");
         }
     }
+
 }

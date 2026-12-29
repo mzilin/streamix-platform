@@ -14,4 +14,5 @@ public record PasswordRecoveryRequest(
     public PasswordRecoveryRequest {
         email = email.trim().toLowerCase();
     }
+
 }

@@ -45,4 +45,5 @@ public class OutboxRelayConfig {
         serializer.configure(kafkaProperties.buildProducerProperties(), false);
         return serializer;
     }
+
 }

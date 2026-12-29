@@ -16,11 +16,13 @@ public record OutboxRelayProperties(
 
         @DefaultValue("160000") @Min(value = 1, message = "maxBackoffMs must be at least 1") long maxBackoffMs,
 
-        @DefaultValue("30000") @Min(value = 1, message = "leaseDurationMs must be at least 1") long leaseDurationMs) {
+        @DefaultValue("30000") @Min(value = 1, message = "leaseDurationMs must be at least 1") long leaseDurationMs
+) {
 
     public OutboxRelayProperties {
         if (maxBackoffMs < baseBackoffMs) {
             throw new IllegalArgumentException("maxBackoffMs must be greater than or equal to baseBackoffMs");
         }
     }
+
 }

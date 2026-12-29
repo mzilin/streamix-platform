@@ -145,4 +145,5 @@ public class AddressMapperTest {
             return encrypted.substring("enc:".length());
         });
     }
+
 }

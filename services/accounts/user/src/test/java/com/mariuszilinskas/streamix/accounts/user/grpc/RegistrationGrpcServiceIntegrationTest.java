@@ -89,4 +89,5 @@ class RegistrationGrpcServiceIntegrationTest extends AccountGrpcTestSupport {
         var error = assertThrows(StatusRuntimeException.class, () -> registration.registerUser(changed));
         assertEquals(Status.Code.ALREADY_EXISTS, error.getStatus().getCode());
     }
+
 }

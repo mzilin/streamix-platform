@@ -35,4 +35,5 @@ class StreamixGrpcObservabilityAutoConfigurationTest {
         contextRunner.withBean(GrpcClientInterceptor.class, GrpcClientInterceptor::new)
                 .run(context -> assertThat(context).hasSingleBean(GrpcClientInterceptor.class));
     }
+
 }

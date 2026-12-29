@@ -25,4 +25,5 @@ public final class RabbitMqProducerPostProcessor implements MessagePostProcessor
 
         return message;
     }
+
 }

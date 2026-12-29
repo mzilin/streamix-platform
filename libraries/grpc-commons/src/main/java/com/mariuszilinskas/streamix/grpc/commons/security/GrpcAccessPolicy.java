@@ -54,6 +54,7 @@ public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
         public GrpcAccessPolicy build() {
             return new GrpcAccessPolicy(rules);
         }
+
     }
 
 }

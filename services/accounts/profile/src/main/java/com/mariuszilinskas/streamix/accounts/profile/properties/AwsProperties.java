@@ -6,4 +6,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record AwsProperties(String accessKey, String secretKey, S3 s3) {
 
     public record S3(String region, String avatarBucketName) {}
+
 }

@@ -148,4 +148,5 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             case SUSPENDED -> UserStatus.USER_STATUS_SUSPENDED;
         };
     }
+
 }

@@ -27,8 +27,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @AutoConfiguration(afterName = "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration")
-@ConditionalOnClass({KafkaTemplate.class, ConcurrentKafkaListenerContainerFactory.class,
-        ConcurrentKafkaListenerContainerFactoryConfigurer.class})
+@ConditionalOnClass(
+    {
+            KafkaTemplate.class,
+            ConcurrentKafkaListenerContainerFactory.class,
+            ConcurrentKafkaListenerContainerFactoryConfigurer.class}
+)
 @ConditionalOnProperty(prefix = "streamix.messaging.kafka.listener", name = "enabled", havingValue = "true")
 public class StreamixKafkaListenerAutoConfiguration {
 

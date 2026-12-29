@@ -173,4 +173,5 @@ class StreamixGrpcAutoConfigurationTest {
                     "streamixGrpcServerObservability");
         });
     }
+
 }

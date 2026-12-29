@@ -25,8 +25,11 @@ import java.util.UUID;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESSION;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"})
+@SpringBootTest(
+        properties = {
+                "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
+                        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"}
+)
 abstract class AccountGrpcTestSupport {
 
     @Value("${streamix.security.inbound-keys.auth-identity}")
@@ -70,4 +73,5 @@ abstract class AccountGrpcTestSupport {
         var keys = new OutboundApiKeyServiceImpl(service, properties);
         return ClientInterceptors.intercept(channel, new GrpcApiKeyClientInterceptor(target, keys));
     }
+
 }

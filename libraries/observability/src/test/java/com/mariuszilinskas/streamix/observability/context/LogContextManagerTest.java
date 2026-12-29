@@ -164,4 +164,5 @@ class LogContextManagerTest {
         // Act & Assert
         assertTrue(LogContextManager.isValidCorrelationId(correlationId));
     }
+
 }

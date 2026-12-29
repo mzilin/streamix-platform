@@ -200,4 +200,5 @@ class DiscoveryClientNameResolverTest {
                 false,
                 metadata);
     }
+
 }

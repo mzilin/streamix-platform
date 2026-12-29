@@ -37,6 +37,7 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
                 responseHeaders.put(CORRELATION_ID_KEY, correlationId);
                 super.sendHeaders(responseHeaders);
             }
+
         };
 
         // gRPC may dispatch successive callbacks for one call on different pool threads.
@@ -85,6 +86,7 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
             public void onCancel() {
                 invoke(super::onCancel);
             }
+
         };
     }
 
@@ -102,4 +104,5 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
             MDC.setContextMap(previousContext);
         }
     }
+
 }

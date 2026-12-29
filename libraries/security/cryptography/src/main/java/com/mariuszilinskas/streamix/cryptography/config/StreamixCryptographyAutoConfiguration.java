@@ -45,4 +45,5 @@ public class StreamixCryptographyAutoConfiguration {
     public DeterministicHashService blindIndexService(CryptographyProperties properties) {
         return new HmacSha256HashService(properties.hmacKey());
     }
+
 }

@@ -135,4 +135,5 @@ class TokenGrpcServiceIntegrationTest {
         var keys = new OutboundApiKeyServiceImpl(StreamixService.fromId(name), properties);
         return ClientInterceptors.intercept(channel, new GrpcApiKeyClientInterceptor(target, keys));
     }
+
 }

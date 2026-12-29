@@ -11,4 +11,5 @@ public record SecurityProperties(String accessTokenSecret) {
     public @NonNull String toString() {
         return "SecurityProperties[redacted]";
     }
+
 }

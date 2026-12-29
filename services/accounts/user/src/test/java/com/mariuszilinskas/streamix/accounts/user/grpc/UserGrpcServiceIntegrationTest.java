@@ -27,4 +27,5 @@ class UserGrpcServiceIntegrationTest extends AccountGrpcTestSupport {
         assertEquals(byId, byEmail);
         assertEquals(request.getEmail(), user.getEmail());
     }
+
 }

@@ -22,4 +22,5 @@ public class TokenGenerationService {
         SECURE_RANDOM.nextBytes(bytes);
         return HEX_FORMAT.formatHex(bytes);
     }
+
 }

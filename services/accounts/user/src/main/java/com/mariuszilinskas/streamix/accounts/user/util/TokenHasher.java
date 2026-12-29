@@ -21,4 +21,5 @@ public final class TokenHasher {
             throw new IllegalStateException("SHA-256 not available", e);
         }
     }
+
 }

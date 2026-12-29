@@ -65,4 +65,5 @@ class KafkaProducerInterceptorTest {
         Header header = record.headers().lastHeader(name);
         return header != null ? new String(header.value(), StandardCharsets.UTF_8) : null;
     }
+
 }

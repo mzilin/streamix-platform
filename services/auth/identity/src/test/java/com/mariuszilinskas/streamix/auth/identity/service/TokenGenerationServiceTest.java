@@ -16,4 +16,5 @@ public class TokenGenerationServiceTest {
         assertTrue(second.matches("[0-9a-f]{64}"));
         assertNotEquals(first, second);
     }
+
 }

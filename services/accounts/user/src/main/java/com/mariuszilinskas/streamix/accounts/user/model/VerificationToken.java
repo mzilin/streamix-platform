@@ -64,7 +64,6 @@ public class VerificationToken {
 
     public boolean isExpired(Instant now) {
         return !expiresAt.isAfter(now);
-
     }
 
 }

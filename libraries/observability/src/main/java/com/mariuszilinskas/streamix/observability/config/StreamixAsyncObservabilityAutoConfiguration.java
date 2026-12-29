@@ -16,4 +16,5 @@ public class StreamixAsyncObservabilityAutoConfiguration {
     public MdcTaskDecorator mdcTaskDecorator() {
         return new MdcTaskDecorator();
     }
+
 }

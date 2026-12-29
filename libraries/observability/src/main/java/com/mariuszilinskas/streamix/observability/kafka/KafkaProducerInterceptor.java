@@ -33,4 +33,5 @@ public final class KafkaProducerInterceptor implements ProducerInterceptor<Objec
 
     @Override
     public void configure(Map<String, ?> configs) {}
+
 }

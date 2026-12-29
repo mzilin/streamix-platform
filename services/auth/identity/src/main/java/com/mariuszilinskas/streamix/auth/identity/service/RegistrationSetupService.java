@@ -79,4 +79,5 @@ public class RegistrationSetupService {
 
         log.info("Credential setup completed for User [userId: '{}']", userId);
     }
+
 }
