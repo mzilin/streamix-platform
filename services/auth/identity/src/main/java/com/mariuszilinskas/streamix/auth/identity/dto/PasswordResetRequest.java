@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record PasswordResetRequest(
-
     @NotBlank(message = "password " + CANNOT_BE_BLANK)
     @Size(
         min = 8,
@@ -23,6 +22,4 @@ public record PasswordResetRequest(
 
     @NotBlank(message = "resetToken " + CANNOT_BE_BLANK)
     String resetToken
-
-) {
-}
+) {}

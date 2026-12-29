@@ -167,6 +167,9 @@ public class OutboxRelayTemplate<T extends AbstractOutboxEvent> {
         return hostname + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
-    private record ClaimedEvent<E extends AbstractOutboxEvent>(E event, UUID claimToken) {}
+    private record ClaimedEvent<E extends AbstractOutboxEvent>(
+        E event,
+        UUID claimToken
+    ) {}
 
 }

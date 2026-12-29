@@ -10,7 +10,6 @@ import java.util.UUID;
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record InternalRegistrationRequest(
-
     @NotNull(message = "registrationId " + CANNOT_BE_NULL)
     UUID registrationId,
 
@@ -26,9 +25,7 @@ public record InternalRegistrationRequest(
 
     @NotBlank(message = "country " + CANNOT_BE_BLANK)
     String country
-
 ) {
-
     public InternalRegistrationRequest {
         if (firstName != null) {
             firstName = firstName.trim();
@@ -43,5 +40,4 @@ public record InternalRegistrationRequest(
             country = country.trim();
         }
     }
-
 }

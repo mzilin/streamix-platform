@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record RegistrationRequest(
-
     @NotBlank(message = "firstName " + CANNOT_BE_BLANK)
     String firstName,
 
@@ -34,9 +33,7 @@ public record RegistrationRequest(
 
     @NotBlank(message = "country " + CANNOT_BE_BLANK)
     String country
-
 ) {
-
     public RegistrationRequest {
         if (firstName != null)
             firstName = firstName.trim();
@@ -47,5 +44,4 @@ public record RegistrationRequest(
         if (country != null)
             country = country.trim();
     }
-
 }

@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record PasswordUpdateRequest(
-
     @NotBlank(message = "currentPassword " + CANNOT_BE_BLANK)
     String currentPassword,
 
@@ -23,6 +22,4 @@ public record PasswordUpdateRequest(
         @Pattern(regexp = ".*[!@#$%^&*(),.?\":{}|<>].*", message = PASSWORD_MISSING_SPECIAL)
     })
     String newPassword
-
-) {
-}
+) {}

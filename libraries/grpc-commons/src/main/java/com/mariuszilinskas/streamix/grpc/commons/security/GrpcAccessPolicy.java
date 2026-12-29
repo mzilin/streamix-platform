@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
-
     public GrpcAccessPolicy {
         if (callersByMethod.isEmpty()) {
             throw new IllegalArgumentException("At least one RPC access rule is required");
@@ -56,5 +55,4 @@ public record GrpcAccessPolicy(Map<String, Set<String>> callersByMethod) {
         }
 
     }
-
 }

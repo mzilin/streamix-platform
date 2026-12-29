@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record AddressResponse(
-
     UUID id,
     UUID userId,
     AddressType addressType,
@@ -18,5 +17,4 @@ public record AddressResponse(
     String postcode,
     Instant createdAt,
     Instant updatedAt
-
 ) {}

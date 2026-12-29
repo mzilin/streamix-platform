@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record UpdateAddressRequest(
-
     @NotNull(message = "addressType " + CANNOT_BE_NULL)
     AddressType addressType,
 
@@ -26,9 +25,7 @@ public record UpdateAddressRequest(
 
     @NotBlank(message = "country " + CANNOT_BE_BLANK)
     String country
-
 ) {
-
     public UpdateAddressRequest {
         if (street1 != null)
             street1 = street1.trim();
@@ -41,5 +38,4 @@ public record UpdateAddressRequest(
         if (postcode != null)
             postcode = postcode.trim();
     }
-
 }

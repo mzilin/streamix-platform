@@ -126,13 +126,10 @@ public class StreamixGrpcClientAutoConfiguration {
     }
 
     private record StreamixGrpcTargets(
-
         Map<String, String> addresses,
         GrpcClientProperties clients,
         Environment environment
-
     ) implements VirtualTargets {
-
         @Override
         public String getTarget(String name) {
             String address = addresses.get(name);
@@ -151,7 +148,6 @@ public class StreamixGrpcClientAutoConfiguration {
             }
             return target;
         }
-
     }
 
 }

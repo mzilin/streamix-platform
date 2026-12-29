@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.UUID;
 
 public record UserAdminResponse(
-
     UUID id,
     String firstName,
     String lastName,
@@ -19,5 +18,4 @@ public record UserAdminResponse(
     Set<UserRole> roles,
     Set<UserAuthority> authorities,
     Instant createdAt
-
 ) {}

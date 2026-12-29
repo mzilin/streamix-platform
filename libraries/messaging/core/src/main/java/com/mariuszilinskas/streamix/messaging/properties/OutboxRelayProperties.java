@@ -8,7 +8,6 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "streamix.outbox.relay")
 @Validated
 public record OutboxRelayProperties(
-
     @DefaultValue("50")
     @Min(value = 1, message = "batchSize must be at least 1")
     int batchSize,
@@ -28,13 +27,10 @@ public record OutboxRelayProperties(
     @DefaultValue("30000")
     @Min(value = 1, message = "leaseDurationMs must be at least 1")
     long leaseDurationMs
-
 ) {
-
     public OutboxRelayProperties {
         if (maxBackoffMs < baseBackoffMs) {
             throw new IllegalArgumentException("maxBackoffMs must be greater than or equal to baseBackoffMs");
         }
     }
-
 }

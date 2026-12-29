@@ -8,7 +8,6 @@ import java.util.UUID;
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record UserProfileRequest(
-
     @NotBlank(message = "profileName " + CANNOT_BE_BLANK)
     String profileName,
 
@@ -17,5 +16,4 @@ public record UserProfileRequest(
 
     @NotNull(message = "isKid " + CANNOT_BE_NULL)
     boolean isKid
-
 ) {}

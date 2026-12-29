@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.CANNOT_BE_BLANK;
 
 public record UpdateUserRequest(
-
     @NotBlank(message = "firstName " + CANNOT_BE_BLANK)
     String firstName,
 
@@ -14,9 +13,7 @@ public record UpdateUserRequest(
 
     @NotBlank(message = "country " + CANNOT_BE_BLANK)
     String country
-
 ) {
-
     public UpdateUserRequest {
         if (firstName != null)
             firstName = firstName.trim();
@@ -25,5 +22,4 @@ public record UpdateUserRequest(
         if (country != null)
             country = country.trim();
     }
-
 }
