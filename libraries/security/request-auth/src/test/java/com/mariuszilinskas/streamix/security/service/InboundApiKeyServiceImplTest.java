@@ -21,7 +21,7 @@ class InboundApiKeyServiceImplTest {
     @Test
     void requiresTheConfiguredKeyForTheDeclaredCaller() {
         assertThat(service.isValidApiKey("accounts-user", VALID_KEY)).isFalse();
-        assertThat(service.isValidApiKey("auth-session", VALID_KEY)).isFalse();
+        assertThat(service.isValidApiKey("accounts-session", VALID_KEY)).isFalse();
         assertThat(service.isValidApiKey("accounts-user", "users-key")).isTrue();
     }
 

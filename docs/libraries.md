@@ -40,10 +40,10 @@ No auto-configuration. The library exposes generated Java classes only; channel 
 
 | Service               | RPC Methods                                                     | Server                    | Allowed callers                                   |
 |-----------------------|-----------------------------------------------------------------|---------------------------|---------------------------------------------------|
-| `UserService`         | `GetAuthDetailsByEmail`, `GetAuthDetailsByUserId`, `GetUser`    | `streamix-accounts-user`  | `streamix-auth-identity`, `streamix-auth-session` |
+| `UserService`         | `GetAuthDetailsByEmail`, `GetAuthDetailsByUserId`, `GetUser`    | `streamix-accounts-user`  | `streamix-auth-identity`, `streamix-accounts-session` |
 | `RegistrationService` | `RegisterUser`                                                  | `streamix-accounts-user`  | `streamix-auth-identity`                          |
 | `PasswordService`     | `VerifyPassword`                                                | `streamix-auth-identity`  | `streamix-accounts-user`                          |
-| `TokenService`        | `IssueTokens`                                                   | `streamix-auth-session`   | `streamix-auth-identity`                          |
+| `TokenService`        | `IssueTokens`                                                   | `streamix-accounts-session` | `streamix-auth-identity`                          |
 
 Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `com.mariuszilinskas.streamix.contracts.grpc.user` and imported by any service-level message that references them.
 
@@ -278,20 +278,19 @@ Use `streamix-grpc-commons` with the Spring Boot gRPC starters for the transport
 
 #### Configuration
 
-Identity accepts credentials from Gateway and Account. It calls Account and Session. Each entry may use a separate secret or reuse an existing one.
+User accepts requests from Gateway and Session and calls Session. Each caller and destination may use a dedicated API key or reuse an existing one.
 
 ```yaml
 spring:
   application:
-    name: auth-identity
+    name: accounts-user
 streamix:
   security:
     inbound-keys:
-      core-gateway: ${GATEWAY_IDENTITY_API_KEY}
-      accounts-user: ${USER_IDENTITY_API_KEY}
+      core-gateway: ${GATEWAY_USER_API_KEY}
+      accounts-session: ${SESSION_USER_API_KEY}
     outbound-keys:
-      accounts-user: ${IDENTITY_USER_API_KEY}
-      auth-session: ${IDENTITY_SESSION_API_KEY}
+      accounts-session: ${USER_SESSION_API_KEY}
 ```
 
 Declare the service's own policy and stub beans in its configuration.
