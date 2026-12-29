@@ -99,6 +99,8 @@ file('gradle/formatting/eclipse-formatter.properties').withReader('UTF-8') {
 }
 
 javaOptions.setProperty('org.eclipse.jdt.core.formatter.lineSplit', '100')
+javaOptions.setProperty('org.eclipse.jdt.core.formatter.blank_lines_before_first_class_body_declaration', '-1')
+javaOptions.setProperty('org.eclipse.jdt.core.formatter.blank_lines_after_last_class_body_declaration', '-1')
 JavaCore.setComplianceOptions(JavaCore.VERSION_21, javaOptions)
 
 ext.createJavaSnippetFormatter = { ->
