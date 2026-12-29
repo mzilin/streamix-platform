@@ -76,7 +76,7 @@ class RecordFormatter extends ASTVisitor {
         var last = components.last()
         int lastEnd = last.startPosition + last.length
         int openingParen = beforeTrivia(firstStart) - 1
-        int closingParen = afterHeaderTrivia(lastEnd)
+        int closingParen = afterTrivia(lastEnd)
         if (openingParen < record.startPosition || closingParen >= source.length()
             || source.charAt(openingParen) != ('(' as char) || source.charAt(closingParen) != (')' as char)) {
             return true
@@ -87,7 +87,7 @@ class RecordFormatter extends ASTVisitor {
             it instanceof Annotation
         }
         formatHeaderBoundaries(
-            openingParen, firstStart, lastEnd, closingParen, recordIndent, componentIndent, wrapHeader
+            openingParen, firstStart, lastEnd, closingParen, recordIndent, wrapHeader ? componentIndent : null
         )
         if (!wrapHeader) {
             return true
@@ -118,12 +118,12 @@ class RecordFormatter extends ASTVisitor {
         int lastEnd,
         int closingParen,
         String recordIndent,
-        String componentIndent,
-        boolean wrapHeader
+        String componentIndent
     ) {
         // Keep comments after the opening parenthesis in place.
         int leadingGap = beforeWhitespace(firstStart)
         trimCommentGaps(openingParen + 1, leadingGap)
+        formatBoundaryGap(leadingGap, firstStart, componentIndent)
 
         // Keep end-of-line comments with the last component and other comments with the closing parenthesis.
         int gapStart = lastEnd
@@ -133,20 +133,17 @@ class RecordFormatter extends ASTVisitor {
             gapEnd = afterWhitespace(gapStart)
         }
         trimCommentGaps(gapEnd, closingParen)
-        if (wrapHeader) {
-            replaceWhitespace(leadingGap, firstStart, '\n' + componentIndent)
-            String indent = (gapEnd == closingParen) ? recordIndent : indentationAt(gapEnd)
-            replaceWhitespace(gapStart, gapEnd, '\n' + indent)
-        } else {
-            trimBlankLines(leadingGap, firstStart)
-            trimBlankLines(gapStart, gapEnd)
+        String trailingIndent = null
+        if (componentIndent != null) {
+            trailingIndent = gapEnd == closingParen ? recordIndent : indentationAt(gapEnd)
         }
+        formatBoundaryGap(gapStart, gapEnd, trailingIndent)
     }
 
     private void trimCommentGaps(int start, int end) {
         while (start < end) {
             int gapEnd = Math.min(afterWhitespace(start), end)
-            trimBlankLines(start, gapEnd)
+            formatBoundaryGap(start, gapEnd)
             Integer commentEnd = commentEnds[gapEnd]
             if (commentEnd == null || commentEnd > end) {
                 return
@@ -170,12 +167,17 @@ class RecordFormatter extends ASTVisitor {
         if (firstContent == closingBrace) {
             replaceWhitespace(bodyStart, closingBrace, '')
         } else {
-            trimBlankLines(bodyStart, firstContent)
-            trimBlankLines(beforeWhitespace(closingBrace), closingBrace)
+            formatBoundaryGap(bodyStart, firstContent)
+            formatBoundaryGap(beforeWhitespace(closingBrace), closingBrace)
         }
     }
 
-    private void trimBlankLines(int start, int end) {
+    private void formatBoundaryGap(int start, int end, String indent = null) {
+        if (indent != null) {
+            replaceWhitespace(start, end, '\n' + indent)
+            return
+        }
+
         int firstBreak = source.indexOf('\n', start)
         int lastBreak = source.lastIndexOf('\n', end - 1)
         if (firstBreak >= start && lastBreak > firstBreak) {
@@ -236,7 +238,7 @@ class RecordFormatter extends ASTVisitor {
         return start
     }
 
-    private int afterHeaderTrivia(int offset) {
+    private int afterTrivia(int offset) {
         int end = afterWhitespace(offset)
         while (commentEnds.containsKey(end)) {
             end = afterWhitespace(commentEnds[end])

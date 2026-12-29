@@ -27,7 +27,7 @@ spotless {
         removeUnusedImports()
         importOrder('', 'java', 'javax', '\\#')
         eclipse().configProperties(formatterProperties)
-        custom('recordComponentAnnotations', recordFormatter)
+        custom('recordLayout', recordFormatter)
         trimTrailingWhitespace()
         endWithNewline()
     }
