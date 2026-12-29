@@ -28,10 +28,10 @@ public class VerificationToken {
     @Column(name = "token_hash", nullable = false)
     private String tokenHash;
 
-    @Column(name = "first_name", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "encrypted_first_name", nullable = false)
     private String encryptedFirstName;
 
-    @Column(name = "email", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "encrypted_last_name", nullable = false)
     private String encryptedEmail;
 
     @Column(name = "expires_at", nullable = false)
