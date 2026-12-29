@@ -57,13 +57,13 @@ CREATE TABLE passwords (
 );
 
 CREATE TABLE verification_tokens (
-    id         UUID         NOT NULL DEFAULT gen_random_uuid(),
-    user_id    UUID         NOT NULL,
-    token_hash VARCHAR(64)  NOT NULL,
-    first_name VARCHAR(255) NOT NULL,
-    email      VARCHAR(255) NOT NULL,
-    expires_at TIMESTAMPTZ  NOT NULL,
-    created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    id                   UUID         NOT NULL DEFAULT gen_random_uuid(),
+    user_id              UUID         NOT NULL,
+    token_hash           VARCHAR(64)  NOT NULL,
+    encrypted_first_name VARCHAR(255) NOT NULL,
+    encrypted_email      VARCHAR(255) NOT NULL,
+    expires_at           TIMESTAMPTZ  NOT NULL,
+    created_at           TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_verification_tokens            PRIMARY KEY (id),
     CONSTRAINT fk_verification_tokens_user_id    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,

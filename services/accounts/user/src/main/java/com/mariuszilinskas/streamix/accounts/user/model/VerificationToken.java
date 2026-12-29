@@ -31,7 +31,7 @@ public class VerificationToken {
     @Column(name = "encrypted_first_name", nullable = false)
     private String encryptedFirstName;
 
-    @Column(name = "encrypted_last_name", nullable = false)
+    @Column(name = "encrypted_email", nullable = false)
     private String encryptedEmail;
 
     @Column(name = "expires_at", nullable = false)
