@@ -33,7 +33,7 @@ class GatewayRoutesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"auth, auth-identity", "accounts, auth-identity", "sessions, auth-session", "users, accounts-user",
+    @CsvSource({"auth, auth-identity", "accounts, auth-identity", "sessions, accounts-session", "users, accounts-user",
             "profiles, accounts-profile", "content, content-catalog", "search, discovery-search",
             "playback, streaming-playback", "watch-history, streaming-watch-history", "payments, billing-payments",
             "subscriptions, billing-subscriptions"})
@@ -44,7 +44,7 @@ class GatewayRoutesTest {
             var exchange = MockServerWebExchange.from(
                     MockServerHttpRequest.get("http://localhost/api/v1/" + path + suffix)
                             .header(API_KEY_HEADER, "untrusted", "duplicate")
-                            .header(SERVICE_NAME_HEADER, "auth-session")
+                            .header(SERVICE_NAME_HEADER, "accounts-session")
                             .build());
             var route = routes.getRoutes()
                     .filterWhen(candidate -> candidate.getPredicate().apply(exchange))

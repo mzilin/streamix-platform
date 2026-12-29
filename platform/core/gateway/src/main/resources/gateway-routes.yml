@@ -7,7 +7,7 @@ app:
       service: AUTH_IDENTITY
 
     - path: sessions
-      service: AUTH_SESSION
+      service: ACCOUNTS_SESSION
 
     - path: users
       service: ACCOUNTS_USER

@@ -10,9 +10,9 @@ streamix:
     access-token-secret: dummy-secret-key
     outbound-keys:
       auth-identity: gateway-auth-key
-      auth-session: dummy-auth-key
       accounts-user: dummy-users-key
       accounts-profile: dummy-users-key
+      accounts-session: dummy-auth-key
       content-catalog: dummy-content-key
       discovery-search: dummy-discovery-key
       streaming-playback: dummy-streaming-key

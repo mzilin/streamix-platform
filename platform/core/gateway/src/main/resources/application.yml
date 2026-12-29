@@ -47,8 +47,8 @@ streamix:
     outbound-keys:
       accounts-user: ${GATEWAY_USER_API_KEY}
       accounts-profile: ${GATEWAY_PROFILE_API_KEY}
+      accounts-session: ${GATEWAY_SESSION_API_KEY}
       auth-identity: ${GATEWAY_IDENTITY_API_KEY}
-      auth-session: ${GATEWAY_SESSION_API_KEY}
       billing-payments: ${GATEWAY_BILLING_API_KEY}
       billing-subscriptions: ${GATEWAY_SUBSCRIPTIONS_API_KEY}
       content-catalog: ${GATEWAY_CATALOG_API_KEY}
