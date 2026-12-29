@@ -22,8 +22,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESSION;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_SESSION;
 
 @SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
         + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"})
@@ -32,7 +32,7 @@ abstract class AccountGrpcTestSupport {
     @Value("${streamix.security.inbound-keys.auth-identity}")
     private String identityApiKey;
 
-    @Value("${streamix.security.inbound-keys.auth-session}")
+    @Value("${streamix.security.inbound-keys.accounts-session}")
     String sessionApiKey;
 
     @MockitoBean
@@ -47,7 +47,7 @@ abstract class AccountGrpcTestSupport {
     void setUp(@Autowired GrpcServerLifecycle server) {
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
         identityRegistration = RegistrationServiceGrpc.newBlockingStub(caller(AUTH_IDENTITY, identityApiKey));
-        sessionChannel = caller(AUTH_SESSION, sessionApiKey);
+        sessionChannel = caller(ACCOUNTS_SESSION, sessionApiKey);
 
         var registrationId = UUID.randomUUID();
         request = RegisterUserRequest.newBuilder()

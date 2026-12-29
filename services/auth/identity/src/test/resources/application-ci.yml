@@ -33,7 +33,7 @@ streamix:
       accounts-user: account-identity-key
     outbound-keys:
       accounts-user: identity-account-key
-      auth-session: identity-session-key
+      accounts-session: identity-session-key
   cryptography:
     provider: local
     encryption-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
