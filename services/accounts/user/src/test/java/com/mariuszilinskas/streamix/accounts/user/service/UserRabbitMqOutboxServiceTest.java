@@ -53,8 +53,7 @@ class UserRabbitMqOutboxServiceTest {
                 userId,
                 encryptedFirstName,
                 encryptedEmail,
-                "encrypted-verification-token"
-        );
+                "encrypted-verification-token");
 
         // Act
         outbox.save(userId, VerificationEmailRequested.EVENT_TYPE, "streamix", "platform-emails.routing-key", request);
@@ -82,8 +81,7 @@ class UserRabbitMqOutboxServiceTest {
                 userId,
                 encryptedFirstName,
                 encryptedEmail,
-                "encrypted-reset-token"
-        );
+                "encrypted-reset-token");
 
         // Act
         outbox.save(userId, PasswordResetEmailRequested.EVENT_TYPE, "streamix", "platform-emails.routing-key", request);

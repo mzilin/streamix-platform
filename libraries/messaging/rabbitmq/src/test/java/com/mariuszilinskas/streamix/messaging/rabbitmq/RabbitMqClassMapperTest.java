@@ -45,7 +45,7 @@ class RabbitMqClassMapperTest {
     @Test
     void rejectsUnknownIdsClassNamesAndNonStringHeaders() {
         // Act & Assert
-        for (Object header : new Object[] {"example.deleted", Created.class.getName(), 42}) {
+        for (Object header : new Object[]{"example.deleted", Created.class.getName(), 42}) {
             properties.setHeader("__TypeId__", header);
             assertThrows(MessageConversionException.class, () -> mapper.toClass(properties));
         }

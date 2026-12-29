@@ -17,7 +17,8 @@ public final class RabbitMqClassMapper implements ClassMapper {
 
     public RabbitMqClassMapper(Map<String, Class<?>> messageTypes) {
         this.messageTypes = Map.copyOf(messageTypes);
-        this.eventTypes = this.messageTypes.entrySet().stream()
+        this.eventTypes = this.messageTypes.entrySet()
+                .stream()
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getValue, Map.Entry::getKey));
     }
 

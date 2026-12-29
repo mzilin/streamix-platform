@@ -67,8 +67,9 @@ class RabbitMqOutboxPublisherTest {
         doAnswer(invocation -> {
             Message message = invocation.getArgument(2);
             assertThat(message.getMessageProperties().getContentType()).isEqualTo(MessageProperties.CONTENT_TYPE_JSON);
-            assertThat(message.getMessageProperties().getHeaders())
-                    .containsEntry("__TypeId__", "example.event.requested");
+            assertThat(message.getMessageProperties().getHeaders()).containsEntry(
+                    "__TypeId__",
+                    "example.event.requested");
             CorrelationData correlation = invocation.getArgument(3);
             correlation.getFuture().complete(new CorrelationData.Confirm(true, null));
             return null;
