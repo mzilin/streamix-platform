@@ -79,7 +79,7 @@ class StreamixGrpcAutoConfigurationTest {
                     var first = channels.get(ACCOUNTS_USER);
                     assertThat(first).isSameAs(channel);
                     assertThat(channels.get(ACCOUNTS_USER)).isSameAs(first);
-                    assertThatThrownBy(() -> channels.get(AUTH_SESSION)).isInstanceOf(IllegalStateException.class);
+                    assertThatThrownBy(() -> channels.get(ACCOUNTS_SESSION)).isInstanceOf(IllegalStateException.class);
                     var options = ArgumentCaptor.forClass(ChannelBuilderOptions.class);
                     verify(factory).createChannel(eq("accounts-user"), options.capture());
                     var interceptors = options.getValue().interceptors();
@@ -121,7 +121,7 @@ class StreamixGrpcAutoConfigurationTest {
         var factory = mock(GrpcChannelFactory.class);
 
         // Act & Assert
-        client(factory, "discovery:///auth-session", "account-test").run(app -> assertThat(app).hasFailed());
+        client(factory, "discovery:///accounts-session", "account-test").run(app -> assertThat(app).hasFailed());
         client(factory, "static://localhost:9110", "${UNSET}").run(app -> assertThat(app).hasFailed());
 
         // Assert

@@ -9,8 +9,8 @@ import com.mariuszilinskas.streamix.grpc.commons.security.GrpcAccessPolicy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESSION;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_USER;
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_SESSION;
 
 @Configuration(proxyBeanMethods = false)
 public class GrpcConfig {
@@ -34,7 +34,7 @@ public class GrpcConfig {
 
     @Bean
     TokenServiceGrpc.TokenServiceBlockingStub tokenServiceStub(StreamixGrpcChannelFactory channels) {
-        return TokenServiceGrpc.newBlockingStub(channels.get(AUTH_SESSION));
+        return TokenServiceGrpc.newBlockingStub(channels.get(ACCOUNTS_SESSION));
     }
 
 }

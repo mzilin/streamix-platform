@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_SESSION;
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESSION;
 
 @Slf4j
 @Component
@@ -36,7 +36,7 @@ public class TokenGrpcClient {
             return new TokenIssueResponse(response.getAccessToken(), response.getRefreshToken());
         } catch (StatusRuntimeException ex) {
             log.error("gRPC token issuance failed, status: {}", ex.getStatus().getCode(), ex);
-            throw new DownstreamServiceException(AUTH_SESSION.id(), ex);
+            throw new DownstreamServiceException(ACCOUNTS_SESSION.id(), ex);
         }
     }
 

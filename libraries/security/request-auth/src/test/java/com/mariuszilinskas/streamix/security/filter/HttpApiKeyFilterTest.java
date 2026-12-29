@@ -161,7 +161,7 @@ class HttpApiKeyFilterTest {
     void rejectsKnownCallerWithoutInboundMapping() throws Exception {
         // Arrange
         var request = new MockHttpServletRequest();
-        request.addHeader(SERVICE_NAME_HEADER, "auth-session");
+        request.addHeader(SERVICE_NAME_HEADER, "accounts-session");
         request.addHeader(API_KEY_HEADER, VALID_KEY);
         var response = new MockHttpServletResponse();
         var chain = mock(FilterChain.class);

@@ -31,7 +31,7 @@ class AuthServiceIntegrationTest {
     @Value("${streamix.security.outbound-keys.accounts-user}")
     private String accountApiKey;
 
-    @Value("${streamix.security.outbound-keys.auth-session}")
+    @Value("${streamix.security.outbound-keys.accounts-session}")
     private String sessionApiKey;
 
     @MockitoBean
@@ -85,7 +85,7 @@ class AuthServiceIntegrationTest {
     // var account = serve("accounts-user", accountApiKey, users,
     // UserServiceGrpc.getGetAuthDetailsByEmailMethod().getFullMethodName());
     // try {
-    // var session = serve("auth-session", sessionApiKey, tokens,
+    // var session = serve("accounts-session", sessionApiKey, tokens,
     // TokenServiceGrpc.getIssueTokensMethod().getFullMethodName());
     // try {
     // var response = new MockHttpServletResponse();

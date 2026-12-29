@@ -82,7 +82,7 @@ streamix:
     inbound-keys:
       core-gateway: ${GATEWAY_USER_API_KEY}
       auth-identity: ${IDENTITY_USER_API_KEY}
-      auth-session: ${SESSION_USER_API_KEY}
+      accounts-session: ${SESSION_USER_API_KEY}
     outbound-keys:
       auth-identity: ${USER_IDENTITY_API_KEY}
   cryptography:
