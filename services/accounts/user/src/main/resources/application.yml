@@ -53,6 +53,13 @@ spring:
       properties:
         "[schema.registry.url]": http://localhost:8081
         "[specific.avro.reader]": true
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: streamix
+    password: streamix
+    publisher-confirm-type: correlated
+    publisher-returns: true
 
 # Service discovery configuration
 eureka:
@@ -67,6 +74,11 @@ eureka:
       "[gRPC_port]": ${spring.grpc.server.port}
 
 # Messaging configuration
+rabbitmq:
+  exchange: streamix
+  routing-keys:
+    platform-emails: platform-emails.routing-key
+
 kafka:
   topics:
     user-registered: streamix.user.registered
