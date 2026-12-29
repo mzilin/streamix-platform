@@ -52,14 +52,14 @@ public class UserServiceImpl implements UserService {
         Instant now = clock.instant();
 
         User user = new User(
-                UUID.randomUUID(),
-                request.registrationId(),
-                encrypt(request.firstName()),
-                encrypt(request.lastName()),
-                encrypt(request.email()),
-                emailHash,
-                request.country(),
-                now);
+            UUID.randomUUID(),
+            request.registrationId(),
+            encrypt(request.firstName()),
+            encrypt(request.lastName()),
+            encrypt(request.email()),
+            emailHash,
+            request.country(),
+            now);
 
         user = userRepository.saveAndFlush(user);
 

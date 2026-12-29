@@ -9,8 +9,10 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record PasswordVerificationRequest(
 
-        @NotNull(message = "userId " + CANNOT_BE_NULL) UUID userId,
+    @NotNull(message = "userId " + CANNOT_BE_NULL)
+    UUID userId,
 
-        @NotBlank(message = "password " + CANNOT_BE_BLANK) String password
+    @NotBlank(message = "password " + CANNOT_BE_BLANK)
+    String password
 
 ) {}

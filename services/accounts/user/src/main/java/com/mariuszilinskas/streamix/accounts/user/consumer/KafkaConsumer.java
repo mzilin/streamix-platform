@@ -19,20 +19,18 @@ public class KafkaConsumer {
     private final UserService userService;
 
     @KafkaListener(
-            topics = "${kafka.topics.user-email-verified}",
-            groupId = "${kafka.groups.email-verification}",
-            containerFactory = "kafkaListenerContainerFactory"
-    )
+        topics = "${kafka.topics.user-email-verified}",
+        groupId = "${kafka.groups.email-verification}",
+        containerFactory = "kafkaListenerContainerFactory")
     public void handleIdentityVerified(UserEmailVerified event) {
         log.info("Received UserEmailVerified event [userId: '{}']", event.getUserId());
         userService.verifyUser(event.getUserId());
     }
 
     @KafkaListener(
-            topics = "${kafka.topics.user-deletion-requested}",
-            groupId = "${kafka.groups.user-deletion}",
-            containerFactory = "kafkaListenerContainerFactory"
-    )
+        topics = "${kafka.topics.user-deletion-requested}",
+        groupId = "${kafka.groups.user-deletion}",
+        containerFactory = "kafkaListenerContainerFactory")
     public void handleUserDeletionRequested(UserDeletionRequested event) {
         log.info("Received UserDeletionRequested event [userId: '{}']", event.getUserId());
         userService.deleteUser(event.getUserId());

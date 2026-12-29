@@ -46,11 +46,11 @@ public class RegistrationGrpcService extends RegistrationServiceGrpc.Registratio
 
         try {
             var internalRequest = new InternalRegistrationRequest(
-                    registrationId,
-                    request.getFirstName(),
-                    request.getLastName(),
-                    request.getEmail(),
-                    request.getCountry());
+                registrationId,
+                request.getFirstName(),
+                request.getLastName(),
+                request.getEmail(),
+                request.getCountry());
             if (!validator.validate(internalRequest).isEmpty()) {
                 responseObserver.onError(Status.INVALID_ARGUMENT.asRuntimeException());
                 return;

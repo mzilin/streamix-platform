@@ -26,10 +26,8 @@ import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESS
 import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 
 @SpringBootTest(
-        properties = {
-                "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-                        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"}
-)
+    properties = {
+    "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;" + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_account"})
 abstract class AccountGrpcTestSupport {
 
     @Value("${streamix.security.inbound-keys.auth-identity}")

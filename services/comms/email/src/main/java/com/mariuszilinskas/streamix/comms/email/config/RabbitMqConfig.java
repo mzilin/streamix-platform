@@ -16,13 +16,13 @@ public class RabbitMqConfig {
     @Bean
     ClassMapper emailClassMapper() {
         return new RabbitMqClassMapper(
-                Map.of(
-                        VerificationEmailRequested.EVENT_TYPE,
-                        VerificationEmailRequested.class,
-                        WelcomeEmailRequested.EVENT_TYPE,
-                        WelcomeEmailRequested.class,
-                        PasswordResetEmailRequested.EVENT_TYPE,
-                        PasswordResetEmailRequested.class));
+            Map.of(
+                    VerificationEmailRequested.EVENT_TYPE,
+                    VerificationEmailRequested.class,
+                    WelcomeEmailRequested.EVENT_TYPE,
+                    WelcomeEmailRequested.class,
+                    PasswordResetEmailRequested.EVENT_TYPE,
+                    PasswordResetEmailRequested.class));
     }
 
 }

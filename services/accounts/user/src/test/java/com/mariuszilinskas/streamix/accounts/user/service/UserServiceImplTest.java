@@ -64,22 +64,22 @@ public class UserServiceImplTest {
         createUserRequest = new InternalRegistrationRequest(UUID.randomUUID(), "John", "Doe", email, "United Kingdom");
 
         user = new User(
-                userId,
-                UUID.randomUUID(),
-                "enc:John",
-                "enc:Doe",
-                "enc:" + email,
-                emailHash,
-                "United Kingdom",
-                createdAt);
+            userId,
+            UUID.randomUUID(),
+            "enc:John",
+            "enc:Doe",
+            "enc:" + email,
+            emailHash,
+            "United Kingdom",
+            createdAt);
 
         userService = new UserServiceImpl(
-                userRepository,
-                passwordGrpcClient,
-                encryptionService,
-                deterministicHashService,
-                new UserMapper(encryptionService),
-                Clock.fixed(updatedAt, ZoneOffset.UTC));
+            userRepository,
+            passwordGrpcClient,
+            encryptionService,
+            deterministicHashService,
+            new UserMapper(encryptionService),
+            Clock.fixed(updatedAt, ZoneOffset.UTC));
     }
 
     @Test

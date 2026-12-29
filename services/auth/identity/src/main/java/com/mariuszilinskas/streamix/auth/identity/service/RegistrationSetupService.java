@@ -63,10 +63,10 @@ public class RegistrationSetupService {
                 now.plus(VERIFICATION_TOKEN_TTL));
 
         var emailPayload = new VerificationEmailRequested(
-                userId,
-                operation.getEncryptedFirstName(),
-                operation.getEncryptedEmail(),
-                fieldEncryptionService.encrypt(rawToken));
+            userId,
+            operation.getEncryptedFirstName(),
+            operation.getEncryptedEmail(),
+            fieldEncryptionService.encrypt(rawToken));
         rabbitMqOutboxService.save(
                 userId,
                 VerificationEmailRequested.class.getSimpleName(),

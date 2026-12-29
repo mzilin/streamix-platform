@@ -66,14 +66,14 @@ public class RegistrationServiceImpl implements RegistrationService {
         UserResponse user = userService.createUser(request);
 
         var userPayload = new UserRegistered(
-                UUID.randomUUID(),
-                "1.0",
-                clock.instant(),
-                user.id(),
-                fieldEncryptionService.encrypt(request.email()),
-                fieldEncryptionService.encrypt(request.firstName()),
-                fieldEncryptionService.encrypt(request.lastName()),
-                request.country());
+            UUID.randomUUID(),
+            "1.0",
+            clock.instant(),
+            user.id(),
+            fieldEncryptionService.encrypt(request.email()),
+            fieldEncryptionService.encrypt(request.firstName()),
+            fieldEncryptionService.encrypt(request.lastName()),
+            request.country());
         outboxService.save(
                 user.id(),
                 UserRegistered.class.getSimpleName(),

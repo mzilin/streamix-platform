@@ -95,16 +95,16 @@ class PasswordServiceImplTest {
         var routingKeys = new RabbitMqProperties.RoutingKeys("emails");
         rabbitMqProperties = new RabbitMqProperties("streamix", routingKeys);
         passwordService = new PasswordServiceImpl(
-                userService,
-                passwordRepository,
-                resetTokenService,
-                rabbitMqOutboxService,
-                rabbitMqProperties,
-                maskingService,
-                passwordEncoder,
-                fieldEncryptionService,
-                userGrpcClient,
-                clock);
+            userService,
+            passwordRepository,
+            resetTokenService,
+            rabbitMqOutboxService,
+            rabbitMqProperties,
+            maskingService,
+            passwordEncoder,
+            fieldEncryptionService,
+            userGrpcClient,
+            clock);
     }
 
     @Test
@@ -190,10 +190,10 @@ class PasswordServiceImplTest {
         var authDetails = new AuthDetails(userId, roles, List.of(), status);
         var user = new UserResponse("Alex", "Smith", recoveryRequest.email());
         var email = new PasswordResetEmailRequested(
-                userId,
-                "encrypted-first-name",
-                "encrypted-email",
-                "encrypted-reset-token");
+            userId,
+            "encrypted-first-name",
+            "encrypted-email",
+            "encrypted-reset-token");
         when(userService.getUserAuthDetailsWithEmail(recoveryRequest.email())).thenReturn(authDetails);
         when(userGrpcClient.getUser(userId)).thenReturn(user);
         when(resetTokenService.createResetToken(userId)).thenReturn(rawToken);

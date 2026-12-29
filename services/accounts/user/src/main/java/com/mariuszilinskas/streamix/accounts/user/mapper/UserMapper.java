@@ -20,12 +20,12 @@ public class UserMapper {
 
     public UserResponse toUserResponse(User user) {
         return new UserResponse(
-                user.getId(),
-                decrypt(user.getEncryptedFirstName()),
-                decrypt(user.getEncryptedLastName()),
-                decrypt(user.getEncryptedEmail()),
-                user.getCountry(),
-                user.getStatus().name());
+            user.getId(),
+            decrypt(user.getEncryptedFirstName()),
+            decrypt(user.getEncryptedLastName()),
+            decrypt(user.getEncryptedEmail()),
+            user.getCountry(),
+            user.getStatus().name());
     }
 
     public UpdateEmailResponse toUpdateEmailResponse(User user) {

@@ -33,20 +33,18 @@ class GatewayRoutesTest {
     }
 
     @ParameterizedTest
-    @CsvSource(
-        {
-                "auth, auth-identity",
-                "accounts, auth-identity",
-                "sessions, accounts-session",
-                "users, accounts-user",
-                "profiles, accounts-profile",
-                "content, content-catalog",
-                "search, discovery-search",
-                "playback, streaming-playback",
-                "watch-history, streaming-watch-history",
-                "payments, billing-payments",
-                "subscriptions, billing-subscriptions"}
-    )
+    @CsvSource({
+    "auth, auth-identity",
+    "accounts, auth-identity",
+    "sessions, accounts-session",
+    "users, accounts-user",
+    "profiles, accounts-profile",
+    "content, content-catalog",
+    "search, discovery-search",
+    "playback, streaming-playback",
+    "watch-history, streaming-watch-history",
+    "payments, billing-payments",
+    "subscriptions, billing-subscriptions"})
     void usesCatalogDestinationAndReplacesUntrustedCredentials(String path, String target) {
         String expectedKey = environment.getRequiredProperty("streamix.security.outbound-keys." + target);
 

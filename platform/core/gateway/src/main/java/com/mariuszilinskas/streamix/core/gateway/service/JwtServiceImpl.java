@@ -37,10 +37,10 @@ public class JwtServiceImpl implements JwtService {
             Claims claims = extractClaims(token);
 
             JwtPayload payload = new JwtPayload(
-                    claims.getSubject(),
-                    safelyExtractListFromClaims(claims, "roles"),
-                    safelyExtractListFromClaims(claims, "authorities"),
-                    claims.getExpiration());
+                claims.getSubject(),
+                safelyExtractListFromClaims(claims, "roles"),
+                safelyExtractListFromClaims(claims, "authorities"),
+                claims.getExpiration());
 
             return Optional.of(payload);
         }

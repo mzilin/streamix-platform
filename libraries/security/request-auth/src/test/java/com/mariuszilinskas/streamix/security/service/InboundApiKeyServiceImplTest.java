@@ -14,8 +14,8 @@ class InboundApiKeyServiceImplTest {
     private static final String VALID_KEY = "inbound-secret";
 
     private final SecurityProperties properties = new SecurityProperties(
-            Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", "users-key"),
-            null);
+        Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", "users-key"),
+        null);
     private final InboundApiKeyServiceImpl service = new InboundApiKeyServiceImpl(properties);
 
     @Test

@@ -50,10 +50,10 @@ class UserRabbitMqOutboxServiceTest {
     void savesVerificationEmailRequest() {
         // Arrange
         var request = new VerificationEmailRequested(
-                userId,
-                encryptedFirstName,
-                encryptedEmail,
-                "encrypted-verification-token");
+            userId,
+            encryptedFirstName,
+            encryptedEmail,
+            "encrypted-verification-token");
 
         // Act
         outbox.save(userId, VerificationEmailRequested.EVENT_TYPE, "streamix", "platform-emails.routing-key", request);
@@ -78,10 +78,10 @@ class UserRabbitMqOutboxServiceTest {
     void savesPasswordResetEmailRequest() {
         // Arrange
         var request = new PasswordResetEmailRequested(
-                userId,
-                encryptedFirstName,
-                encryptedEmail,
-                "encrypted-reset-token");
+            userId,
+            encryptedFirstName,
+            encryptedEmail,
+            "encrypted-reset-token");
 
         // Act
         outbox.save(userId, PasswordResetEmailRequested.EVENT_TYPE, "streamix", "platform-emails.routing-key", request);

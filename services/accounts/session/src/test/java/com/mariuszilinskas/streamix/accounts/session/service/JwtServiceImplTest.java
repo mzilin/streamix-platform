@@ -54,8 +54,8 @@ public class JwtServiceImplTest {
     @BeforeEach
     void setup() {
         jwtService = new JwtServiceImpl(
-                new JwtProperties(secretKey, secretKey, SessionUtils.PRODUCTION_ENV),
-                refreshTokenService);
+            new JwtProperties(secretKey, secretKey, SessionUtils.PRODUCTION_ENV),
+            refreshTokenService);
 
         authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.ACTIVE);
 

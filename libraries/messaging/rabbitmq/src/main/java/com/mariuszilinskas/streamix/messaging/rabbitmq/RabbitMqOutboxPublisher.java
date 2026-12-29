@@ -61,9 +61,9 @@ public class RabbitMqOutboxPublisher implements OutboxPublisher {
 
             if (returned != null) {
                 throw new OutboxPublicationException(
-                        event.getId(),
-                        "RabbitMQ returned unroutable message, replyCode: " + returned.getReplyCode() + ", replyText: "
-                                + returned.getReplyText());
+                    event.getId(),
+                    "RabbitMQ returned unroutable message, replyCode: " + returned.getReplyCode() + ", replyText: "
+                            + returned.getReplyText());
             }
         } catch (TimeoutException ex) {
             throw new OutboxPublicationException(event.getId(), "RabbitMQ confirm timed out", ex);

@@ -44,13 +44,13 @@ class KafkaOutboxPublisherTest {
 
     private TestOutboxEvent event() {
         return new TestOutboxEvent(
-                AGGREGATE_ID,
-                "TestEvent",
-                "some.topic",
-                AVRO_BYTES,
-                JsonNodeFactory.instance.objectNode(),
-                null,
-                Instant.EPOCH);
+            AGGREGATE_ID,
+            "TestEvent",
+            "some.topic",
+            AVRO_BYTES,
+            JsonNodeFactory.instance.objectNode(),
+            null,
+            Instant.EPOCH);
     }
 
     @Test

@@ -54,10 +54,10 @@ class UserGrpcClientIntegrationTest {
         UUID userId = UUID.randomUUID();
         email = "alex@example.org";
         expectedDetails = new AuthDetails(
-                userId,
-                List.of(UserRole.USER, UserRole.ADMIN),
-                List.of(UserAuthority.MANAGE_SETTINGS),
-                UserStatus.ACTIVE);
+            userId,
+            List.of(UserRole.USER, UserRole.ADMIN),
+            List.of(UserAuthority.MANAGE_SETTINGS),
+            UserStatus.ACTIVE);
         downstreamStatus = Status.OK;
         var reply = AuthDetailsResponse.newBuilder()
                 .setUserId(userId.toString())

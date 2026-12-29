@@ -27,10 +27,10 @@ public final class DiscoveryClientNameResolverProvider extends NameResolverProvi
             return null;
         }
         return new DiscoveryClientNameResolver(
-                path.substring(1),
-                discoveryClient,
-                args.getOffloadExecutor(),
-                args.getSynchronizationContext());
+            path.substring(1),
+            discoveryClient,
+            args.getOffloadExecutor(),
+            args.getSynchronizationContext());
     }
 
     @Override

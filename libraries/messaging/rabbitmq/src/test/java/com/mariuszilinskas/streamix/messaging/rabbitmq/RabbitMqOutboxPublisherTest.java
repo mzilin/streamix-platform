@@ -43,12 +43,12 @@ class RabbitMqOutboxPublisherTest {
 
     private TestOutboxEvent event() {
         return new TestOutboxEvent(
-                AGGREGATE_ID,
-                "example.event.requested",
-                "events.exchange",
-                "some.routing.key",
-                JsonNodeFactory.instance.objectNode(),
-                Instant.EPOCH);
+            AGGREGATE_ID,
+            "example.event.requested",
+            "events.exchange",
+            "some.routing.key",
+            JsonNodeFactory.instance.objectNode(),
+            Instant.EPOCH);
     }
 
     @Test
@@ -110,12 +110,12 @@ class RabbitMqOutboxPublisherTest {
     void publish_usesEventExchangeNameAndRoutingKey() throws Exception {
         // Arrange
         TestOutboxEvent event = new TestOutboxEvent(
-                AGGREGATE_ID,
-                "TestEvent",
-                "override.exchange",
-                "my.routing.key",
-                JsonNodeFactory.instance.objectNode(),
-                Instant.EPOCH);
+            AGGREGATE_ID,
+            "TestEvent",
+            "override.exchange",
+            "my.routing.key",
+            JsonNodeFactory.instance.objectNode(),
+            Instant.EPOCH);
         doAnswer(invocation -> {
             assertThat(invocation.getArgument(0, String.class)).isEqualTo("override.exchange");
             assertThat(invocation.getArgument(1, String.class)).isEqualTo("my.routing.key");

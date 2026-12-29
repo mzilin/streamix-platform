@@ -17,10 +17,10 @@ class RabbitMqEmailContractsTest {
     void shouldSerializeAndDeserializeVerificationEmailRequested() throws Exception {
         // Arrange
         VerificationEmailRequested request = new VerificationEmailRequested(
-                UUID.randomUUID(),
-                "encrypted-first-name",
-                "encrypted-email",
-                "encrypted-verification-token");
+            UUID.randomUUID(),
+            "encrypted-first-name",
+            "encrypted-email",
+            "encrypted-verification-token");
 
         // Act
         JsonNode json = objectMapper.valueToTree(request);
@@ -43,9 +43,9 @@ class RabbitMqEmailContractsTest {
     void shouldSerializeAndDeserializeWelcomeEmailRequested() throws Exception {
         // Arrange
         WelcomeEmailRequested request = new WelcomeEmailRequested(
-                UUID.randomUUID(),
-                "encrypted-first-name",
-                "encrypted-email");
+            UUID.randomUUID(),
+            "encrypted-first-name",
+            "encrypted-email");
 
         // Act
         JsonNode json = objectMapper.valueToTree(request);
@@ -68,10 +68,10 @@ class RabbitMqEmailContractsTest {
     void shouldSerializeAndDeserializePasswordResetEmailRequested() throws Exception {
         // Arrange
         PasswordResetEmailRequested request = new PasswordResetEmailRequested(
-                UUID.randomUUID(),
-                "encrypted-first-name",
-                "encrypted-email",
-                "encrypted-reset-token");
+            UUID.randomUUID(),
+            "encrypted-first-name",
+            "encrypted-email",
+            "encrypted-reset-token");
 
         // Act
         JsonNode json = objectMapper.valueToTree(request);

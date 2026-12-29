@@ -37,19 +37,19 @@ public class AuthenticationFilterTest {
     private AuthenticationFilter filter;
 
     private static final JwtPayload payload = new JwtPayload(
-            TEST_USER_ID,
-            List.of("USER", "ADMIN"),
-            List.of("MANAGE_SETTINGS"),
-            new Date());
+        TEST_USER_ID,
+        List.of("USER", "ADMIN"),
+        List.of("MANAGE_SETTINGS"),
+        new Date());
 
     @BeforeEach
     void setUp() {
         AppProperties.SecurityPaths security = new AppProperties.SecurityPaths(
-                List.of("/", "/actuator/health"),
-                List.of("/actuator/refresh", "/api/v1/auth/login", "/api/v1/sessions/logout/**"),
-                List.of(),
-                List.of(),
-                List.of("/api/v1/account/admin/**"));
+            List.of("/", "/actuator/health"),
+            List.of("/actuator/refresh", "/api/v1/auth/login", "/api/v1/sessions/logout/**"),
+            List.of(),
+            List.of(),
+            List.of("/api/v1/account/admin/**"));
         AppProperties appProps = new AppProperties(List.of(), security);
         filter = new AuthenticationFilter(jwtService, appProps);
     }

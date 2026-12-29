@@ -7,6 +7,7 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.CANNO
 
 public record AccountDeletionRequest(
 
-        @NotBlank(message = "password " + CANNOT_BE_BLANK) String password
+    @NotBlank(message = "password " + CANNOT_BE_BLANK)
+    String password
 
 ) {}

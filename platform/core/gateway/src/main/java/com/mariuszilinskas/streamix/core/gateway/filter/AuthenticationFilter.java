@@ -69,7 +69,7 @@ public class AuthenticationFilter implements WebFilter {
 
         return chain.filter(mutatedExchange).contextWrite(ctx -> {
             Map<String, String> merged = new HashMap<>(
-                    Objects.requireNonNull(ctx.getOrDefault(MDC_CONTEXT_KEY, Map.of())));
+                Objects.requireNonNull(ctx.getOrDefault(MDC_CONTEXT_KEY, Map.of())));
             merged.put(MDC_USER_ID, userId);
             return ctx.put(MDC_CONTEXT_KEY, merged);
         }).contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));

@@ -8,19 +8,24 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 public record UpdateAddressRequest(
 
-        @NotNull(message = "addressType " + CANNOT_BE_NULL) AddressType addressType,
+    @NotNull(message = "addressType " + CANNOT_BE_NULL)
+    AddressType addressType,
 
-        @NotBlank(message = "street1 " + CANNOT_BE_BLANK) String street1,
+    @NotBlank(message = "street1 " + CANNOT_BE_BLANK)
+    String street1,
 
-        String street2,
+    String street2,
 
-        @NotBlank(message = "city " + CANNOT_BE_BLANK) String city,
+    @NotBlank(message = "city " + CANNOT_BE_BLANK)
+    String city,
 
-        String county,
+    String county,
 
-        @NotBlank(message = "postcode " + CANNOT_BE_BLANK) String postcode,
+    @NotBlank(message = "postcode " + CANNOT_BE_BLANK)
+    String postcode,
 
-        @NotBlank(message = "country " + CANNOT_BE_BLANK) String country
+    @NotBlank(message = "country " + CANNOT_BE_BLANK)
+    String country
 
 ) {
 

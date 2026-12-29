@@ -108,24 +108,24 @@ public class AccountServiceImpl implements AccountService {
     private Registration prepareRegistration(RegistrationRequest request, String emailHash) {
         Instant now = clock.instant();
         return new Registration(
-                UUID.randomUUID(),
-                fieldEncryptionService.encrypt(request.firstName()),
-                fieldEncryptionService.encrypt(request.lastName()),
-                fieldEncryptionService.encrypt(request.email()),
-                emailHash,
-                request.country(),
-                passwordEncoder.encode(request.password()),
-                now.plus(IdentityUtils.OPERATION_TTL),
-                now);
+            UUID.randomUUID(),
+            fieldEncryptionService.encrypt(request.firstName()),
+            fieldEncryptionService.encrypt(request.lastName()),
+            fieldEncryptionService.encrypt(request.email()),
+            emailHash,
+            request.country(),
+            passwordEncoder.encode(request.password()),
+            now.plus(IdentityUtils.OPERATION_TTL),
+            now);
     }
 
     private boolean createAccount(Registration registration) {
         var request = new AccountRegistrationRequest(
-                registration.getRegistrationId(),
-                fieldEncryptionService.decrypt(registration.getEncryptedFirstName()),
-                fieldEncryptionService.decrypt(registration.getEncryptedLastName()),
-                fieldEncryptionService.decrypt(registration.getEncryptedEmail()),
-                registration.getCountry());
+            registration.getRegistrationId(),
+            fieldEncryptionService.decrypt(registration.getEncryptedFirstName()),
+            fieldEncryptionService.decrypt(registration.getEncryptedLastName()),
+            fieldEncryptionService.decrypt(registration.getEncryptedEmail()),
+            registration.getCountry());
         UUID id = registration.getId();
         AccountRegistrationResponse response;
         try {
@@ -201,9 +201,9 @@ public class AccountServiceImpl implements AccountService {
 
         // Welcome email.
         var welcomeRequest = new WelcomeEmailRequested(
-                userId,
-                fieldEncryptionService.encrypt(firstName),
-                fieldEncryptionService.encrypt(email));
+            userId,
+            fieldEncryptionService.encrypt(firstName),
+            fieldEncryptionService.encrypt(email));
 
         rabbitMqOutboxService.save(
                 userId,

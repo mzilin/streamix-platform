@@ -18,23 +18,23 @@ class AbstractOutboxEventTest {
 
     private TestOutboxEvent kafkaEvent() throws Exception {
         return new TestOutboxEvent(
-                AGGREGATE_ID,
-                "UserRegistered",
-                "user.topic",
-                new byte[]{1, 2, 3},
-                MAPPER.readTree("{}"),
-                42,
-                NOW);
+            AGGREGATE_ID,
+            "UserRegistered",
+            "user.topic",
+            new byte[]{1, 2, 3},
+            MAPPER.readTree("{}"),
+            42,
+            NOW);
     }
 
     private TestOutboxEvent rabbitEvent() throws Exception {
         return new TestOutboxEvent(
-                AGGREGATE_ID,
-                "UserRegistered",
-                "events.exchange",
-                "user.registered",
-                MAPPER.readTree("{}"),
-                NOW);
+            AGGREGATE_ID,
+            "UserRegistered",
+            "events.exchange",
+            "user.registered",
+            MAPPER.readTree("{}"),
+            NOW);
     }
 
     // --- Construction ---
@@ -103,13 +103,13 @@ class AbstractOutboxEventTest {
 
         // Act
         TestOutboxEvent event = new TestOutboxEvent(
-                AGGREGATE_ID,
-                "UserRegistered",
-                "user.topic",
-                original,
-                MAPPER.readTree("{}"),
-                null,
-                NOW);
+            AGGREGATE_ID,
+            "UserRegistered",
+            "user.topic",
+            original,
+            MAPPER.readTree("{}"),
+            null,
+            NOW);
 
         original[0] = (byte) 0xFF;
 
@@ -135,13 +135,13 @@ class AbstractOutboxEventTest {
         // Arrange
         JsonNode original = MAPPER.readTree("{\"key\": \"value\"}");
         TestOutboxEvent event = new TestOutboxEvent(
-                AGGREGATE_ID,
-                "UserRegistered",
-                "user.topic",
-                new byte[]{1},
-                original,
-                null,
-                NOW);
+            AGGREGATE_ID,
+            "UserRegistered",
+            "user.topic",
+            new byte[]{1},
+            original,
+            null,
+            NOW);
 
         // Act & Assert
         assertThat(event.getPayloadJson()).isEqualTo(original);

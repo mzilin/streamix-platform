@@ -6,11 +6,14 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.CANNO
 
 public record UpdateUserRequest(
 
-        @NotBlank(message = "firstName " + CANNOT_BE_BLANK) String firstName,
+    @NotBlank(message = "firstName " + CANNOT_BE_BLANK)
+    String firstName,
 
-        @NotBlank(message = "lastName " + CANNOT_BE_BLANK) String lastName,
+    @NotBlank(message = "lastName " + CANNOT_BE_BLANK)
+    String lastName,
 
-        @NotBlank(message = "country " + CANNOT_BE_BLANK) String country
+    @NotBlank(message = "country " + CANNOT_BE_BLANK)
+    String country
 
 ) {
 

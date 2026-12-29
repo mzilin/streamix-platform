@@ -17,10 +17,10 @@ class OutboxRetryPolicyTest {
     private static final long MAX_BACKOFF_MS = 60_000L;
 
     private final OutboxRetryPolicy policy = new OutboxRetryPolicy(
-            BASE_BACKOFF_MS,
-            MAX_BACKOFF_MS,
-            FIXED_CLOCK,
-            () -> 1.0);
+        BASE_BACKOFF_MS,
+        MAX_BACKOFF_MS,
+        FIXED_CLOCK,
+        () -> 1.0);
 
     @Test
     void now_returnsClockInstant() {
@@ -106,10 +106,10 @@ class OutboxRetryPolicyTest {
     void calculateBackoffMs_throwsWhenJitterIsNaN() {
         // Arrange
         OutboxRetryPolicy nanJitter = new OutboxRetryPolicy(
-                BASE_BACKOFF_MS,
-                MAX_BACKOFF_MS,
-                FIXED_CLOCK,
-                () -> Double.NaN);
+            BASE_BACKOFF_MS,
+            MAX_BACKOFF_MS,
+            FIXED_CLOCK,
+            () -> Double.NaN);
 
         // Act & Assert
         assertThatThrownBy(() -> nanJitter.calculateBackoffMs(1)).isInstanceOf(IllegalStateException.class);

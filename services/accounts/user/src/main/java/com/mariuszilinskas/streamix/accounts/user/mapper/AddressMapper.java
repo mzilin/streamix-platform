@@ -18,17 +18,17 @@ public class AddressMapper {
 
     public AddressResponse toResponse(Address address) {
         return new AddressResponse(
-                address.getId(),
-                address.getUserId(),
-                address.getAddressType(),
-                decrypt(address.getEncryptedStreet1()),
-                decrypt(address.getEncryptedStreet2()),
-                decrypt(address.getEncryptedCity()),
-                address.getCounty(),
-                address.getCountry(),
-                decrypt(address.getEncryptedPostcode()),
-                address.getCreatedAt(),
-                address.getUpdatedAt());
+            address.getId(),
+            address.getUserId(),
+            address.getAddressType(),
+            decrypt(address.getEncryptedStreet1()),
+            decrypt(address.getEncryptedStreet2()),
+            decrypt(address.getEncryptedCity()),
+            address.getCounty(),
+            address.getCountry(),
+            decrypt(address.getEncryptedPostcode()),
+            address.getCreatedAt(),
+            address.getUpdatedAt());
     }
 
     private String decrypt(String value) {
