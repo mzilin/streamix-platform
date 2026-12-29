@@ -42,7 +42,10 @@ public class RabbitMqOutboxPublisher implements OutboxPublisher {
             throw new OutboxPublicationException(event.getId(), "failed to serialize payload", ex);
         }
 
-        Message message = MessageBuilder.withBody(body).setContentType(MessageProperties.CONTENT_TYPE_JSON).build();
+        Message message = MessageBuilder.withBody(body)
+                .setContentType(MessageProperties.CONTENT_TYPE_JSON)
+                .setHeader("__TypeId__", event.getEventType())
+                .build();
 
         CorrelationData correlation = new CorrelationData(UUID.randomUUID().toString());
         rabbitTemplate.send(event.getExchangeName(), event.getRoutingKey(), message, correlation);

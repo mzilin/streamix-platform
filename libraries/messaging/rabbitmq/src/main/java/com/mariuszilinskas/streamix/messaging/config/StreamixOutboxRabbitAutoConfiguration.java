@@ -8,6 +8,7 @@ import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -16,7 +17,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 @Slf4j
-@AutoConfiguration(after = StreamixOutboxAutoConfiguration.class)
+@AutoConfiguration(after = {StreamixOutboxAutoConfiguration.class, RabbitAutoConfiguration.class})
 @EnableConfigurationProperties(OutboxRelayRabbitMqProperties.class)
 @ConditionalOnClass(RabbitTemplate.class)
 public class StreamixOutboxRabbitAutoConfiguration {
