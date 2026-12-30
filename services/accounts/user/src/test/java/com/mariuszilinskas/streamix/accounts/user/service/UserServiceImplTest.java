@@ -90,14 +90,7 @@ public class UserServiceImplTest {
             new KafkaProperties.Topics("streamix.user.registered", DELETION_REQUESTED_TOPIC, USER_DELETED_TOPIC),
             null);
 
-        user = new User(
-            userId,
-            "enc:John",
-            "enc:Doe",
-            "enc:" + email,
-            emailHash,
-            "United Kingdom",
-            createdAt);
+        user = new User(userId, "enc:John", "enc:Doe", "enc:" + email, emailHash, "United Kingdom", createdAt);
 
         userService = new UserServiceImpl(
             userRepository,

@@ -210,8 +210,8 @@ class RegistrationServiceImplTest {
         when(userRepository.existsByEmailHash(EMAIL_HASH)).thenReturn(false, true);
         when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
-        when(userService.createUser(createUserRequest))
-                .thenThrow(new DataIntegrityViolationException("Duplicate email"));
+        when(userService.createUser(createUserRequest)).thenThrow(
+                new DataIntegrityViolationException("Duplicate email"));
 
         // Act
         var response = registrationService.registerUser(request);
@@ -231,8 +231,8 @@ class RegistrationServiceImplTest {
         when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
         when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
-        when(userService.createUser(createUserRequest))
-                .thenThrow(new DataIntegrityViolationException("Database constraint violation"));
+        when(userService.createUser(createUserRequest)).thenThrow(
+                new DataIntegrityViolationException("Database constraint violation"));
 
         // Act & Assert
         assertThrows(DataIntegrityViolationException.class, () -> registrationService.registerUser(request));

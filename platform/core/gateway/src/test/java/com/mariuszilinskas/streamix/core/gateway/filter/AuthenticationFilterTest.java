@@ -47,11 +47,11 @@ public class AuthenticationFilterTest {
         AppProperties.SecurityPaths security = new AppProperties.SecurityPaths(
             List.of("/", "/actuator/health", "/api/v1/accounts/verification/{token}"),
             List.of(
-                "/api/v1/auth/login",
-                "/api/v1/sessions/token",
-                "/api/v1/sessions/logout/{userId}",
-                "/api/v1/accounts",
-                "/api/v1/accounts/"),
+                    "/api/v1/auth/login",
+                    "/api/v1/sessions/token",
+                    "/api/v1/sessions/logout/{userId}",
+                    "/api/v1/accounts",
+                    "/api/v1/accounts/"),
             List.of("/api/v1/auth/passwords/recovery-requests", "/api/v1/auth/passwords/resets"),
             List.of(),
             List.of("/api/v1/users/admin/**", "/api/v1/profile/admin/avatars/**", "/api/v1/catalog/admin/**"));

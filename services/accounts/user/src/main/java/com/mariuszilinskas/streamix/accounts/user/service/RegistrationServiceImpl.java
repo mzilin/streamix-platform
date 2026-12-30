@@ -119,8 +119,11 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     private void createNewAccount(RegistrationRequest request, String passwordHash) {
-        var createUserRequest = new CreateUserRequest(request.firstName(), request.lastName(), request.email(),
-                request.country());
+        var createUserRequest = new CreateUserRequest(
+            request.firstName(),
+            request.lastName(),
+            request.email(),
+            request.country());
         UUID userId = userService.createUser(createUserRequest);
         String encryptedFirstName = fieldEncryptionService.encrypt(request.firstName());
         String encryptedEmail = fieldEncryptionService.encrypt(request.email());
