@@ -3,7 +3,10 @@ package com.mariuszilinskas.streamix.accounts.user.service;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.RegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.exception.VerificationTokenValidationException;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
+import com.mariuszilinskas.streamix.accounts.user.model.UserStatus;
+import com.mariuszilinskas.streamix.accounts.user.model.VerificationToken;
 import com.mariuszilinskas.streamix.accounts.user.properties.KafkaProperties;
 import com.mariuszilinskas.streamix.accounts.user.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
@@ -11,11 +14,15 @@ import com.mariuszilinskas.streamix.accounts.user.repository.VerificationTokenRe
 import com.mariuszilinskas.streamix.accounts.user.util.TokenHasher;
 import com.mariuszilinskas.streamix.contracts.kafka.user.UserRegistered;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -36,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -55,7 +63,7 @@ class RegistrationServiceImplTest {
     private static final String COUNTRY = "GB";
     private static final String PASSWORD = "Password1!";
     private static final String PASSWORD_HASH = "password-hash";
-    private static final String RAW_TOKEN = "verification-token";
+    private static final String RAW_TOKEN = "a".repeat(64);
     private static final String ENCRYPTED_FIRST_NAME = "encrypted-first-name";
     private static final String ENCRYPTED_EMAIL = "encrypted-email";
     private static final String ENCRYPTED_TOKEN = "encrypted-token";
@@ -93,14 +101,21 @@ class RegistrationServiceImplTest {
     private RegistrationRequest request;
     private UUID userId;
     private Instant now;
+    private VerificationToken verificationToken;
 
     @BeforeEach
     void setUp() {
         userId = UUID.randomUUID();
         now = Instant.parse("2026-01-01T00:00:00Z");
         request = new RegistrationRequest(" Ada ", " Lovelace ", " ADA@EXAMPLE.COM ", PASSWORD, " GB ");
-        var kafkaProperties = new KafkaProperties(new KafkaProperties.Topics(TOPIC, null), null);
+        var kafkaProperties = new KafkaProperties(new KafkaProperties.Topics(TOPIC), null);
         var rabbitMqProperties = new RabbitMqProperties(EXCHANGE, new RabbitMqProperties.RoutingKeys(ROUTING_KEY));
+        verificationToken = new VerificationToken(
+            userId,
+            TokenHasher.hash(RAW_TOKEN),
+            ENCRYPTED_FIRST_NAME,
+            ENCRYPTED_EMAIL,
+            now.plusSeconds(60));
         registrationService = new RegistrationServiceImpl(
             userService,
             kafkaOutboxService,
@@ -116,7 +131,6 @@ class RegistrationServiceImplTest {
             verificationTokenRepository,
             rabbitMqOutboxService,
             rabbitMqProperties);
-        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
     }
 
     @Test
@@ -169,6 +183,7 @@ class RegistrationServiceImplTest {
     @Test
     void returnsTheGenericResponseWithoutWritingForAnExistingEmail() {
         // Arrange
+        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
         when(userRepository.existsByEmailHash(EMAIL_HASH)).thenReturn(true);
 
         // Act
@@ -189,6 +204,7 @@ class RegistrationServiceImplTest {
     @Test
     void returnsTheGenericResponseWhenAConcurrentInsertWins() {
         // Arrange
+        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
         when(userRepository.existsByEmailHash(EMAIL_HASH)).thenReturn(false, true);
         when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
@@ -209,6 +225,7 @@ class RegistrationServiceImplTest {
     @Test
     void replaysTheInternalRegistrationIdWithoutWritingAgain() {
         // Arrange
+        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
         UUID registrationId = UUID.randomUUID();
         var internalRequest = new InternalRegistrationRequest(registrationId, FIRST_NAME, LAST_NAME, EMAIL, COUNTRY);
         var user = new User(
@@ -250,7 +267,137 @@ class RegistrationServiceImplTest {
         verify(transactionManager, never()).commit(transactionStatus);
     }
 
+    @Test
+    void activatesPendingUserAndQueuesOneWelcomeEmailWhenTheTokenIsReused() {
+        // Arrange
+        arrangeVerificationSnapshot();
+        User user = pendingUser();
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
+                .thenReturn(Optional.of(verificationToken))
+                .thenReturn(Optional.empty());
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        registrationService.verifyEmail(RAW_TOKEN);
+        assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
+
+        // Assert
+        assertTrue(user.isEmailVerified());
+        assertEquals(UserStatus.ACTIVE, user.getStatus());
+        var order = inOrder(verificationTokenRepository, rabbitMqOutboxService, transactionManager);
+        order.verify(verificationTokenRepository).delete(verificationToken);
+        order.verify(rabbitMqOutboxService).save(
+                userId,
+                WelcomeEmailRequested.EVENT_TYPE,
+                EXCHANGE,
+                ROUTING_KEY,
+                new WelcomeEmailRequested(userId, ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL));
+        order.verify(transactionManager).commit(transactionStatus);
+        order.verify(transactionManager).rollback(transactionStatus);
+        verify(rabbitMqOutboxService).save(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void verifiesTheEmailWithoutReactivatingASuspendedUser() {
+        // Arrange
+        arrangeVerificationSnapshot();
+        User user = pendingUser();
+        user.suspendUser(now.minusSeconds(1));
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
+                .thenReturn(Optional.of(verificationToken));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        registrationService.verifyEmail(RAW_TOKEN);
+
+        // Assert
+        assertTrue(user.isEmailVerified());
+        assertEquals(UserStatus.SUSPENDED, user.getStatus());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"too-short", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"})
+    void rejectsMalformedVerificationTokens(String token) {
+        // Act & Assert
+        assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(token));
+        verifyNoInteractions(verificationTokenRepository, fieldEncryptionService, transactionManager);
+    }
+
+    @Test
+    void rejectsUnknownOrExpiredTokensBeforeDecrypting() {
+        // Arrange
+        when(verificationTokenRepository.findUnexpiredEncryptedEmail(verificationToken.getTokenHash(), now))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
+        verifyNoInteractions(fieldEncryptionService, transactionManager, userRepository, rabbitMqOutboxService);
+    }
+
+    @Test
+    void rejectsATokenThatExpiresBeforeTheLockIsAcquired() {
+        // Arrange
+        arrangeVerificationSnapshot();
+        verificationToken.rotate(verificationToken.getTokenHash(), ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL, now);
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
+                .thenReturn(Optional.of(verificationToken));
+
+        // Act & Assert
+        assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
+        verify(verificationTokenRepository, never()).delete(any(VerificationToken.class));
+        verifyNoInteractions(userRepository, rabbitMqOutboxService);
+    }
+
+    @Test
+    void rejectsATokenForAnEmailThatHasBeenReplaced() {
+        // Arrange
+        arrangeVerificationSnapshot();
+        User user = pendingUser();
+        user.changeEmail("encrypted-replacement-email", "replacement-email-hash", now);
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
+                .thenReturn(Optional.of(verificationToken));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act & Assert
+        assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
+        assertFalse(user.isEmailVerified());
+        assertEquals(UserStatus.PENDING, user.getStatus());
+        verify(verificationTokenRepository, never()).delete(any(VerificationToken.class));
+        verifyNoInteractions(rabbitMqOutboxService);
+    }
+
+    @Test
+    void rollsBackWhenTheWelcomeEmailCannotBeEnqueued() {
+        // Arrange
+        arrangeVerificationSnapshot();
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
+                .thenReturn(Optional.of(verificationToken));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(pendingUser()));
+        doThrow(new IllegalStateException("Outbox write failed")).when(rabbitMqOutboxService)
+                .save(eq(userId), eq(WelcomeEmailRequested.EVENT_TYPE), eq(EXCHANGE), eq(ROUTING_KEY), any());
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
+        verify(transactionManager).rollback(transactionStatus);
+        verify(transactionManager, never()).commit(transactionStatus);
+    }
+
+    private void arrangeVerificationSnapshot() {
+        when(verificationTokenRepository.findUnexpiredEncryptedEmail(verificationToken.getTokenHash(), now))
+                .thenReturn(Optional.of(ENCRYPTED_EMAIL));
+        when(fieldEncryptionService.decrypt(ENCRYPTED_EMAIL)).thenReturn(EMAIL);
+        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+    }
+
+    private User pendingUser() {
+        return new User(userId, UUID.randomUUID(), ENCRYPTED_FIRST_NAME, "encrypted-last-name",
+                ENCRYPTED_EMAIL, EMAIL_HASH, COUNTRY, now.minusSeconds(60));
+    }
+
     private void arrangeNewRegistration() {
+        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
         when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD_HASH);
         when(userService.createUser(any())).thenReturn(

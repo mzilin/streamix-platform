@@ -6,12 +6,14 @@ import com.mariuszilinskas.streamix.accounts.user.dto.request.RegistrationReques
 import com.mariuszilinskas.streamix.accounts.user.dto.response.RegistrationResponse;
 
 /**
- * Defines business operations for registering new users.
+ * Defines business operations for registering new users and verifying their email addresses.
  */
 public interface RegistrationService {
 
     RegistrationResponse register(RegistrationRequest request);
 
     RegistrationResult registerUser(InternalRegistrationRequest request);
+
+    void verifyEmail(String rawToken);
 
 }

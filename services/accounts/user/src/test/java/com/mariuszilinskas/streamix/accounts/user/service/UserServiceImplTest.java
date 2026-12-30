@@ -293,34 +293,6 @@ public class UserServiceImplTest {
     }
 
     @Test
-    void testVerifyUserEmail_Success() {
-        // Arrange
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-
-        // Act
-        userService.verifyUser(userId);
-
-        // Assert
-        verify(userRepository, times(1)).findById(userId);
-
-        assertTrue(user.isEmailVerified());
-    }
-
-    @Test
-    void testVerifyUserEmail_NonExistentUser() {
-        // Arrange
-        UUID nonExistentId = UUID.randomUUID();
-        when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
-
-        // Act & Assert
-        assertThrows(ResourceNotFoundException.class, () -> userService.verifyUser(nonExistentId));
-
-        // Assert
-        verify(userRepository, times(1)).findById(nonExistentId);
-        verify(userRepository, never()).save(any(User.class));
-    }
-
-    @Test
     void tesGetUserAuthDetailsWithEmail_Success() {
         // Arrange
         when(deterministicHashService.hash(email)).thenReturn(emailHash);

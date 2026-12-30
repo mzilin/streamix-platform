@@ -82,10 +82,8 @@ rabbitmq:
 kafka:
   topics:
     user-registered: streamix.user.registered
-    user-email-verified: streamix.user.email.verified
     user-deletion-requested: streamix.user.deletion.requested
   groups:
-    email-verification: streamix.accounts-user.email-verification
     user-deletion: streamix.accounts-user.user-deletion
 
 # Streamix libraries configuration

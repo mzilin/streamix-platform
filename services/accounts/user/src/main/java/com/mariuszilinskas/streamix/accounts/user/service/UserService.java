@@ -22,8 +22,6 @@ public interface UserService {
 
     UpdateEmailResponse updateUserEmail(UUID userId, UpdateEmailRequest request);
 
-    void verifyUser(UUID userId);
-
     AuthDetailsResponse getUserAuthDetailsByEmail(String email);
 
     AuthDetailsResponse getUserAuthDetailsByUserId(UUID id);

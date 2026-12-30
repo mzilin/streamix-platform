@@ -7,8 +7,10 @@ import com.mariuszilinskas.streamix.accounts.user.dto.request.RegistrationReques
 import com.mariuszilinskas.streamix.accounts.user.dto.response.InternalRegistrationResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.response.RegistrationResponse;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
+import com.mariuszilinskas.streamix.accounts.user.exception.VerificationTokenValidationException;
 import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
+import com.mariuszilinskas.streamix.accounts.user.model.VerificationToken;
 import com.mariuszilinskas.streamix.accounts.user.properties.KafkaProperties;
 import com.mariuszilinskas.streamix.accounts.user.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
@@ -16,6 +18,7 @@ import com.mariuszilinskas.streamix.accounts.user.repository.VerificationTokenRe
 import com.mariuszilinskas.streamix.accounts.user.util.TokenHasher;
 import com.mariuszilinskas.streamix.contracts.kafka.user.UserRegistered;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
@@ -28,14 +31,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 public class RegistrationServiceImpl implements RegistrationService {
 
     private static final Duration VERIFICATION_TOKEN_TTL = Duration.ofHours(24);
+    private static final Pattern VERIFICATION_TOKEN_PATTERN = Pattern.compile("[0-9a-f]{64}");
     private static final RegistrationResponse RESPONSE = new RegistrationResponse(
         "Registration initiated. Check your email.");
 
@@ -81,6 +87,48 @@ public class RegistrationServiceImpl implements RegistrationService {
     public RegistrationResult registerUser(InternalRegistrationRequest request) {
         String emailHash = deterministicHashService.hash(request.email());
         return registerUser(request, emailHash, () -> createNewUser(request));
+    }
+
+    @Override
+    public void verifyEmail(String rawToken) {
+        if (rawToken == null || !VERIFICATION_TOKEN_PATTERN.matcher(rawToken).matches()) {
+            throw new VerificationTokenValidationException();
+        }
+
+        String tokenHash = TokenHasher.hash(rawToken);
+        String encryptedEmail = verificationTokenRepository.findUnexpiredEncryptedEmail(tokenHash, clock.instant())
+                .orElseThrow(VerificationTokenValidationException::new);
+
+        // Decrypt before locking the token because the cryptography provider may call KMS.
+        String emailHash = deterministicHashService.hash(fieldEncryptionService.decrypt(encryptedEmail));
+        transactions.executeWithoutResult(status -> confirmEmail(tokenHash, encryptedEmail, emailHash));
+    }
+
+    private void confirmEmail(String tokenHash, String encryptedEmail, String emailHash) {
+        VerificationToken token = verificationTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(VerificationTokenValidationException::new);
+
+        Instant now = clock.instant();
+        if (token.isExpired(now) || !encryptedEmail.equals(token.getEncryptedEmail())) {
+            throw new VerificationTokenValidationException();
+        }
+
+        UUID userId = token.getUserId();
+        User user = userRepository.findById(userId).orElseThrow(VerificationTokenValidationException::new);
+        if (user.isEmailVerified() || !emailHash.equals(user.getEmailHash())) {
+            throw new VerificationTokenValidationException();
+        }
+
+        user.verifyEmail(now);
+        verificationTokenRepository.delete(token);
+
+        var welcomeEmail = new WelcomeEmailRequested(userId, token.getEncryptedFirstName(), token.getEncryptedEmail());
+        rabbitMqOutboxService.save(
+                userId,
+                WelcomeEmailRequested.EVENT_TYPE,
+                rabbitMqProperties.exchange(),
+                rabbitMqProperties.routingKeys().platformEmails(),
+                welcomeEmail);
     }
 
     private RegistrationResult registerUser(

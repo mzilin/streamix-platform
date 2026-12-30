@@ -16,6 +16,13 @@ import java.util.UUID;
 @Repository
 public interface VerificationTokenRepository extends JpaRepository<VerificationToken, UUID> {
 
+    @Query("""
+            SELECT t.encryptedEmail
+            FROM VerificationToken t
+            WHERE t.tokenHash = :tokenHash AND t.expiresAt > :now
+            """)
+    Optional<String> findUnexpiredEncryptedEmail(@Param("tokenHash") String tokenHash, @Param("now") Instant now);
+
     /**
      * Acquires a pessimistic write lock to prevent concurrent token consumption.
      */
@@ -25,7 +32,7 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
             FROM VerificationToken t
             WHERE t.tokenHash = :tokenHash
             """)
-    Optional<VerificationToken> findByTokenHash(String tokenHash);
+    Optional<VerificationToken> findByTokenHash(@Param("tokenHash") String tokenHash);
 
     Optional<VerificationToken> findByUserId(UUID userId);
 

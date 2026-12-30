@@ -110,15 +110,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
-    public void verifyUser(UUID userId) {
-        log.info("Verifying user [userId: '{}']", userId);
-
-        User user = findUserById(userId);
-        user.verifyEmail(clock.instant());
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public AuthDetailsResponse getUserAuthDetailsByEmail(String email) {
         log.info("Getting authentication details by email");
