@@ -40,9 +40,6 @@ import static org.mockito.Mockito.*;
 @SpringBootTest
 class TokenGrpcServiceIntegrationTest {
 
-    @Value("${streamix.security.inbound-keys.auth-identity}")
-    private String identityApiKey;
-
     @Value("${streamix.security.inbound-keys.accounts-user}")
     private String userApiKey;
 
@@ -53,7 +50,7 @@ class TokenGrpcServiceIntegrationTest {
     private RefreshTokenService refreshTokens;
 
     private ManagedChannel channel;
-    private TokenServiceGrpc.TokenServiceBlockingStub identity;
+    private TokenServiceGrpc.TokenServiceBlockingStub accountsUser;
     private IssueTokensRequest request;
 
     @DynamicPropertySource
@@ -71,7 +68,7 @@ class TokenGrpcServiceIntegrationTest {
     @BeforeEach
     void setUp(@Autowired GrpcServerLifecycle server) {
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", server.getPort()).usePlaintext().build();
-        identity = TokenServiceGrpc.newBlockingStub(caller("auth-identity", identityApiKey));
+        accountsUser = TokenServiceGrpc.newBlockingStub(caller(StreamixService.ACCOUNTS_USER, userApiKey));
         request = IssueTokensRequest.newBuilder()
                 .setUserId(UUID.randomUUID().toString())
                 .addRoles(UserRole.USER_ROLE_USER)
@@ -87,7 +84,7 @@ class TokenGrpcServiceIntegrationTest {
     @Test
     void rejectsGatewayTokenRequests() {
         // Arrange
-        var gateway = TokenServiceGrpc.newBlockingStub(caller("core-gateway", gatewayApiKey))
+        var gateway = TokenServiceGrpc.newBlockingStub(caller(StreamixService.CORE_GATEWAY, gatewayApiKey))
                 .withDeadlineAfter(5, TimeUnit.SECONDS);
 
         // Act & Assert
@@ -100,7 +97,7 @@ class TokenGrpcServiceIntegrationTest {
     void rejectsMissingUserStatus() {
         // Arrange
         var invalid = request.toBuilder().clearStatus().build();
-        var stub = identity.withDeadlineAfter(5, TimeUnit.SECONDS);
+        var stub = accountsUser.withDeadlineAfter(5, TimeUnit.SECONDS);
 
         // Act & Assert
         var error = assertThrows(StatusRuntimeException.class, () -> stub.issueTokens(invalid));
@@ -112,7 +109,7 @@ class TokenGrpcServiceIntegrationTest {
     void rejectsLockedUser() {
         // Arrange
         var locked = request.toBuilder().setStatus(UserStatus.USER_STATUS_LOCKED).build();
-        var stub = identity.withDeadlineAfter(5, TimeUnit.SECONDS);
+        var stub = accountsUser.withDeadlineAfter(5, TimeUnit.SECONDS);
 
         // Act & Assert
         var error = assertThrows(StatusRuntimeException.class, () -> stub.issueTokens(locked));
@@ -120,31 +117,15 @@ class TokenGrpcServiceIntegrationTest {
         verifyNoInteractions(refreshTokens);
     }
 
-    @Test
-    void issuesTokensForActiveUser(@Autowired JwtService jwt) {
-        // Arrange
-        UUID id = UUID.fromString(request.getUserId());
-
-        // Act
-        var tokens = identity.withDeadlineAfter(5, TimeUnit.SECONDS).issueTokens(request);
-
-        // Assert
-        assertEquals(id, jwt.extractUserIdFromToken(tokens.getAccessToken(), SessionUtils.ACCESS_TOKEN_NAME));
-        assertEquals(id, jwt.extractUserIdFromToken(tokens.getRefreshToken(), SessionUtils.REFRESH_TOKEN_NAME));
-        verify(refreshTokens).createRefreshToken(jwt.extractRefreshTokenId(tokens.getRefreshToken()), id);
-    }
-
     @ParameterizedTest
     @EnumSource(value = UserStatus.class, names = {"USER_STATUS_PENDING", "USER_STATUS_ACTIVE"})
     void allowsAccountsUserToIssueTokens(UserStatus status, @Autowired JwtService jwt) {
         // Arrange
-        var user = TokenServiceGrpc.newBlockingStub(caller("accounts-user", userApiKey))
-                .withDeadlineAfter(5, TimeUnit.SECONDS);
         var login = request.toBuilder().setStatus(status).build();
         UUID id = UUID.fromString(login.getUserId());
 
         // Act
-        var tokens = user.issueTokens(login);
+        var tokens = accountsUser.withDeadlineAfter(5, TimeUnit.SECONDS).issueTokens(login);
 
         // Assert
         assertEquals(id, jwt.extractUserIdFromToken(tokens.getAccessToken(), SessionUtils.ACCESS_TOKEN_NAME));
@@ -152,10 +133,10 @@ class TokenGrpcServiceIntegrationTest {
         verify(refreshTokens).createRefreshToken(jwt.extractRefreshTokenId(tokens.getRefreshToken()), id);
     }
 
-    private Channel caller(String name, String key) {
+    private Channel caller(StreamixService service, String key) {
         var target = StreamixService.ACCOUNTS_SESSION;
         var properties = new SecurityProperties(null, Map.of(target.id(), key));
-        var keys = new OutboundApiKeyServiceImpl(StreamixService.fromId(name), properties);
+        var keys = new OutboundApiKeyServiceImpl(service, properties);
         return ClientInterceptors.intercept(channel, new GrpcApiKeyClientInterceptor(target, keys));
     }
 
