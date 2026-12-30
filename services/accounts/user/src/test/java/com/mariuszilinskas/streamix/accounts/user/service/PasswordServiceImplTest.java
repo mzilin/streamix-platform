@@ -213,12 +213,17 @@ class PasswordServiceImplTest {
         var order = inOrder(fieldEncryptionService, resetTokenService, rabbitMqOutboxService);
         order.verify(fieldEncryptionService).encrypt(RAW_TOKEN);
         order.verify(resetTokenService).rotateResetToken(USER_ID, RAW_TOKEN);
-        order.verify(rabbitMqOutboxService).save(
-                USER_ID,
-                PasswordResetEmailRequested.EVENT_TYPE,
-                EXCHANGE,
-                ROUTING_KEY,
-                new PasswordResetEmailRequested(USER_ID, "encrypted-first-name", "encrypted-email", "encrypted-token"));
+        order.verify(rabbitMqOutboxService)
+                .save(
+                        USER_ID,
+                        PasswordResetEmailRequested.EVENT_TYPE,
+                        EXCHANGE,
+                        ROUTING_KEY,
+                        new PasswordResetEmailRequested(
+                            USER_ID,
+                            "encrypted-first-name",
+                            "encrypted-email",
+                            "encrypted-token"));
     }
 
     @Test

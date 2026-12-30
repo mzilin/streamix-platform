@@ -164,11 +164,12 @@ public class UserServiceImpl implements UserService {
         passwordService.verifyPassword(new PasswordVerificationRequest(userId, request.password()));
 
         var event = new UserDeletionRequested(UUID.randomUUID(), "1.0", clock.instant(), userId);
-        transactions.executeWithoutResult(status -> outboxService.save(
-                userId,
-                UserDeletionRequested.class.getSimpleName(),
-                kafkaProperties.topics().userDeletionRequested(),
-                event));
+        transactions.executeWithoutResult(
+                status -> outboxService.save(
+                        userId,
+                        UserDeletionRequested.class.getSimpleName(),
+                        kafkaProperties.topics().userDeletionRequested(),
+                        event));
     }
 
     @Override
@@ -181,7 +182,11 @@ public class UserServiceImpl implements UserService {
             }
 
             var event = new UserDeleted(UUID.randomUUID(), "1.0", clock.instant(), userId);
-            outboxService.save(userId, UserDeleted.class.getSimpleName(), kafkaProperties.topics().userDeleted(), event);
+            outboxService.save(
+                    userId,
+                    UserDeleted.class.getSimpleName(),
+                    kafkaProperties.topics().userDeleted(),
+                    event);
 
             if (userRepository.deleteExistingById(userId) == 0) {
                 status.setRollbackOnly();

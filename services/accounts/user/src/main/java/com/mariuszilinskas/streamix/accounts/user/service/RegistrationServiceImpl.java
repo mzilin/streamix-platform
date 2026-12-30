@@ -110,8 +110,8 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .orElseThrow(VerificationTokenValidationException::new);
 
         Instant now = clock.instant();
-        if (token.isExpired(now) || !userId.equals(token.getUserId())
-                || !encryptedEmail.equals(token.getEncryptedEmail())) {
+        if (token.isExpired(now) || !userId.equals(token.getUserId()) || !encryptedEmail.equals(
+                token.getEncryptedEmail())) {
             throw new VerificationTokenValidationException();
         }
 

@@ -37,24 +37,18 @@ class PasswordControllerTest {
     @Test
     void acceptsARecoveryRequest() throws Exception {
         // Act & Assert
-        mockMvc.perform(put("/passwords/recovery-requests")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"email":" USER@EXAMPLE.COM "}
-                        """))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(put("/passwords/recovery-requests").contentType(MediaType.APPLICATION_JSON).content("""
+                {"email":" USER@EXAMPLE.COM "}
+                """)).andExpect(status().isNoContent());
         verify(passwordService).requestPasswordRecovery(new PasswordRecoveryRequest("user@example.com"));
     }
 
     @Test
     void acceptsAResetRequest() throws Exception {
         // Act & Assert
-        mockMvc.perform(put("/passwords/resets")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"password":"NewPassword2!","resetToken":"token"}
-                        """))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(put("/passwords/resets").contentType(MediaType.APPLICATION_JSON).content("""
+                {"password":"NewPassword2!","resetToken":"token"}
+                """)).andExpect(status().isNoContent());
         verify(passwordService).resetPassword(new PasswordResetRequest("NewPassword2!", "token"));
     }
 
@@ -64,23 +58,19 @@ class PasswordControllerTest {
         UUID userId = UUID.randomUUID();
 
         // Act & Assert
-        mockMvc.perform(put("/passwords")
-                .header(USER_ID_HEADER, userId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(UPDATE_BODY))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(
+                put("/passwords").header(USER_ID_HEADER, userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(UPDATE_BODY)).andExpect(status().isNoContent());
         verify(passwordService).updatePassword(userId, new PasswordUpdateRequest("Password1!", "NewPassword2!"));
     }
 
     @Test
     void rejectsPasswordChangesWithoutTheTrustedUserHeader() throws Exception {
         // Act & Assert
-        mockMvc.perform(put("/passwords")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(UPDATE_BODY))
-                .andExpect(result -> assertInstanceOf(
-                        MissingRequestHeaderException.class,
-                        result.getResolvedException()));
+        mockMvc.perform(put("/passwords").contentType(MediaType.APPLICATION_JSON).content(UPDATE_BODY))
+                .andExpect(
+                        result -> assertInstanceOf(MissingRequestHeaderException.class, result.getResolvedException()));
         verifyNoInteractions(passwordService);
     }
 

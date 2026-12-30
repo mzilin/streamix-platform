@@ -227,16 +227,14 @@ public class UserControllerTest {
         mockMvc.perform(
                 delete("/").header(USER_ID_HEADER, userId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isUnauthorized());
+                        .content(objectMapper.writeValueAsString(request))).andExpect(status().isUnauthorized());
     }
 
     @Test
     void rejectsAnAccountDeletionRequestWithoutAPassword() throws Exception {
         // Act & Assert
-        mockMvc.perform(delete("/").header(USER_ID_HEADER, userId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"))
+        mockMvc.perform(
+                delete("/").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(userService);
     }

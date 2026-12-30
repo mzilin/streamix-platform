@@ -498,8 +498,8 @@ public class UserServiceImplTest {
         var order = inOrder(passwordService, transactionManager, outboxService);
         order.verify(passwordService).verifyPassword(new PasswordVerificationRequest(userId, request.password()));
         order.verify(transactionManager).getTransaction(any());
-        order.verify(outboxService).save(eq(userId), eq("UserDeletionRequested"), eq(DELETION_REQUESTED_TOPIC),
-                event.capture());
+        order.verify(outboxService)
+                .save(eq(userId), eq("UserDeletionRequested"), eq(DELETION_REQUESTED_TOPIC), event.capture());
         order.verify(transactionManager).commit(transactionStatus);
         assertEquals(userId, event.getValue().getUserId());
         assertEquals(updatedAt, event.getValue().getOccurredAt());

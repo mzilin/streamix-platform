@@ -282,9 +282,8 @@ class RegistrationServiceImplTest {
         // Arrange
         arrangeVerificationSnapshot();
         User user = pendingUser();
-        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
-                .thenReturn(Optional.of(verificationToken))
-                .thenReturn(Optional.empty());
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash())).thenReturn(
+                Optional.of(verificationToken)).thenReturn(Optional.empty());
         when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
 
         // Act
@@ -296,12 +295,13 @@ class RegistrationServiceImplTest {
         assertEquals(UserStatus.ACTIVE, user.getStatus());
         var order = inOrder(verificationTokenRepository, rabbitMqOutboxService, transactionManager);
         order.verify(verificationTokenRepository).delete(verificationToken);
-        order.verify(rabbitMqOutboxService).save(
-                userId,
-                WelcomeEmailRequested.EVENT_TYPE,
-                EXCHANGE,
-                ROUTING_KEY,
-                new WelcomeEmailRequested(userId, ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL));
+        order.verify(rabbitMqOutboxService)
+                .save(
+                        userId,
+                        WelcomeEmailRequested.EVENT_TYPE,
+                        EXCHANGE,
+                        ROUTING_KEY,
+                        new WelcomeEmailRequested(userId, ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL));
         order.verify(transactionManager).commit(transactionStatus);
         order.verify(transactionManager).rollback(transactionStatus);
         verify(rabbitMqOutboxService).save(any(), any(), any(), any(), any());
@@ -313,8 +313,8 @@ class RegistrationServiceImplTest {
         arrangeVerificationSnapshot();
         User user = pendingUser();
         user.suspendUser(now.minusSeconds(1));
-        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
-                .thenReturn(Optional.of(verificationToken));
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash())).thenReturn(
+                Optional.of(verificationToken));
         when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
 
         // Act
@@ -337,8 +337,8 @@ class RegistrationServiceImplTest {
     @Test
     void rejectsUnknownOrExpiredTokensBeforeDecrypting() {
         // Arrange
-        when(verificationTokenRepository.findUnexpiredEmail(verificationToken.getTokenHash(), now))
-                .thenReturn(Optional.empty());
+        when(verificationTokenRepository.findUnexpiredEmail(verificationToken.getTokenHash(), now)).thenReturn(
+                Optional.empty());
 
         // Act & Assert
         assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
@@ -351,8 +351,8 @@ class RegistrationServiceImplTest {
         arrangeVerificationSnapshot();
         verificationToken.rotate(verificationToken.getTokenHash(), ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL, now);
         when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(pendingUser()));
-        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
-                .thenReturn(Optional.of(verificationToken));
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash())).thenReturn(
+                Optional.of(verificationToken));
 
         // Act & Assert
         assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
@@ -366,8 +366,8 @@ class RegistrationServiceImplTest {
         arrangeVerificationSnapshot();
         User user = pendingUser();
         user.changeEmail("encrypted-replacement-email", "replacement-email-hash", now);
-        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
-                .thenReturn(Optional.of(verificationToken));
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash())).thenReturn(
+                Optional.of(verificationToken));
         when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
 
         // Act & Assert
@@ -384,7 +384,8 @@ class RegistrationServiceImplTest {
         arrangeVerificationSnapshot();
         User user = pendingUser();
         when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
-        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash())).thenReturn(Optional.empty());
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash())).thenReturn(
+                Optional.empty());
 
         // Act & Assert
         assertThrows(VerificationTokenValidationException.class, () -> registrationService.verifyEmail(RAW_TOKEN));
@@ -399,8 +400,8 @@ class RegistrationServiceImplTest {
     void rollsBackWhenTheWelcomeEmailCannotBeEnqueued() {
         // Arrange
         arrangeVerificationSnapshot();
-        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash()))
-                .thenReturn(Optional.of(verificationToken));
+        when(verificationTokenRepository.findByTokenHash(verificationToken.getTokenHash())).thenReturn(
+                Optional.of(verificationToken));
         when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(pendingUser()));
         doThrow(new IllegalStateException("Outbox write failed")).when(rabbitMqOutboxService)
                 .save(eq(userId), eq(WelcomeEmailRequested.EVENT_TYPE), eq(EXCHANGE), eq(ROUTING_KEY), any());
@@ -415,16 +416,23 @@ class RegistrationServiceImplTest {
         var snapshot = mock(VerificationEmailSnapshot.class);
         when(snapshot.getUserId()).thenReturn(userId);
         when(snapshot.getEncryptedEmail()).thenReturn(ENCRYPTED_EMAIL);
-        when(verificationTokenRepository.findUnexpiredEmail(verificationToken.getTokenHash(), now))
-                .thenReturn(Optional.of(snapshot));
+        when(verificationTokenRepository.findUnexpiredEmail(verificationToken.getTokenHash(), now)).thenReturn(
+                Optional.of(snapshot));
         when(fieldEncryptionService.decrypt(ENCRYPTED_EMAIL)).thenReturn(EMAIL);
         when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
     }
 
     private User pendingUser() {
-        return new User(userId, UUID.randomUUID(), ENCRYPTED_FIRST_NAME, "encrypted-last-name",
-                ENCRYPTED_EMAIL, EMAIL_HASH, COUNTRY, now.minusSeconds(60));
+        return new User(
+            userId,
+            UUID.randomUUID(),
+            ENCRYPTED_FIRST_NAME,
+            "encrypted-last-name",
+            ENCRYPTED_EMAIL,
+            EMAIL_HASH,
+            COUNTRY,
+            now.minusSeconds(60));
     }
 
     private void arrangeNewRegistration() {

@@ -73,8 +73,8 @@ class AuthServiceImplTest {
         AuthServiceImpl authService = authService(environment);
         AuthDetailsResponse authDetails = authDetails(status);
         when(userService.getUserAuthDetailsByEmail(EMAIL)).thenReturn(authDetails);
-        when(tokenGrpcClient.issueTokens(authDetails))
-                .thenReturn(new TokenIssueResponse("access-token", "refresh-token"));
+        when(tokenGrpcClient.issueTokens(authDetails)).thenReturn(
+                new TokenIssueResponse("access-token", "refresh-token"));
 
         // Act
         authService.authenticateUser(request, response);
@@ -93,8 +93,8 @@ class AuthServiceImplTest {
     @Test
     void rejectsUnknownEmailWithTheGenericCredentialsError() {
         // Arrange
-        when(userService.getUserAuthDetailsByEmail(EMAIL))
-                .thenThrow(new ResourceNotFoundException(User.class, "email", EMAIL));
+        when(userService.getUserAuthDetailsByEmail(EMAIL)).thenThrow(
+                new ResourceNotFoundException(User.class, "email", EMAIL));
 
         // Act & Assert
         assertThrows(
@@ -135,8 +135,8 @@ class AuthServiceImplTest {
         // Arrange
         AuthDetailsResponse authDetails = authDetails(UserStatus.ACTIVE);
         when(userService.getUserAuthDetailsByEmail(EMAIL)).thenReturn(authDetails);
-        when(tokenGrpcClient.issueTokens(authDetails))
-                .thenThrow(new DownstreamServiceException("accounts-session", Status.UNAVAILABLE.asRuntimeException()));
+        when(tokenGrpcClient.issueTokens(authDetails)).thenThrow(
+                new DownstreamServiceException("accounts-session", Status.UNAVAILABLE.asRuntimeException()));
 
         // Act & Assert
         assertThrows(DownstreamServiceException.class, () -> authService("dev").authenticateUser(request, response));
@@ -144,8 +144,12 @@ class AuthServiceImplTest {
     }
 
     private AuthServiceImpl authService(String environment) {
-        return new AuthServiceImpl(new JwtServiceImpl(environment), passwordService, tokenGrpcClient, maskingService,
-                userService);
+        return new AuthServiceImpl(
+            new JwtServiceImpl(environment),
+            passwordService,
+            tokenGrpcClient,
+            maskingService,
+            userService);
     }
 
     private AuthDetailsResponse authDetails(UserStatus status) {

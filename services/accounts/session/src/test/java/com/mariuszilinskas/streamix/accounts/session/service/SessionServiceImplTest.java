@@ -172,11 +172,13 @@ public class SessionServiceImplTest {
         // Arrange
         when(jwtService.extractRefreshToken(mockRequest)).thenReturn(refreshToken);
         when(jwtService.extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME)).thenReturn(userId);
-        when(userService.getUserAuthDetailsWithId(userId))
-                .thenThrow(new ResourceNotFoundException(AuthDetails.class, "userId", userId));
+        when(userService.getUserAuthDetailsWithId(userId)).thenThrow(
+                new ResourceNotFoundException(AuthDetails.class, "userId", userId));
 
         // Act & Assert
-        assertThrows(CredentialsValidationException.class, () -> sessionService.refreshTokens(mockRequest, mockResponse));
+        assertThrows(
+                CredentialsValidationException.class,
+                () -> sessionService.refreshTokens(mockRequest, mockResponse));
         verifyNoInteractions(refreshTokenService);
         verify(jwtService, never()).setAuthCookies(any(), any(), any());
     }
