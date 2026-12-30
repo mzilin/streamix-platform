@@ -20,6 +20,8 @@ import io.grpc.StatusRuntimeException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +42,9 @@ class TokenGrpcServiceIntegrationTest {
 
     @Value("${streamix.security.inbound-keys.auth-identity}")
     private String identityApiKey;
+
+    @Value("${streamix.security.inbound-keys.accounts-user}")
+    private String userApiKey;
 
     @Value("${streamix.security.inbound-keys.core-gateway}")
     private String gatewayApiKey;
@@ -122,6 +127,24 @@ class TokenGrpcServiceIntegrationTest {
 
         // Act
         var tokens = identity.withDeadlineAfter(5, TimeUnit.SECONDS).issueTokens(request);
+
+        // Assert
+        assertEquals(id, jwt.extractUserIdFromToken(tokens.getAccessToken(), SessionUtils.ACCESS_TOKEN_NAME));
+        assertEquals(id, jwt.extractUserIdFromToken(tokens.getRefreshToken(), SessionUtils.REFRESH_TOKEN_NAME));
+        verify(refreshTokens).createRefreshToken(jwt.extractRefreshTokenId(tokens.getRefreshToken()), id);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = UserStatus.class, names = {"USER_STATUS_PENDING", "USER_STATUS_ACTIVE"})
+    void allowsAccountsUserToIssueTokens(UserStatus status, @Autowired JwtService jwt) {
+        // Arrange
+        var user = TokenServiceGrpc.newBlockingStub(caller("accounts-user", userApiKey))
+                .withDeadlineAfter(5, TimeUnit.SECONDS);
+        var login = request.toBuilder().setStatus(status).build();
+        UUID id = UUID.fromString(login.getUserId());
+
+        // Act
+        var tokens = user.issueTokens(login);
 
         // Assert
         assertEquals(id, jwt.extractUserIdFromToken(tokens.getAccessToken(), SessionUtils.ACCESS_TOKEN_NAME));

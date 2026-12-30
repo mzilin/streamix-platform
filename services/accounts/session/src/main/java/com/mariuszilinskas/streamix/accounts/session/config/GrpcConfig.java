@@ -15,7 +15,9 @@ public class GrpcConfig {
 
     @Bean
     GrpcAccessPolicy grpcAccessPolicy() {
-        return GrpcAccessPolicy.builder().allow(TokenServiceGrpc.getIssueTokensMethod(), AUTH_IDENTITY).build();
+        return GrpcAccessPolicy.builder()
+                .allow(TokenServiceGrpc.getIssueTokensMethod(), AUTH_IDENTITY, ACCOUNTS_USER)
+                .build();
     }
 
     @Bean
