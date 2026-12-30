@@ -4,9 +4,7 @@ import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.contracts.grpc.user.AuthDetailsResponse;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByEmailRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByUserIdRequest;
-import com.mariuszilinskas.streamix.contracts.grpc.user.GetUserRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserAuthority;
-import com.mariuszilinskas.streamix.contracts.grpc.user.UserResponse;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserRole;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus;
@@ -79,40 +77,6 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             responseObserver.onError(Status.NOT_FOUND.asRuntimeException());
         } catch (Exception e) {
             log.error("Unexpected error getting auth details [userId: '{}']", userId, e);
-            responseObserver.onError(Status.INTERNAL.asRuntimeException());
-        }
-    }
-
-    @Override
-    public void getUser(GetUserRequest request, StreamObserver<UserResponse> responseObserver) {
-        if (request.getUserId().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException());
-            return;
-        }
-
-        UUID userId;
-        try {
-            userId = UUID.fromString(request.getUserId());
-        } catch (IllegalArgumentException e) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException());
-            return;
-        }
-
-        try {
-            var dto = userService.getUser(userId);
-            var response = UserResponse.newBuilder()
-                    .setFirstName(dto.firstName())
-                    .setLastName(dto.lastName())
-                    .setEmail(dto.email())
-                    .build();
-            responseObserver.onNext(response);
-            responseObserver.onCompleted();
-        } catch (ResourceNotFoundException e) {
-            responseObserver.onError(Status.NOT_FOUND.asRuntimeException());
-        } catch (Exception e) {
-            log.error("Unexpected error getting user [userId: '{}']", userId, e);
             responseObserver.onError(Status.INTERNAL.asRuntimeException());
         }
     }

@@ -49,7 +49,6 @@ public class UserAdminServiceImplTest {
 
         user = new User(
             userId,
-            UUID.randomUUID(),
             "enc:John",
             "enc:Doe",
             "enc:john@example.com",
@@ -57,7 +56,6 @@ public class UserAdminServiceImplTest {
             "United Kingdom",
             createdAt);
         user2 = new User(
-            UUID.randomUUID(),
             UUID.randomUUID(),
             "enc:Jane",
             "enc:Doe",

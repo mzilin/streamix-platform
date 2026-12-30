@@ -35,7 +35,6 @@ public class UserAdminMapperTest {
         Instant createdAt = Instant.parse("2024-01-01T00:00:00Z");
         user = new User(
             userId,
-            UUID.randomUUID(),
             "enc:John",
             "enc:Doe",
             "enc:john@example.com",

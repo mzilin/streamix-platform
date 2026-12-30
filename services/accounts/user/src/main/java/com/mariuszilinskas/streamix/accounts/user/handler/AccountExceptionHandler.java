@@ -21,11 +21,6 @@ public class AccountExceptionHandler extends CommonExceptionHandler {
         return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
-    @ExceptionHandler(UserRegistrationException.class)
-    public ResponseEntity<ErrorResponse> handleUserRegistrationException(UserRegistrationException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-
     @ExceptionHandler({VerificationTokenValidationException.class, ResetTokenValidationException.class})
     public ResponseEntity<ErrorResponse> handleTokenValidationException(RuntimeException ex) {
         return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);

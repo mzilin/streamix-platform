@@ -304,7 +304,6 @@ class PasswordServiceImplTest {
     private User recoveryUser() {
         return new User(
             USER_ID,
-            UUID.randomUUID(),
             "encrypted-first-name",
             "encrypted-last-name",
             "encrypted-email",

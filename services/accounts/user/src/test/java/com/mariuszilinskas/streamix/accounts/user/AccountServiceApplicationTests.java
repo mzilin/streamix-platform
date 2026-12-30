@@ -5,9 +5,9 @@ import com.mariuszilinskas.streamix.accounts.user.config.GrpcConfig;
 import com.mariuszilinskas.streamix.accounts.user.config.OutboxRelayConfig;
 import com.mariuszilinskas.streamix.accounts.user.consumer.KafkaConsumer;
 import com.mariuszilinskas.streamix.accounts.user.controller.AddressController;
+import com.mariuszilinskas.streamix.accounts.user.controller.RegistrationController;
 import com.mariuszilinskas.streamix.accounts.user.controller.UserController;
 import com.mariuszilinskas.streamix.accounts.user.controller.admin.UserAdminController;
-import com.mariuszilinskas.streamix.accounts.user.grpc.RegistrationGrpcService;
 import com.mariuszilinskas.streamix.accounts.user.grpc.UserGrpcService;
 import com.mariuszilinskas.streamix.accounts.user.repository.AddressRepository;
 import com.mariuszilinskas.streamix.accounts.user.repository.OutboxEventRepository;
@@ -76,7 +76,7 @@ class AccountServiceApplicationTests {
                 () -> context.getBean(AddressController.class),
                 () -> context.getBean(UserAdminController.class),
                 () -> context.getBean(UserController.class),
-                () -> context.getBean(RegistrationGrpcService.class),
+                () -> context.getBean(RegistrationController.class),
                 () -> context.getBean(UserGrpcService.class),
                 () -> context.getBean(TokenGrpcClient.class),
                 () -> context.getBean(AccountOutboxService.class),

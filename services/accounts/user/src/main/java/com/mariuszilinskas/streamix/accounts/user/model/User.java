@@ -27,9 +27,6 @@ public class User {
     @Column(updatable = false, nullable = false)
     private UUID id;
 
-    @Column(name = "registration_id", updatable = false, nullable = false)
-    private UUID registrationId;
-
     @Column(name = "encrypted_first_name", nullable = false)
     private String encryptedFirstName;
 
@@ -68,7 +65,6 @@ public class User {
 
     public User(
             UUID userId,
-            UUID registrationId,
             String encryptedFirstName,
             String encryptedLastName,
             String encryptedEmail,
@@ -77,7 +73,6 @@ public class User {
             Instant now
     ) {
         this.id = userId;
-        this.registrationId = registrationId;
         this.encryptedFirstName = encryptedFirstName;
         this.encryptedLastName = encryptedLastName;
         this.encryptedEmail = encryptedEmail;

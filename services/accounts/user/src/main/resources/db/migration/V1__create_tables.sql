@@ -2,7 +2,6 @@ SET search_path TO streamix_account;
 
 CREATE TABLE users (
     id                   UUID         NOT NULL DEFAULT gen_random_uuid(),
-    registration_id      UUID         NOT NULL,
     encrypted_first_name TEXT         NOT NULL,
     encrypted_last_name  TEXT         NOT NULL,
     encrypted_email      TEXT         NOT NULL,
@@ -17,7 +16,6 @@ CREATE TABLE users (
 
     CONSTRAINT pk_users PRIMARY KEY (id),
     CONSTRAINT uq_users_email_hash UNIQUE (email_hash),
-    CONSTRAINT uq_users_registration_id UNIQUE (registration_id),
     CONSTRAINT ck_users_status CHECK (status IN ('PENDING', 'ACTIVE', 'INACTIVE', 'LOCKED', 'SUSPENDED'))
 );
 
