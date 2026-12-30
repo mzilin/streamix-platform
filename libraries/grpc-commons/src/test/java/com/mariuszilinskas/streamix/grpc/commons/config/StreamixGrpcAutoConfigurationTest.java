@@ -131,7 +131,7 @@ class StreamixGrpcAutoConfigurationTest {
     private ApplicationContextRunner client(GrpcChannelFactory factory, String uri, String key) {
         var runner = context.withConfiguration(AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class))
                 .withPropertyValues(
-                        "spring.application.name=auth-identity",
+                        "spring.application.name=accounts-session",
                         "streamix.security.outbound-keys.accounts-user=" + key,
                         "spring.profiles.active=test",
                         "spring.grpc.client.channel.accounts-user.ssl.bundle=account-tls")
@@ -156,9 +156,9 @@ class StreamixGrpcAutoConfigurationTest {
 
         // Arrange
         var server = context.withConfiguration(AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class))
-                .withPropertyValues("spring.application.name=auth-identity")
+                .withPropertyValues("spring.application.name=accounts-user")
                 .withBean(GrpcServerFactory.class, () -> mock(GrpcServerFactory.class))
-                .withBean(GrpcServerInterceptor.class, () -> new GrpcServerInterceptor("auth-identity", "test"));
+                .withBean(GrpcServerInterceptor.class, () -> new GrpcServerInterceptor("accounts-user", "test"));
         String gatewayKey = "streamix.security.inbound-keys.core-gateway=gateway-test";
 
         // Act & Assert

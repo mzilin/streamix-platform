@@ -15,7 +15,7 @@ class OutboundApiKeyServiceTest {
     private final SecurityProperties properties = new SecurityProperties(
         null,
         Map.of("accounts-session", "session-test", "accounts-user", "user-test", "accounts-profile", "profile-test"));
-    private final OutboundApiKeyService service = new OutboundApiKeyServiceImpl(AUTH_IDENTITY, properties);
+    private final OutboundApiKeyService service = new OutboundApiKeyServiceImpl(ACCOUNTS_SESSION, properties);
 
     @Test
     void usesExactDestinationForGatewayAndServiceCalls() {

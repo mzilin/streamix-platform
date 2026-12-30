@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.security.web.SecurityFilterChain;
 
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_USER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -26,7 +26,7 @@ class StreamixSecurityAutoConfigurationTest {
                     StreamixApiKeyAutoConfiguration.class,
                     StreamixSecurityAutoConfiguration.class))
             .withPropertyValues(
-                    "spring.application.name=auth-identity",
+                    "spring.application.name=accounts-user",
                     "streamix.security.inbound-keys.core-gateway=gateway-test");
 
     @Test
@@ -59,11 +59,11 @@ class StreamixSecurityAutoConfigurationTest {
                 AutoConfigurations.of(StreamixApiKeyAutoConfiguration.class, StreamixSecurityAutoConfiguration.class))
                 .withPropertyValues(
                         "spring.application.name=core-gateway",
-                        "streamix.security.outbound-keys.auth-identity=auth-test")
+                        "streamix.security.outbound-keys.accounts-user=user-test")
                 .run(context -> {
                     assertThat(context).doesNotHaveBean(HttpApiKeyFilter.class);
                     var keys = context.getBean(OutboundApiKeyServiceImpl.class);
-                    assertThat(keys.getApiKey(AUTH_IDENTITY)).isEqualTo("auth-test");
+                    assertThat(keys.getApiKey(ACCOUNTS_USER)).isEqualTo("user-test");
                 });
     }
 
