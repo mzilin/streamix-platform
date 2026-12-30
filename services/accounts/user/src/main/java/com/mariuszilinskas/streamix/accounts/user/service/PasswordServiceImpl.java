@@ -150,17 +150,4 @@ public class PasswordServiceImpl implements PasswordService {
         password.updatePasswordHash(passwordEncoder.encode(newPassword), clock.instant());
     }
 
-    @Override
-    @Transactional
-    public void disablePassword(UUID userId) {
-        // TODO: finish and check if we need route in controller for this
-    }
-
-    @Override
-    @Transactional
-    public void deleteUserPasswords(UUID userId) {
-        log.info("Deleting Passwords for User [userId: '{}']", userId);
-        passwordRepository.deleteByUserId(userId);
-    }
-
 }

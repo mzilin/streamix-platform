@@ -36,19 +36,12 @@ public class ResetTokenServiceImpl implements ResetTokenService {
         String tokenHash = TokenHasher.hash(rawToken);
         var token = resetTokenRepository.findByTokenHash(tokenHash).orElseThrow(ResetTokenValidationException::new);
 
-        if (!token.getExpiryDate().isAfter(clock.instant())) {
+        if (token.isExpired(clock.instant())) {
             throw new ResetTokenValidationException();
         }
 
         resetTokenRepository.delete(token);
         return token.getUserId();
-    }
-
-    @Override
-    @Transactional
-    public void deleteUserResetTokens(UUID userId) {
-        log.info("Deleting Reset Tokens for User [userId: '{}']", userId);
-        resetTokenRepository.deleteByUserId(userId);
     }
 
 }

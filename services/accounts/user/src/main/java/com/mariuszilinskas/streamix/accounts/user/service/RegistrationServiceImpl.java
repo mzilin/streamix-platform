@@ -1,10 +1,7 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.accounts.user.dto.RegistrationResult;
-import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
-import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.CreateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.RegistrationRequest;
-import com.mariuszilinskas.streamix.accounts.user.dto.response.InternalRegistrationResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.response.RegistrationResponse;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.accounts.user.exception.VerificationTokenValidationException;
@@ -31,7 +28,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 @Service
@@ -58,32 +54,23 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final RabbitMqProperties rabbitMqProperties;
 
     @Override
-    public RegistrationResponse register(RegistrationRequest request) {
+    public RegistrationResponse registerUser(RegistrationRequest request) {
         String emailHash = deterministicHashService.hash(request.email());
         if (userRepository.existsByEmailHash(emailHash)) {
             return RESPONSE;
         }
 
         String passwordHash = passwordEncoder.encode(request.password());
-        var internalRequest = new InternalRegistrationRequest(
-            UUID.randomUUID(),
-            request.firstName(),
-            request.lastName(),
-            request.email(),
-            request.country());
-
         try {
-            registerUser(internalRequest, emailHash, () -> createNewAccount(internalRequest, passwordHash));
+            transactions.executeWithoutResult(status -> createNewAccount(request, passwordHash));
         } catch (RegistrationConflictException ignored) {
             // A concurrent registration won the race. Keep the public response generic.
+        } catch (DataIntegrityViolationException conflict) {
+            if (!userRepository.existsByEmailHash(emailHash)) {
+                throw conflict;
+            }
         }
         return RESPONSE;
-    }
-
-    @Override
-    public RegistrationResult registerUser(InternalRegistrationRequest request) {
-        String emailHash = deterministicHashService.hash(request.email());
-        return registerUser(request, emailHash, () -> createNewUser(request));
     }
 
     @Override
@@ -131,67 +118,29 @@ public class RegistrationServiceImpl implements RegistrationService {
                 welcomeEmail);
     }
 
-    private RegistrationResult registerUser(
-            InternalRegistrationRequest request,
-            String emailHash,
-            Supplier<RegistrationResult> create
-    ) {
-        try {
-            return transactions.execute(
-                    status -> userRepository.findByRegistrationId(request.registrationId())
-                            .map(user -> replay(user, emailHash))
-                            .orElseGet(create));
-        } catch (DataIntegrityViolationException | RegistrationConflictException conflict) {
-            // Read the winner only after the losing transaction has rolled back.
-            var winner = userRepository.findByRegistrationId(request.registrationId());
-            if (winner.isPresent()) {
-                return replay(winner.get(), emailHash);
-            }
-            if (userRepository.existsByEmailHash(emailHash)) {
-                throw new RegistrationConflictException();
-            }
-            throw conflict;
-        }
-    }
-
-    private RegistrationResult createNewAccount(InternalRegistrationRequest request, String passwordHash) {
-        RegistrationResult result = createNewUser(request);
-        UUID userId = result.response().userId();
-        passwordService.setupPassword(userId, passwordHash);
-
+    private void createNewAccount(RegistrationRequest request, String passwordHash) {
+        var createUserRequest = new CreateUserRequest(request.firstName(), request.lastName(), request.email(),
+                request.country());
+        UUID userId = userService.createUser(createUserRequest);
         String encryptedFirstName = fieldEncryptionService.encrypt(request.firstName());
         String encryptedEmail = fieldEncryptionService.encrypt(request.email());
-        verificationEmailService.enqueue(userId, encryptedFirstName, encryptedEmail);
-        return result;
-    }
-
-    private RegistrationResult replay(User user, String hash) {
-        if (!user.getEmailHash().equals(hash)) {
-            throw new RegistrationConflictException();
-        }
-        return new RegistrationResult(new InternalRegistrationResponse(user.getId()), false);
-    }
-
-    private RegistrationResult createNewUser(InternalRegistrationRequest request) {
-        UserResponse user = userService.createUser(request);
-
         var userPayload = new UserRegistered(
             UUID.randomUUID(),
             "1.0",
             clock.instant(),
-            user.id(),
-            fieldEncryptionService.encrypt(request.email()),
-            fieldEncryptionService.encrypt(request.firstName()),
+            userId,
+            encryptedEmail,
+            encryptedFirstName,
             fieldEncryptionService.encrypt(request.lastName()),
             request.country());
         outboxService.save(
-                user.id(),
+                userId,
                 UserRegistered.class.getSimpleName(),
                 kafkaProperties.topics().userRegistered(),
                 userPayload);
 
-        var response = new InternalRegistrationResponse(user.id());
-        return new RegistrationResult(response, true);
+        passwordService.setupPassword(userId, passwordHash);
+        verificationEmailService.enqueue(userId, encryptedFirstName, encryptedEmail);
     }
 
 }

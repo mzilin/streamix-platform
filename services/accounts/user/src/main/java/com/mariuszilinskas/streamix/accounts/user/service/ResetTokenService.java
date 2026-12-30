@@ -11,6 +11,4 @@ public interface ResetTokenService {
 
     UUID consumeResetToken(String rawToken);
 
-    void deleteUserResetTokens(UUID userId);
-
 }

@@ -8,7 +8,7 @@ import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
-import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.CreateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
@@ -53,13 +53,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse createUser(InternalRegistrationRequest request) {
-        log.info("Creating user [registrationId: '{}']", request.registrationId());
-
+    public UUID createUser(CreateUserRequest request) {
         String emailHash = hashEmail(request.email());
 
         if (userRepository.existsByEmailHash(emailHash)) {
-            log.info("Duplicate email detected [registrationId: '{}']", request.registrationId());
             throw new RegistrationConflictException();
         }
 
@@ -67,7 +64,6 @@ public class UserServiceImpl implements UserService {
 
         User user = new User(
             UUID.randomUUID(),
-            request.registrationId(),
             encrypt(request.firstName()),
             encrypt(request.lastName()),
             encrypt(request.email()),
@@ -77,7 +73,8 @@ public class UserServiceImpl implements UserService {
 
         user = userRepository.saveAndFlush(user);
 
-        return userMapper.toUserResponse(user);
+        log.info("Created user [userId: '{}']", user.getId());
+        return user.getId();
     }
 
     @Override

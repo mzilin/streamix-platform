@@ -37,8 +37,6 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
             """)
     Optional<VerificationToken> findByTokenHash(@Param("tokenHash") String tokenHash);
 
-    Optional<VerificationToken> findByUserId(UUID userId);
-
     /**
      * Inserts or replaces the verification token for the given user in a single atomic operation.
      */
@@ -62,8 +60,6 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
             @Param("encryptedEmail") String encryptedEmail,
             @Param("expiresAt") Instant expiresAt
     );
-
-    void deleteByUserId(UUID userId);
 
     interface VerificationEmailSnapshot {
 

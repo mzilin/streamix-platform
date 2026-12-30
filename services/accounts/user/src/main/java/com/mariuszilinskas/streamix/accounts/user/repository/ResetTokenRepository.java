@@ -19,8 +19,6 @@ public interface ResetTokenRepository extends JpaRepository<ResetToken, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<ResetToken> findByTokenHash(String tokenHash);
 
-    Optional<ResetToken> findByUserId(UUID userId);
-
     @Modifying
     @Query(value = """
             INSERT INTO streamix_account.reset_tokens (id, user_id, token_hash, expiry_date)
@@ -34,12 +32,5 @@ public interface ResetTokenRepository extends JpaRepository<ResetToken, UUID> {
             @Param("tokenHash") String tokenHash,
             @Param("expiryDate") Instant expiryDate
     );
-
-    @Modifying
-    @Query("""
-            DELETE FROM ResetToken rt
-            WHERE rt.userId = :userId
-            """)
-    void deleteByUserId(@Param("userId") UUID userId);
 
 }

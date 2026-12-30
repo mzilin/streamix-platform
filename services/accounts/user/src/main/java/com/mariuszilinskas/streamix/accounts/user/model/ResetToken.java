@@ -42,8 +42,8 @@ public class ResetToken {
         this.expiryDate = expiryDate;
     }
 
-    public boolean isExpired() {
-        return !expiryDate.isAfter(Instant.now());
+    public boolean isExpired(Instant now) {
+        return !expiryDate.isAfter(now);
     }
 
 }

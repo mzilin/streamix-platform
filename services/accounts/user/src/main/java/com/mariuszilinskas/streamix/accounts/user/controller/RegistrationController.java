@@ -26,7 +26,7 @@ public class RegistrationController {
 
     @PostMapping
     public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegistrationRequest request) {
-        RegistrationResponse response = registrationService.register(request);
+        RegistrationResponse response = registrationService.registerUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

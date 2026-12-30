@@ -6,7 +6,7 @@ import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
-import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.CreateUserRequest;
 
 import java.util.UUID;
 
@@ -15,7 +15,7 @@ import java.util.UUID;
  */
 public interface UserService {
 
-    UserResponse createUser(InternalRegistrationRequest request);
+    UUID createUser(CreateUserRequest request);
 
     UserResponse getUser(UUID userId);
 

@@ -14,8 +14,6 @@ import java.util.UUID;
 @Repository
 public interface PasswordRepository extends JpaRepository<Password, UUID> {
 
-    Optional<Password> findByUserId(UUID userId);
-
     /**
      * Acquires a pessimistic write lock to prevent lost-update races during concurrent login attempts.
      */
@@ -26,7 +24,5 @@ public interface PasswordRepository extends JpaRepository<Password, UUID> {
             WHERE p.userId = :userId
             """)
     Optional<Password> findByUserIdForUpdate(@Param("userId") UUID userId);
-
-    void deleteByUserId(UUID userId);
 
 }

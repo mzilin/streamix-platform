@@ -1,7 +1,6 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
-import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.CreateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.RegistrationRequest;
 import com.mariuszilinskas.streamix.accounts.user.exception.VerificationTokenValidationException;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
@@ -24,7 +23,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -42,7 +40,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -101,6 +98,7 @@ class RegistrationServiceImplTest {
 
     private RegistrationServiceImpl registrationService;
     private RegistrationRequest request;
+    private CreateUserRequest createUserRequest;
     private UUID userId;
     private Instant now;
     private VerificationToken verificationToken;
@@ -110,6 +108,7 @@ class RegistrationServiceImplTest {
         userId = UUID.randomUUID();
         now = Instant.parse("2026-01-01T00:00:00Z");
         request = new RegistrationRequest(" Ada ", " Lovelace ", " ADA@EXAMPLE.COM ", PASSWORD, " GB ");
+        createUserRequest = new CreateUserRequest(FIRST_NAME, LAST_NAME, EMAIL, COUNTRY);
         var kafkaProperties = new KafkaProperties(new KafkaProperties.Topics(TOPIC, null, null), null);
         var rabbitMqProperties = new RabbitMqProperties(EXCHANGE, new RabbitMqProperties.RoutingKeys(ROUTING_KEY));
         Clock clock = Clock.fixed(now, ZoneOffset.UTC);
@@ -147,10 +146,9 @@ class RegistrationServiceImplTest {
     void createsCredentialsTokenAndBothOutboxEventsInOneTransaction() {
         // Arrange
         arrangeNewRegistration();
-        var internalRequest = ArgumentCaptor.forClass(InternalRegistrationRequest.class);
 
         // Act
-        var response = registrationService.register(request);
+        var response = registrationService.registerUser(request);
 
         // Assert
         assertEquals(MESSAGE, response.message());
@@ -164,7 +162,7 @@ class RegistrationServiceImplTest {
                 rabbitMqOutboxService);
         order.verify(passwordEncoder).encode(PASSWORD);
         order.verify(transactionManager).getTransaction(any());
-        order.verify(userService).createUser(internalRequest.capture());
+        order.verify(userService).createUser(createUserRequest);
         order.verify(kafkaOutboxService).save(eq(userId), eq("UserRegistered"), eq(TOPIC), any(UserRegistered.class));
         order.verify(passwordService).setupPassword(userId, PASSWORD_HASH);
         order.verify(verificationTokenRepository)
@@ -182,12 +180,6 @@ class RegistrationServiceImplTest {
                         ROUTING_KEY,
                         new VerificationEmailRequested(userId, ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL, ENCRYPTED_TOKEN));
         order.verify(transactionManager).commit(transactionStatus);
-        var submitted = internalRequest.getValue();
-        assertNotNull(submitted.registrationId());
-        assertEquals(FIRST_NAME, submitted.firstName());
-        assertEquals(LAST_NAME, submitted.lastName());
-        assertEquals(EMAIL, submitted.email());
-        assertEquals(COUNTRY, submitted.country());
     }
 
     @Test
@@ -197,7 +189,7 @@ class RegistrationServiceImplTest {
         when(userRepository.existsByEmailHash(EMAIL_HASH)).thenReturn(true);
 
         // Act
-        var response = registrationService.register(request);
+        var response = registrationService.registerUser(request);
 
         // Assert
         assertEquals(MESSAGE, response.message());
@@ -218,50 +210,34 @@ class RegistrationServiceImplTest {
         when(userRepository.existsByEmailHash(EMAIL_HASH)).thenReturn(false, true);
         when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
-        when(userService.createUser(any())).thenThrow(new DataIntegrityViolationException("Duplicate email"));
+        when(userService.createUser(createUserRequest))
+                .thenThrow(new DataIntegrityViolationException("Duplicate email"));
 
         // Act
-        var response = registrationService.register(request);
+        var response = registrationService.registerUser(request);
 
         // Assert
         assertEquals(MESSAGE, response.message());
         var order = inOrder(userService, transactionManager, userRepository);
-        order.verify(userService).createUser(any());
+        order.verify(userService).createUser(createUserRequest);
         order.verify(transactionManager).rollback(transactionStatus);
         order.verify(userRepository).existsByEmailHash(EMAIL_HASH);
         verifyNoInteractions(passwordService, verificationTokenRepository, kafkaOutboxService, rabbitMqOutboxService);
     }
 
     @Test
-    void replaysTheInternalRegistrationIdWithoutWritingAgain() {
+    void propagatesAWriteFailureWhenNoRegistrationClaimsTheAddress() {
         // Arrange
         when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
-        UUID registrationId = UUID.randomUUID();
-        var internalRequest = new InternalRegistrationRequest(registrationId, FIRST_NAME, LAST_NAME, EMAIL, COUNTRY);
-        var user = new User(
-            userId,
-            registrationId,
-            ENCRYPTED_FIRST_NAME,
-            "encrypted-last-name",
-            ENCRYPTED_EMAIL,
-            EMAIL_HASH,
-            COUNTRY,
-            now);
+        when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
-        when(userRepository.findByRegistrationId(registrationId)).thenReturn(Optional.of(user));
+        when(userService.createUser(createUserRequest))
+                .thenThrow(new DataIntegrityViolationException("Database constraint violation"));
 
-        // Act
-        var result = registrationService.registerUser(internalRequest);
-
-        // Assert
-        assertEquals(userId, result.response().userId());
-        assertFalse(result.created());
-        verifyNoInteractions(
-                userService,
-                passwordService,
-                verificationTokenRepository,
-                kafkaOutboxService,
-                rabbitMqOutboxService);
+        // Act & Assert
+        assertThrows(DataIntegrityViolationException.class, () -> registrationService.registerUser(request));
+        verify(transactionManager).rollback(transactionStatus);
+        verifyNoInteractions(passwordService, verificationTokenRepository, kafkaOutboxService, rabbitMqOutboxService);
     }
 
     @Test
@@ -272,7 +248,7 @@ class RegistrationServiceImplTest {
                 .save(eq(userId), eq(VerificationEmailRequested.EVENT_TYPE), eq(EXCHANGE), eq(ROUTING_KEY), any());
 
         // Act & Assert
-        assertThrows(IllegalStateException.class, () -> registrationService.register(request));
+        assertThrows(IllegalStateException.class, () -> registrationService.registerUser(request));
         verify(transactionManager).rollback(transactionStatus);
         verify(transactionManager, never()).commit(transactionStatus);
     }
@@ -426,7 +402,6 @@ class RegistrationServiceImplTest {
     private User pendingUser() {
         return new User(
             userId,
-            UUID.randomUUID(),
             ENCRYPTED_FIRST_NAME,
             "encrypted-last-name",
             ENCRYPTED_EMAIL,
@@ -439,8 +414,7 @@ class RegistrationServiceImplTest {
         when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
         when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD_HASH);
-        when(userService.createUser(any())).thenReturn(
-                new UserResponse(userId, FIRST_NAME, LAST_NAME, EMAIL, COUNTRY, "PENDING"));
+        when(userService.createUser(createUserRequest)).thenReturn(userId);
         when(tokenGenerationService.generateToken()).thenReturn(RAW_TOKEN);
         when(fieldEncryptionService.encrypt(FIRST_NAME)).thenReturn(ENCRYPTED_FIRST_NAME);
         when(fieldEncryptionService.encrypt(LAST_NAME)).thenReturn("encrypted-last-name");

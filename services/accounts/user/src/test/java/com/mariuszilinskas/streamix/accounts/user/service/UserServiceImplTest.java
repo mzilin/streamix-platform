@@ -2,7 +2,7 @@ package com.mariuszilinskas.streamix.accounts.user.service;
 
 import com.mariuszilinskas.streamix.accounts.user.dto.*;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
-import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.CreateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
@@ -75,7 +75,7 @@ public class UserServiceImplTest {
     private String emailHash;
     private Instant createdAt;
     private Instant updatedAt;
-    private InternalRegistrationRequest createUserRequest;
+    private CreateUserRequest createUserRequest;
     private User user;
 
     @BeforeEach
@@ -85,15 +85,13 @@ public class UserServiceImplTest {
         emailHash = "john-hash";
         createdAt = Instant.parse("2024-01-01T00:00:00Z");
         updatedAt = Instant.parse("2024-06-01T00:00:00Z");
+        createUserRequest = new CreateUserRequest("John", "Doe", email, "United Kingdom");
         var kafkaProperties = new KafkaProperties(
             new KafkaProperties.Topics("streamix.user.registered", DELETION_REQUESTED_TOPIC, USER_DELETED_TOPIC),
             null);
 
-        createUserRequest = new InternalRegistrationRequest(UUID.randomUUID(), "John", "Doe", email, "United Kingdom");
-
         user = new User(
             userId,
-            UUID.randomUUID(),
             "enc:John",
             "enc:Doe",
             "enc:" + email,
@@ -119,27 +117,25 @@ public class UserServiceImplTest {
         // Arrange
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         stubEncryption();
-        stubDecryption();
-        when(deterministicHashService.hash(createUserRequest.email())).thenReturn(emailHash);
+        when(deterministicHashService.hash(email)).thenReturn(emailHash);
         when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        UserResponse response = userService.createUser(createUserRequest);
+        UUID createdUserId = userService.createUser(createUserRequest);
 
         // Assert
-        assertNotNull(response);
+        assertNotNull(createdUserId);
 
         verify(userRepository, times(1)).existsByEmailHash(emailHash);
         verify(userRepository, times(1)).saveAndFlush(captor.capture());
 
         User savedUser = captor.getValue();
-        assertEquals(savedUser.getId(), response.id());
-        assertEquals(createUserRequest.registrationId(), savedUser.getRegistrationId());
-        assertEquals("enc:" + createUserRequest.firstName(), savedUser.getEncryptedFirstName());
-        assertEquals("enc:" + createUserRequest.lastName(), savedUser.getEncryptedLastName());
-        assertEquals("enc:" + createUserRequest.email(), savedUser.getEncryptedEmail());
+        assertEquals(savedUser.getId(), createdUserId);
+        assertEquals("enc:John", savedUser.getEncryptedFirstName());
+        assertEquals("enc:Doe", savedUser.getEncryptedLastName());
+        assertEquals("enc:" + email, savedUser.getEncryptedEmail());
         assertEquals(emailHash, savedUser.getEmailHash());
-        assertEquals(createUserRequest.country(), savedUser.getCountry());
+        assertEquals("United Kingdom", savedUser.getCountry());
         assertEquals(UserStatus.PENDING, savedUser.getStatus());
         assertFalse(savedUser.isEmailVerified());
     }
@@ -147,7 +143,7 @@ public class UserServiceImplTest {
     @Test
     void testCreateUser_EmailAlreadyExists() {
         // Arrange
-        when(deterministicHashService.hash(createUserRequest.email())).thenReturn(emailHash);
+        when(deterministicHashService.hash(email)).thenReturn(emailHash);
         when(userRepository.existsByEmailHash(emailHash)).thenReturn(true);
 
         // Act & Assert

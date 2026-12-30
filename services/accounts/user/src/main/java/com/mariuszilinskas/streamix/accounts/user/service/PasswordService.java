@@ -22,8 +22,4 @@ public interface PasswordService {
 
     void updatePassword(UUID userId, PasswordUpdateRequest request);
 
-    void disablePassword(UUID userId);
-
-    void deleteUserPasswords(UUID userId);
-
 }
