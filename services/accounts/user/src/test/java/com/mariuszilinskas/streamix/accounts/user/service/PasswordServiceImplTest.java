@@ -1,9 +1,21 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
+import com.mariuszilinskas.streamix.accounts.user.dto.PasswordRecoveryRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.PasswordResetRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.PasswordUpdateRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.PasswordVerificationRequest;
 import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
+import com.mariuszilinskas.streamix.accounts.user.exception.ResetTokenValidationException;
+import com.mariuszilinskas.streamix.accounts.user.exception.UserStatusAccessException;
 import com.mariuszilinskas.streamix.accounts.user.model.Password;
+import com.mariuszilinskas.streamix.accounts.user.model.User;
+import com.mariuszilinskas.streamix.accounts.user.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.accounts.user.repository.PasswordRepository;
+import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.PasswordResetEmailRequested;
+import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
+import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.masking.service.MaskingService;
 import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -36,6 +50,13 @@ class PasswordServiceImplTest {
     private static final String STORED_HASH = "stored-password-hash";
     private static final String CURRENT_PASSWORD = "Password1!";
     private static final String WRONG_PASSWORD = "WrongPassword1!";
+    private static final String NEW_PASSWORD = "NewPassword2!";
+    private static final String NEW_HASH = "replacement-password-hash";
+    private static final String RAW_TOKEN = "a".repeat(64);
+    private static final String EMAIL = "user@example.com";
+    private static final String EMAIL_HASH = "email-hash";
+    private static final String EXCHANGE = "streamix";
+    private static final String ROUTING_KEY = "platform-emails.routing-key";
 
     @Mock
     private PasswordRepository passwordRepository;
@@ -43,13 +64,40 @@ class PasswordServiceImplTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private ResetTokenService resetTokenService;
+    @Mock
+    private TokenGenerationService tokenGenerationService;
+    @Mock
+    private UserRabbitMqOutboxService rabbitMqOutboxService;
+    @Mock
+    private MaskingService maskingService;
+    @Mock
+    private DeterministicHashService deterministicHashService;
+    @Mock
+    private FieldEncryptionService fieldEncryptionService;
+
     private PasswordServiceImpl passwordService;
     private Password password;
 
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-        passwordService = new PasswordServiceImpl(passwordRepository, passwordEncoder, clock);
+        var rabbitMqProperties = new RabbitMqProperties(EXCHANGE, new RabbitMqProperties.RoutingKeys(ROUTING_KEY));
+        passwordService = new PasswordServiceImpl(
+            passwordRepository,
+            passwordEncoder,
+            clock,
+            userRepository,
+            resetTokenService,
+            tokenGenerationService,
+            rabbitMqOutboxService,
+            rabbitMqProperties,
+            maskingService,
+            deterministicHashService,
+            fieldEncryptionService);
         password = new Password(USER_ID, NOW.minusSeconds(1));
         password.updatePasswordHash(STORED_HASH, NOW.minusSeconds(1));
     }
@@ -148,6 +196,116 @@ class PasswordServiceImplTest {
 
         assertEquals(6, password.getIncorrectEntries());
         assertEquals(NOW.plusSeconds(900), password.getLockedUntil());
+    }
+
+    @Test
+    void rotatesTheResetTokenAndQueuesTheEncryptedRecoveryEmail() {
+        // Arrange
+        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
+        when(userRepository.findByEmailHash(EMAIL_HASH)).thenReturn(Optional.of(recoveryUser()));
+        when(tokenGenerationService.generateToken()).thenReturn(RAW_TOKEN);
+        when(fieldEncryptionService.encrypt(RAW_TOKEN)).thenReturn("encrypted-token");
+
+        // Act
+        passwordService.requestPasswordRecovery(new PasswordRecoveryRequest(" USER@EXAMPLE.COM "));
+
+        // Assert
+        var order = inOrder(fieldEncryptionService, resetTokenService, rabbitMqOutboxService);
+        order.verify(fieldEncryptionService).encrypt(RAW_TOKEN);
+        order.verify(resetTokenService).rotateResetToken(USER_ID, RAW_TOKEN);
+        order.verify(rabbitMqOutboxService).save(
+                USER_ID,
+                PasswordResetEmailRequested.EVENT_TYPE,
+                EXCHANGE,
+                ROUTING_KEY,
+                new PasswordResetEmailRequested(USER_ID, "encrypted-first-name", "encrypted-email", "encrypted-token"));
+    }
+
+    @Test
+    void rejectsRecoveryForABlockedAccount() {
+        // Arrange
+        User user = recoveryUser();
+        user.suspendUser(NOW);
+        when(deterministicHashService.hash(EMAIL)).thenReturn(EMAIL_HASH);
+        when(userRepository.findByEmailHash(EMAIL_HASH)).thenReturn(Optional.of(user));
+
+        // Act & Assert
+        var request = new PasswordRecoveryRequest(EMAIL);
+        assertThrows(UserStatusAccessException.class, () -> passwordService.requestPasswordRecovery(request));
+        verifyNoInteractions(tokenGenerationService, resetTokenService, rabbitMqOutboxService);
+    }
+
+    @Test
+    void consumesTheResetTokenBeforeReplacingThePassword() {
+        // Arrange
+        password.recordFailedAttempt(NOW.minusSeconds(1));
+        password.lockUntil(NOW.plusSeconds(60), NOW.minusSeconds(1));
+        when(resetTokenService.consumeResetToken(RAW_TOKEN)).thenReturn(USER_ID);
+        when(passwordRepository.findByUserIdForUpdate(USER_ID)).thenReturn(Optional.of(password));
+        when(passwordEncoder.encode(NEW_PASSWORD)).thenReturn(NEW_HASH);
+
+        // Act
+        passwordService.resetPassword(new PasswordResetRequest(NEW_PASSWORD, RAW_TOKEN));
+
+        // Assert
+        var order = inOrder(resetTokenService, passwordRepository);
+        order.verify(resetTokenService).consumeResetToken(RAW_TOKEN);
+        order.verify(passwordRepository).findByUserIdForUpdate(USER_ID);
+        order.verify(passwordRepository).save(password);
+        assertEquals(NEW_HASH, password.getPasswordHash());
+        assertEquals(0, password.getIncorrectEntries());
+        assertNull(password.getLockedUntil());
+    }
+
+    @Test
+    void leavesThePasswordUntouchedIfTheResetTokenCannotBeConsumed() {
+        // Arrange
+        when(resetTokenService.consumeResetToken(RAW_TOKEN)).thenThrow(ResetTokenValidationException.class);
+
+        // Act & Assert
+        var request = new PasswordResetRequest(NEW_PASSWORD, RAW_TOKEN);
+        assertThrows(ResetTokenValidationException.class, () -> passwordService.resetPassword(request));
+        verifyNoInteractions(passwordRepository, passwordEncoder);
+    }
+
+    @Test
+    void changesThePasswordAfterCheckingTheCurrentPassword() {
+        // Arrange
+        when(passwordRepository.findByUserIdForUpdate(USER_ID)).thenReturn(Optional.of(password));
+        when(passwordEncoder.matches(CURRENT_PASSWORD, STORED_HASH)).thenReturn(true);
+        when(passwordEncoder.encode(NEW_PASSWORD)).thenReturn(NEW_HASH);
+
+        // Act
+        passwordService.updatePassword(USER_ID, new PasswordUpdateRequest(CURRENT_PASSWORD, NEW_PASSWORD));
+
+        // Assert
+        assertEquals(NEW_HASH, password.getPasswordHash());
+    }
+
+    @Test
+    void recordsTheFailedAttemptWhenTheCurrentPasswordIsIncorrect() {
+        // Arrange
+        when(passwordRepository.findByUserIdForUpdate(USER_ID)).thenReturn(Optional.of(password));
+        when(passwordEncoder.matches(WRONG_PASSWORD, STORED_HASH)).thenReturn(false);
+
+        // Act & Assert
+        var request = new PasswordUpdateRequest(WRONG_PASSWORD, NEW_PASSWORD);
+        assertThrows(CredentialsValidationException.class, () -> passwordService.updatePassword(USER_ID, request));
+        assertEquals(1, password.getIncorrectEntries());
+        assertEquals(STORED_HASH, password.getPasswordHash());
+        verify(passwordEncoder, never()).encode(any());
+    }
+
+    private User recoveryUser() {
+        return new User(
+            USER_ID,
+            UUID.randomUUID(),
+            "encrypted-first-name",
+            "encrypted-last-name",
+            "encrypted-email",
+            EMAIL_HASH,
+            "GB",
+            NOW);
     }
 
 }
