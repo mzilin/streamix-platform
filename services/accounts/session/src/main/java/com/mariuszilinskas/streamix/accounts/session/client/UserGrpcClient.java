@@ -6,7 +6,6 @@ import com.mariuszilinskas.streamix.accounts.session.model.UserAuthority;
 import com.mariuszilinskas.streamix.accounts.session.model.UserRole;
 import com.mariuszilinskas.streamix.accounts.session.model.UserStatus;
 import com.mariuszilinskas.streamix.contracts.grpc.user.AuthDetailsResponse;
-import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByEmailRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByUserIdRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserServiceGrpc;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
@@ -25,20 +24,6 @@ import java.util.UUID;
 public class UserGrpcClient {
 
     private final UserServiceGrpc.UserServiceBlockingStub stub;
-
-    public AuthDetails getAuthDetailsByEmail(String email) {
-        try {
-            var request = GetAuthDetailsByEmailRequest.newBuilder().setEmail(email).build();
-            AuthDetailsResponse response = stub.getAuthDetailsByEmail(request);
-            return toAuthDetails(response);
-        } catch (StatusRuntimeException ex) {
-            if (ex.getStatus().getCode() == Status.Code.NOT_FOUND) {
-                throw new ResourceNotFoundException(AuthDetails.class, "email", "redacted");
-            }
-            log.error("gRPC email lookup failed with {}", ex.getStatus().getCode());
-            throw new UserRetrievalException();
-        }
-    }
 
     public AuthDetails getAuthDetailsByUserId(UUID userId) {
         try {

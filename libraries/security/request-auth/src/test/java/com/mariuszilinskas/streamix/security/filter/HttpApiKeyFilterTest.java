@@ -27,8 +27,8 @@ class HttpApiKeyFilterTest {
     private static final String VALID_KEY = "secret-api-key";
 
     private final SecurityProperties properties = new SecurityProperties(
-            Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", "account-key"),
-            null);
+        Map.of(SERVICE_NAME, VALID_KEY, "accounts-user", "account-key"),
+        null);
     private final HttpApiKeyFilter filter = new HttpApiKeyFilter(new InboundApiKeyServiceImpl(properties));
 
     @Test
@@ -193,4 +193,5 @@ class HttpApiKeyFilterTest {
             verifyNoInteractions(chain);
         }
     }
+
 }

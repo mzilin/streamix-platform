@@ -23,19 +23,23 @@ Gateway mounts Session under `/api/v1/sessions`.
 
 ### gRPC
 
-[`TokenService`](../../../libraries/contracts/grpc/src/main/proto/auth/token_service.proto) exposes `IssueTokens` to Identity.
+- [`TokenService`](../../../libraries/contracts/grpc/src/main/proto/auth/token_service.proto) exposes `IssueTokens` to
+  `accounts-user` for login.
+- Session calls [`UserService.GetAuthDetailsByUserId`](../../../libraries/contracts/grpc/src/main/proto/user/user_service.proto)
+  to look up the account during token refresh.
 
 ## Runtime dependencies
 
 - Redis for active and used refresh-token state.
-- Discovery for registration and RPC resolution.
+- Eureka for registering the `accounts-session` service instance and discovering User's gRPC endpoint.
 - User for account information during refresh.
 
 ## Configuration
 
 - HTTP port `8101` and gRPC port `9101`.
 - Set `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET` to Base64-encoded signing keys. The access-token key must match Gateway's.
-- Set `GATEWAY_SESSION_API_KEY` and `IDENTITY_SESSION_API_KEY` for inbound calls and `SESSION_USER_API_KEY` for outbound calls to User.
+- Set `GATEWAY_SESSION_API_KEY` and `USER_SESSION_API_KEY` for inbound calls and `SESSION_USER_API_KEY` for outbound
+  calls to User.
 
 See [`application.yml`](src/main/resources/application.yml) for the full configuration.
 

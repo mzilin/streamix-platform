@@ -1,6 +1,11 @@
+import groovy.json.JsonSlurper
+
+apply from: 'gradle/formatting/record-formatter.gradle'
+
+def recordFormatter = extensions.extraProperties.get('recordFormatter')
 def formatterProperties = file('gradle/formatting/eclipse-formatter.properties').getText('UTF-8')
 def changedFilesJson = providers.environmentVariable('SPOTLESS_CHANGED_FILES').orNull
-def changedFiles = changedFilesJson == null ? null : new groovy.json.JsonSlurper().parseText(changedFilesJson).toSet()
+def changedFiles = changedFilesJson == null ? null : new JsonSlurper().parseText(changedFilesJson).toSet()
 
 def formattingTargets = { String... patterns ->
     fileTree(rootDir).matching {
@@ -14,26 +19,24 @@ def formattingTargets = { String... patterns ->
 spotless {
     java {
         target formattingTargets(
-                'services/**/src/*/java/**/*.java',
-                'platform/**/src/*/java/**/*.java',
-                'libraries/**/src/*/java/**/*.java'
+            'services/**/src/*/java/**/*.java',
+            'platform/**/src/*/java/**/*.java',
+            'libraries/**/src/*/java/**/*.java'
         )
 
         removeUnusedImports()
         importOrder('', 'java', 'javax', '\\#')
         eclipse().configProperties(formatterProperties)
+        custom('recordLayout', recordFormatter)
         trimTrailingWhitespace()
         endWithNewline()
     }
 
     groovyGradle {
         target formattingTargets(
-                'build.gradle',
-                'settings.gradle',
-                'gradle/formatting/spotless.gradle',
-                'services/**/*.gradle',
-                'platform/**/*.gradle',
-                'libraries/**/*.gradle'
+            'services/**/*.gradle',
+            'platform/**/*.gradle',
+            'libraries/**/*.gradle'
         )
 
         greclipse().configProperties(formatterProperties)

@@ -35,4 +35,5 @@ class StreamixRabbitObservabilityAutoConfigurationTest {
         contextRunner.withBean(RabbitMqProducerPostProcessor.class, RabbitMqProducerPostProcessor::new)
                 .run(context -> assertThat(context).hasSingleBean(RabbitMqProducerPostProcessor.class));
     }
+
 }

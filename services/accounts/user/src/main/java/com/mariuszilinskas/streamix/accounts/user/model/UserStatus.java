@@ -1,9 +1,15 @@
 package com.mariuszilinskas.streamix.accounts.user.model;
 
 public enum UserStatus {
+
     PENDING,
     ACTIVE,
     INACTIVE,
     LOCKED,
-    SUSPENDED
+    SUSPENDED;
+
+    public static boolean blocksCredentialAccess(UserStatus status) {
+        return status == INACTIVE || status == LOCKED || status == SUSPENDED;
+    }
+
 }

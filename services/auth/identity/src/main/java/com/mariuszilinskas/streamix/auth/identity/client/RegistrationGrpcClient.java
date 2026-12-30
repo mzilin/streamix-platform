@@ -36,9 +36,9 @@ public class RegistrationGrpcClient {
                     .build();
             RegisterUserResponse response = stub.registerUser(grpcRequest);
             return new AccountRegistrationResponse(
-                    UUID.fromString(response.getUserId()),
-                    response.getEmail(),
-                    response.getFirstName());
+                UUID.fromString(response.getUserId()),
+                response.getEmail(),
+                response.getFirstName());
         } catch (StatusRuntimeException ex) {
             if (ex.getStatus().getCode() == Status.Code.ALREADY_EXISTS) {
                 throw new DuplicateRegistrationException();

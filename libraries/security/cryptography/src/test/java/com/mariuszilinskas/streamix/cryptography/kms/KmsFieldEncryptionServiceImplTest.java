@@ -137,4 +137,5 @@ class KmsFieldEncryptionServiceImplTest {
         assertThatThrownBy(() -> new KmsFieldEncryptionServiceImpl(kmsClient, " ")).isInstanceOf(
                 IllegalArgumentException.class).hasMessage("kmsKeyId must not be null or blank");
     }
+
 }

@@ -1,10 +1,13 @@
 app:
   routes:
+    # TODO: update the routing and improve
+    # TODO: separate yml file for each pillar
+    # TODO: routing setup in separate repo??
     - path: auth
-      service: AUTH_IDENTITY
+      service: ACCOUNTS_USER
 
     - path: accounts
-      service: AUTH_IDENTITY
+      service: ACCOUNTS_USER
 
     - path: sessions
       service: ACCOUNTS_SESSION
@@ -54,6 +57,6 @@ app:
 
     # TODO: add validations to security package and into the service
     admin-paths:
-      - /api/v1/account/admin/**
+      - /api/v1/users/admin/**
       - /api/v1/profile/admin/avatars/**
       - /api/v1/catalog/admin/**

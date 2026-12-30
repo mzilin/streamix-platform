@@ -30,8 +30,9 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
+@SpringBootTest(
+    properties = {
+    "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;" + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
 class PasswordGrpcServiceIntegrationTest {
 
     @Value("${streamix.security.inbound-keys.accounts-user}")
@@ -90,4 +91,5 @@ class PasswordGrpcServiceIntegrationTest {
         var keys = new OutboundApiKeyServiceImpl(StreamixService.fromId(name), properties);
         return ClientInterceptors.intercept(channel, new GrpcApiKeyClientInterceptor(target, keys));
     }
+
 }

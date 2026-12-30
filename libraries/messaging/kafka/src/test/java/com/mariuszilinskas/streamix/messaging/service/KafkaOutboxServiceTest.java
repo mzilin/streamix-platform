@@ -70,6 +70,7 @@ class KafkaOutboxServiceTest {
         ) {
             return new TestOutboxEvent(aggregateId, eventType, topic, payloadBytes, payloadJson, schemaId, createdAt);
         }
+
     }
 
     private static byte[] confluentPayload(int schemaId) {

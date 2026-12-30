@@ -44,12 +44,13 @@ public class RoleAuthenticationFilter extends OncePerRequestFilter {
         }
 
         var authentication = new UsernamePasswordAuthenticationToken(
-                userId,
-                null,
-                List.of(new SimpleGrantedAuthority(authority)));
+            userId,
+            null,
+            List.of(new SimpleGrantedAuthority(authority)));
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         filterChain.doFilter(request, response);
     }
+
 }

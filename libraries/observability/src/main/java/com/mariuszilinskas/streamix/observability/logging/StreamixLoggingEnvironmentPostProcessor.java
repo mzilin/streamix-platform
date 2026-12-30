@@ -23,8 +23,8 @@ public class StreamixLoggingEnvironmentPostProcessor implements EnvironmentPostP
             environment.getPropertySources()
                     .addLast(
                             new MapPropertySource(
-                                    PROPERTY_SOURCE_NAME,
-                                    Map.of("logging.structured.format.console", "ecs")));
+                                PROPERTY_SOURCE_NAME,
+                                Map.of("logging.structured.format.console", "ecs")));
         }
     }
 
@@ -32,4 +32,5 @@ public class StreamixLoggingEnvironmentPostProcessor implements EnvironmentPostP
     public int getOrder() {
         return Ordered.LOWEST_PRECEDENCE;
     }
+
 }

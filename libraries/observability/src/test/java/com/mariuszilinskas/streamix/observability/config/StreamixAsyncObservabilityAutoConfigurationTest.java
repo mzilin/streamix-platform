@@ -22,4 +22,5 @@ class StreamixAsyncObservabilityAutoConfigurationTest {
         contextRunner.withBean(MdcTaskDecorator.class, MdcTaskDecorator::new)
                 .run(context -> assertThat(context).hasSingleBean(MdcTaskDecorator.class));
     }
+
 }

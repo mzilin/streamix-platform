@@ -16,12 +16,6 @@ public class UserServiceImpl implements UserService {
     private final UserGrpcClient userGrpcClient;
 
     @Override
-    public AuthDetails getUserAuthDetailsWithEmail(String email) {
-        log.info("Getting User Auth Details by email");
-        return userGrpcClient.getAuthDetailsByEmail(email);
-    }
-
-    @Override
     public AuthDetails getUserAuthDetailsWithId(UUID userId) {
         log.info("Getting User Auth Details [userId: '{}']", userId);
         return userGrpcClient.getAuthDetailsByUserId(userId);

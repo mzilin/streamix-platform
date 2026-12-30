@@ -8,14 +8,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_USER;
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 
 @Configuration(proxyBeanMethods = false)
 public class GrpcConfig {
 
     @Bean
     GrpcAccessPolicy grpcAccessPolicy() {
-        return GrpcAccessPolicy.builder().allow(TokenServiceGrpc.getIssueTokensMethod(), AUTH_IDENTITY).build();
+        return GrpcAccessPolicy.builder().allow(TokenServiceGrpc.getIssueTokensMethod(), ACCOUNTS_USER).build();
     }
 
     @Bean

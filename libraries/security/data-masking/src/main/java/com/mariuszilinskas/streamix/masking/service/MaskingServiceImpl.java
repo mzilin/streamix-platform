@@ -69,4 +69,5 @@ public final class MaskingServiceImpl implements MaskingService {
 
         return segment.charAt(0) + MASK.repeat(segment.length() - 1);
     }
+
 }

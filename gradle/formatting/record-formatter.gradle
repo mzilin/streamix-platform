@@ -1,0 +1,275 @@
+import org.eclipse.jdt.core.JavaCore
+import org.eclipse.jdt.core.dom.AST
+import org.eclipse.jdt.core.dom.ASTParser
+import org.eclipse.jdt.core.dom.ASTVisitor
+import org.eclipse.jdt.core.dom.Annotation
+import org.eclipse.jdt.core.dom.ArrayInitializer
+import org.eclipse.jdt.core.dom.NormalAnnotation
+import org.eclipse.jdt.core.dom.RecordDeclaration
+import org.eclipse.jdt.core.dom.SingleMemberAnnotation
+import org.eclipse.jdt.core.dom.SingleVariableDeclaration
+import org.eclipse.jface.text.Document
+import org.eclipse.text.edits.MultiTextEdit
+import org.eclipse.text.edits.ReplaceEdit
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'org.eclipse.jdt:org.eclipse.jdt.core:3.47.0'
+    }
+}
+
+class RecordFormatter extends ASTVisitor {
+
+    private static final String INDENT = '    '
+
+    private final String source
+    private final Map<Integer, Integer> commentEnds = [:]
+    private final Map<Integer, Integer> commentStarts = [:]
+    private final MultiTextEdit edits = new MultiTextEdit()
+
+    private RecordFormatter(String source, List comments) {
+        this.source = source
+        for (def comment : comments) {
+            int start = comment.startPosition
+            int end = start + comment.length
+            commentEnds[start] = end
+            commentStarts[end] = start
+        }
+    }
+
+    static String format(String source) {
+        if (!source.contains('record') && !source.contains('\\u')) {
+            return source
+        }
+
+        def options = [:]
+        JavaCore.setComplianceOptions(JavaCore.VERSION_21, options)
+        var parser = ASTParser.newParser(AST.getJLSLatest())
+        parser.setCompilerOptions(options)
+        parser.setSource(source.toCharArray())
+
+        var unit = parser.createAST(null)
+        var formatter = new RecordFormatter(source, unit.commentList)
+        unit.accept(formatter)
+
+        var document = new Document(source)
+        formatter.edits.apply(document)
+        return document.get()
+    }
+
+    @Override
+    boolean visit(RecordDeclaration record) {
+        String recordIndent = indentationAt(record.startPosition)
+        formatBodyBoundaries(record)
+
+        List<SingleVariableDeclaration> components = record.recordComponents()
+        if (components.isEmpty()) {
+            return true
+        }
+
+        var first = components.first()
+        int firstStart = first.startPosition
+        var last = components.last()
+        int lastEnd = last.startPosition + last.length
+        int openingParen = beforeTrivia(firstStart) - 1
+        int closingParen = afterTrivia(lastEnd)
+        if (openingParen < record.startPosition || closingParen >= source.length()
+            || source.charAt(openingParen) != ('(' as char) || source.charAt(closingParen) != (')' as char)) {
+            return true
+        }
+
+        String componentIndent = recordIndent + INDENT
+        boolean wrapHeader = components.size() > 1 || first.modifiers().any {
+            it instanceof Annotation
+        }
+        formatHeaderBoundaries(
+            openingParen, firstStart, lastEnd, closingParen, recordIndent, wrapHeader ? componentIndent : null
+        )
+        if (!wrapHeader) {
+            return true
+        }
+
+        for (SingleVariableDeclaration component : components) {
+            if (component.startPosition != firstStart) {
+                startLine(component.startPosition, componentIndent)
+            }
+            for (def modifier : component.modifiers()) {
+                if (modifier.startPosition != component.startPosition) {
+                    startLine(modifier.startPosition, componentIndent)
+                }
+                if (modifier instanceof Annotation) {
+                    wrapPatternList(modifier, componentIndent)
+                }
+            }
+            if (component.type.startPosition != component.startPosition) {
+                startLine(component.type.startPosition, componentIndent)
+            }
+        }
+        return true
+    }
+
+    private void formatHeaderBoundaries(
+        int openingParen,
+        int firstStart,
+        int lastEnd,
+        int closingParen,
+        String recordIndent,
+        String componentIndent
+    ) {
+        // Keep comments after the opening parenthesis in place.
+        int leadingGap = beforeWhitespace(firstStart)
+        trimCommentGaps(openingParen + 1, leadingGap)
+        formatBoundaryGap(leadingGap, firstStart, componentIndent)
+
+        // Keep end-of-line comments with the last component and other comments with the closing parenthesis.
+        int gapStart = lastEnd
+        int gapEnd = afterWhitespace(gapStart)
+        while (commentEnds.containsKey(gapEnd) && source.substring(gapStart, gapEnd).indexOf('\n') < 0) {
+            gapStart = commentEnds[gapEnd]
+            gapEnd = afterWhitespace(gapStart)
+        }
+        trimCommentGaps(gapEnd, closingParen)
+        String trailingIndent = null
+        if (componentIndent != null) {
+            trailingIndent = gapEnd == closingParen ? recordIndent : indentationAt(gapEnd)
+        }
+        formatBoundaryGap(gapStart, gapEnd, trailingIndent)
+    }
+
+    private void trimCommentGaps(int start, int end) {
+        while (start < end) {
+            int gapEnd = Math.min(afterWhitespace(start), end)
+            formatBoundaryGap(start, gapEnd)
+            Integer commentEnd = commentEnds[gapEnd]
+            if (commentEnd == null || commentEnd > end) {
+                return
+            }
+            start = commentEnd
+        }
+    }
+
+    private void formatBodyBoundaries(RecordDeclaration record) {
+        int closingBrace = record.startPosition + record.length - 1
+        def members = record.bodyDeclarations()
+        int firstMember = members.isEmpty() ? closingBrace : members.first().startPosition
+        int openingBrace = beforeTrivia(firstMember) - 1
+        if (openingBrace <= record.startPosition || source.charAt(openingBrace) != ('{' as char)
+            || source.charAt(closingBrace) != ('}' as char)) {
+            return
+        }
+
+        int bodyStart = openingBrace + 1
+        int firstContent = afterWhitespace(bodyStart)
+        if (firstContent == closingBrace) {
+            replaceWhitespace(bodyStart, closingBrace, '')
+        } else {
+            formatBoundaryGap(bodyStart, firstContent)
+            formatBoundaryGap(beforeWhitespace(closingBrace), closingBrace)
+        }
+    }
+
+    private void formatBoundaryGap(int start, int end, String indent = null) {
+        if (indent != null) {
+            replaceWhitespace(start, end, '\n' + indent)
+            return
+        }
+
+        int firstBreak = source.indexOf('\n', start)
+        int lastBreak = source.lastIndexOf('\n', end - 1)
+        if (firstBreak >= start && lastBreak > firstBreak) {
+            replaceWhitespace(start, lastBreak, '')
+        }
+    }
+
+    private void wrapPatternList(Annotation annotation, String indent) {
+        String name = annotation.typeName.fullyQualifiedName
+        if (name != 'Pattern.List' && name != 'jakarta.validation.constraints.Pattern.List') {
+            return
+        }
+
+        def value
+        if (annotation instanceof SingleMemberAnnotation) {
+            value = annotation.value
+        } else if (annotation instanceof NormalAnnotation) {
+            value = annotation.values().find {
+                it.name.identifier == 'value'
+            }?.value
+        }
+        if (!(value instanceof ArrayInitializer) || value.expressions().isEmpty()) {
+            return
+        }
+
+        for (def pattern : value.expressions()) {
+            startLine(pattern.startPosition, indent + INDENT)
+        }
+        int closingBrace = value.startPosition + value.length - 1
+        if (source.charAt(closingBrace) == ('}' as char)) {
+            startLine(closingBrace, indent)
+        }
+    }
+
+    private String indentationAt(int offset) {
+        int lineStart = source.lastIndexOf('\n', offset - 1) + 1
+        String prefix = source.substring(lineStart, offset)
+        return prefix.substring(0, prefix.length() - prefix.stripLeading().length())
+    }
+
+    private void startLine(int offset, String indent) {
+        int start = beforeHorizontalWhitespace(offset)
+        boolean onNewLine = start == 0 || source.charAt(start - 1) == ('\n' as char)
+        replaceWhitespace(start, offset, onNewLine ? indent : '\n' + indent)
+    }
+
+    private void replaceWhitespace(int start, int end, String replacement) {
+        if (source.substring(start, end) != replacement) {
+            edits.addChild(new ReplaceEdit(start, end - start, replacement))
+        }
+    }
+
+    private int beforeTrivia(int offset) {
+        int start = beforeWhitespace(offset)
+        while (commentStarts.containsKey(start)) {
+            start = beforeWhitespace(commentStarts[start])
+        }
+        return start
+    }
+
+    private int afterTrivia(int offset) {
+        int end = afterWhitespace(offset)
+        while (commentEnds.containsKey(end)) {
+            end = afterWhitespace(commentEnds[end])
+        }
+        return end
+    }
+
+    private int beforeHorizontalWhitespace(int offset) {
+        while (offset > 0) {
+            char previous = source.charAt(offset - 1)
+            if (previous != (' ' as char) && previous != ('\t' as char)) {
+                break
+            }
+            offset--
+        }
+        return offset
+    }
+
+    private int beforeWhitespace(int offset) {
+        while (offset > 0 && Character.isWhitespace(source.charAt(offset - 1))) {
+            offset--
+        }
+        return offset
+    }
+
+    private int afterWhitespace(int offset) {
+        while (offset < source.length() && Character.isWhitespace(source.charAt(offset))) {
+            offset++
+        }
+        return offset
+    }
+}
+
+ext.recordFormatter = { String source -> RecordFormatter.format(source) }

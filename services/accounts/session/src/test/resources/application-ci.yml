@@ -16,7 +16,7 @@ streamix:
   security:
     inbound-keys:
       core-gateway: gateway-session-key
-      auth-identity: identity-session-key
+      accounts-user: account-session-key
     outbound-keys:
       accounts-user: session-account-key
 

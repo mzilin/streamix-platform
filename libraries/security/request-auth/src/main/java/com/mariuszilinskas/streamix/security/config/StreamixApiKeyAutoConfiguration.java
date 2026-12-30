@@ -34,4 +34,5 @@ public class StreamixApiKeyAutoConfiguration {
     OutboundApiKeyServiceImpl outboundApiKeyService(StreamixService localService, SecurityProperties properties) {
         return new OutboundApiKeyServiceImpl(localService, properties);
     }
+
 }

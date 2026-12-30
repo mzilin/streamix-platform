@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.core.ReturnedMessage;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -42,12 +43,12 @@ class RabbitMqOutboxPublisherTest {
 
     private TestOutboxEvent event() {
         return new TestOutboxEvent(
-                AGGREGATE_ID,
-                "TestEvent",
-                "events.exchange",
-                "some.routing.key",
-                JsonNodeFactory.instance.objectNode(),
-                Instant.EPOCH);
+            AGGREGATE_ID,
+            "example.event.requested",
+            "events.exchange",
+            "some.routing.key",
+            JsonNodeFactory.instance.objectNode(),
+            Instant.EPOCH);
     }
 
     @Test
@@ -64,6 +65,11 @@ class RabbitMqOutboxPublisherTest {
     void publish_brokerAcknowledges_completesNormally() throws Exception {
         // Arrange
         doAnswer(invocation -> {
+            Message message = invocation.getArgument(2);
+            assertThat(message.getMessageProperties().getContentType()).isEqualTo(MessageProperties.CONTENT_TYPE_JSON);
+            assertThat(message.getMessageProperties().getHeaders()).containsEntry(
+                    "__TypeId__",
+                    "example.event.requested");
             CorrelationData correlation = invocation.getArgument(3);
             correlation.getFuture().complete(new CorrelationData.Confirm(true, null));
             return null;
@@ -104,12 +110,12 @@ class RabbitMqOutboxPublisherTest {
     void publish_usesEventExchangeNameAndRoutingKey() throws Exception {
         // Arrange
         TestOutboxEvent event = new TestOutboxEvent(
-                AGGREGATE_ID,
-                "TestEvent",
-                "override.exchange",
-                "my.routing.key",
-                JsonNodeFactory.instance.objectNode(),
-                Instant.EPOCH);
+            AGGREGATE_ID,
+            "TestEvent",
+            "override.exchange",
+            "my.routing.key",
+            JsonNodeFactory.instance.objectNode(),
+            Instant.EPOCH);
         doAnswer(invocation -> {
             assertThat(invocation.getArgument(0, String.class)).isEqualTo("override.exchange");
             assertThat(invocation.getArgument(1, String.class)).isEqualTo("my.routing.key");

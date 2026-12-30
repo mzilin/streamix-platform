@@ -39,16 +39,16 @@ public class AddressServiceImpl implements AddressService {
         Instant now = clock.instant();
 
         Address address = new Address(
-                UUID.randomUUID(),
-                userId,
-                request.addressType(),
-                encrypt(request.street1()),
-                encrypt(request.street2()),
-                encrypt(request.city()),
-                request.county(),
-                request.country(),
-                encrypt(request.postcode()),
-                now);
+            UUID.randomUUID(),
+            userId,
+            request.addressType(),
+            encrypt(request.street1()),
+            encrypt(request.street2()),
+            encrypt(request.city()),
+            request.county(),
+            request.country(),
+            encrypt(request.postcode()),
+            now);
 
         addressRepository.save(address);
 

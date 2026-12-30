@@ -27,8 +27,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @AutoConfiguration(afterName = "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration")
-@ConditionalOnClass({KafkaTemplate.class, ConcurrentKafkaListenerContainerFactory.class,
-        ConcurrentKafkaListenerContainerFactoryConfigurer.class})
+@ConditionalOnClass({
+KafkaTemplate.class,
+ConcurrentKafkaListenerContainerFactory.class,
+ConcurrentKafkaListenerContainerFactoryConfigurer.class})
 @ConditionalOnProperty(prefix = "streamix.messaging.kafka.listener", name = "enabled", havingValue = "true")
 public class StreamixKafkaListenerAutoConfiguration {
 
@@ -57,8 +59,8 @@ public class StreamixKafkaListenerAutoConfiguration {
         templates.put(Object.class, kafkaTemplate);
 
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
-                templates,
-                (record, exception) -> new TopicPartition(record.topic() + ".dlt", record.partition()));
+            templates,
+            (record, exception) -> new TopicPartition(record.topic() + ".dlt", record.partition()));
         recoverer.setFailIfSendResultIsError(true);
 
         ExponentialBackOffWithMaxRetries backoff = new ExponentialBackOffWithMaxRetries(3);

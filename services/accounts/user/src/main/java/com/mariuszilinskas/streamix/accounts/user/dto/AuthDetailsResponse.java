@@ -7,5 +7,9 @@ import com.mariuszilinskas.streamix.accounts.user.model.UserStatus;
 import java.util.Set;
 import java.util.UUID;
 
-public record AuthDetailsResponse(UUID userId, Set<UserRole> roles, Set<UserAuthority> authorities,
-        UserStatus status) {}
+public record AuthDetailsResponse(
+    UUID userId,
+    Set<UserRole> roles,
+    Set<UserAuthority> authorities,
+    UserStatus status
+) {}

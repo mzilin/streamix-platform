@@ -35,4 +35,5 @@ public class StreamixGrpcServerAutoConfiguration {
     ServerInterceptor streamixGrpcServerObservability(GrpcServerInterceptor observability) {
         return observability::interceptCall;
     }
+
 }

@@ -57,7 +57,7 @@ public final class OutboxRetryPolicy {
 
         if (!Double.isFinite(jitterFactor) || jitterFactor < MIN_JITTER_FACTOR || jitterFactor > MAX_JITTER_FACTOR) {
             throw new IllegalStateException(
-                    "Jitter factor must be finite and in [" + MIN_JITTER_FACTOR + ", " + MAX_JITTER_FACTOR + "]");
+                "Jitter factor must be finite and in [" + MIN_JITTER_FACTOR + ", " + MAX_JITTER_FACTOR + "]");
         }
 
         return Math.clamp((long) (exponentialDelay * jitterFactor), 1L, maxBackoffMs);

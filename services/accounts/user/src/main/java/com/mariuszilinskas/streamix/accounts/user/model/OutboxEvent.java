@@ -26,4 +26,15 @@ public class OutboxEvent extends AbstractOutboxEvent {
         super(aggregateId, eventType, topic, payloadBytes, payloadJson, schemaId, createdAt);
     }
 
+    public OutboxEvent(
+            UUID aggregateId,
+            String eventType,
+            String exchangeName,
+            String routingKey,
+            JsonNode payloadJson,
+            Instant createdAt
+    ) {
+        super(aggregateId, eventType, exchangeName, routingKey, payloadJson, createdAt);
+    }
+
 }

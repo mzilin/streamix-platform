@@ -38,16 +38,16 @@ public class AddressMapperTest {
     @BeforeEach
     void setUp() {
         address = new Address(
-                addressId,
-                userId,
-                AddressType.BILLING,
-                "enc:Street 1",
-                "enc:Street 2",
-                "enc:City",
-                "County",
-                "Country",
-                "enc:AB12 3CD",
-                createdAt);
+            addressId,
+            userId,
+            AddressType.BILLING,
+            "enc:Street 1",
+            "enc:Street 2",
+            "enc:City",
+            "County",
+            "Country",
+            "enc:AB12 3CD",
+            createdAt);
     }
 
     @Test
@@ -79,16 +79,16 @@ public class AddressMapperTest {
     void testToResponse_NullOptionalFields_Success() {
         // Arrange
         address = new Address(
-                addressId,
-                userId,
-                AddressType.SHIPPING,
-                "enc:Street 1",
-                null,
-                "enc:City",
-                null,
-                "Country",
-                "enc:AB12 3CD",
-                createdAt);
+            addressId,
+            userId,
+            AddressType.SHIPPING,
+            "enc:Street 1",
+            null,
+            "enc:City",
+            null,
+            "Country",
+            "enc:AB12 3CD",
+            createdAt);
 
         stubDecryption();
 
@@ -145,4 +145,5 @@ public class AddressMapperTest {
             return encrypted.substring("enc:".length());
         });
     }
+
 }

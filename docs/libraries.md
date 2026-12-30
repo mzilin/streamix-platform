@@ -52,7 +52,6 @@ Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `co
 Use the generated builder API to construct requests and parse responses:
 
 ```java
-
 IssueTokensRequest request = IssueTokensRequest.newBuilder()
         .setUserId(userId.toString())
         .addRoles(UserRole.USER_ROLE_USER)
@@ -90,7 +89,6 @@ All events share the same envelope fields (`eventId` UUID, `eventVersion` string
 Use the generated classes directly when building or consuming Kafka messages. The generated API uses `UUID` for IDs and `Instant` for timestamps. Account encrypts the email and names before storing the `UserRegistered` event in its outbox.
 
 ```java
-
 UserRegistered event = UserRegistered.newBuilder()
         .setEventId(UUID.randomUUID())
         .setEventVersion("1.0")
@@ -131,12 +129,11 @@ All messages are plain Java records serialized via Jackson JSON. No schema defin
 Construct the record and pass it to your outbox service or to a `RabbitTemplate` configured with a JSON message converter.
 
 ```java
-
 VerificationEmailRequested message = new VerificationEmailRequested(
-        user.getId(),
-        user.getFirstName(),
-        user.getEmail(),
-        verificationToken);
+    user.getId(),
+    user.getFirstName(),
+    user.getEmail(),
+    verificationToken);
 ```
 
 The outbox publishes JSON without type headers. Multi-handler listeners need a converter that can resolve the record type. If you use type headers, allowlist supported types.
@@ -191,7 +188,6 @@ Inject `FieldEncryptionService` and call `encrypt` / `decrypt`:
 ```java
 @Service
 public class UserService {
-
     private final FieldEncryptionService encryption;
 
     public UserService(FieldEncryptionService encryption) {
@@ -247,7 +243,6 @@ Or implement `Loggable` on a DTO to encapsulate the masking logic:
 
 ```java
 public record CreateUserRequest(String email, String phone) implements Loggable {
-
     @Override
     public Object getLoggable() {
         return new Log(Masking.maskEmail(email), Masking.maskPartial(phone));
@@ -296,7 +291,6 @@ streamix:
 Declare the service's own policy and stub beans in its configuration.
 
 ```java
-
 @Bean
 GrpcAccessPolicy grpcAccessPolicy() {
     return GrpcAccessPolicy.builder()
@@ -401,7 +395,6 @@ CREATE INDEX idx_outbox_events_claimed_at ON outbox_events (claimed_at) WHERE cl
 @Entity
 @Table(name = "outbox_events", schema = "my_service")
 public class OutboxEvent extends AbstractOutboxEvent {
-
     protected OutboxEvent() {}
 
     public OutboxEvent(
@@ -443,7 +436,6 @@ public interface OutboxEventRepository extends OutboxEventRepositoryBase<OutboxE
 @Configuration
 @RequiredArgsConstructor
 public class OutboxRelayConfig {
-
     private final OutboxEventRepository repository;
     private final List<OutboxPublisher> publishers;
     private final OutboxRelayProperties properties;
@@ -454,12 +446,12 @@ public class OutboxRelayConfig {
     @Bean
     public OutboxRelayTemplate<OutboxEvent> outboxRelayTemplate() {
         return new OutboxRelayTemplate<>(
-                repository,
-                publishers,
-                properties,
-                retryPolicy,
-                transactionTemplate,
-                metricsProvider.getIfAvailable());
+            repository,
+            publishers,
+            properties,
+            retryPolicy,
+            transactionTemplate,
+            metricsProvider.getIfAvailable());
     }
 }
 ```
@@ -470,7 +462,6 @@ public class OutboxRelayConfig {
 @Component
 @RequiredArgsConstructor
 public class OutboxRelayScheduler {
-
     private final OutboxRelayTemplate<OutboxEvent> outboxRelayTemplate;
 
     @Scheduled(fixedDelayString = "${streamix.outbox.relay.fixed-delay-ms}")
@@ -536,7 +527,6 @@ No `@EnableXxx` annotation is required. Beans are registered automatically based
 ```java
 @Service
 public class MyOutboxService extends KafkaOutboxService<OutboxEvent> {
-
     public MyOutboxService(
             OutboxEventRepository repository,
             ObjectMapper objectMapper,
@@ -557,13 +547,13 @@ public class MyOutboxService extends KafkaOutboxService<OutboxEvent> {
             Instant createdAt
     ) {
         return new OutboxEvent(
-                aggregateId,
-                eventType,
-                topic,
-                payloadBytes,
-                payloadJson,
-                schemaId,
-                createdAt);
+            aggregateId,
+            eventType,
+            topic,
+            payloadBytes,
+            payloadJson,
+            schemaId,
+            createdAt);
     }
 }
 ```
@@ -622,7 +612,6 @@ No `@EnableXxx` annotation is required. Beans are registered automatically based
 ```java
 @Service
 public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
-
     public MyOutboxService(
             OutboxEventRepository repository,
             ObjectMapper objectMapper,
@@ -641,12 +630,12 @@ public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
             Instant createdAt
     ) {
         return new OutboxEvent(
-                aggregateId,
-                eventType,
-                exchangeName,
-                routingKey,
-                payload,
-                createdAt);
+            aggregateId,
+            eventType,
+            exchangeName,
+            routingKey,
+            payload,
+            createdAt);
     }
 }
 ```
@@ -704,7 +693,6 @@ implementation 'com.mariuszilinskas.streamix:streamix-messaging-rabbitmq:1.0.1'
 @Service
 @RequiredArgsConstructor
 public class MyBusinessService {
-
     private final MyKafkaOutboxService kafkaOutboxService;
     private final MyRabbitMqOutboxService rabbitMqOutboxService;
 
@@ -820,7 +808,6 @@ implementation 'com.mariuszilinskas.streamix:streamix-web-commons:1.0.1'
 Use `ErrorResponse` and `FieldErrorResponse` in global exception handlers (`@RestControllerAdvice`) to return consistent error payloads across all services:
 
 ```java
-
 @ExceptionHandler(ResourceNotFoundException.class)
 public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
     var body = new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(), "Not Found");
@@ -832,7 +819,6 @@ public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex
 `CommonExceptionHandler` already handles validation failures. In custom advice, retain one error per field.
 
 ```java
-
 @ExceptionHandler(MethodArgumentNotValidException.class)
 public ResponseEntity<FieldErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
     Map<String, String> fieldErrors = new LinkedHashMap<>();
@@ -848,7 +834,6 @@ public ResponseEntity<FieldErrorResponse> handleValidation(MethodArgumentNotVali
 Use `ValidationMessages` constants in Bean Validation annotations to keep error messages consistent across services:
 
 ```java
-
 @NotBlank(message = ValidationMessages.CANNOT_BE_BLANK)
 @Email(message = ValidationMessages.INVALID_EMAIL)
 private String email;

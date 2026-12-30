@@ -1,6 +1,8 @@
 package com.mariuszilinskas.streamix.accounts.user.controller;
 
 import com.mariuszilinskas.streamix.accounts.user.dto.*;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
+import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
@@ -198,6 +200,43 @@ public class UserControllerTest {
                 put("/email").header(USER_ID_HEADER, nonExistentId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateEmailRequest))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void acceptsAnAccountDeletionRequest() throws Exception {
+        // Arrange
+        var request = new AccountDeletionRequest("Password1!");
+
+        // Act & Assert
+        mockMvc.perform(
+                delete("/").header(USER_ID_HEADER, userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isAccepted())
+                .andExpect(content().string(""));
+        verify(userService).requestDeletion(userId, request);
+    }
+
+    @Test
+    void rejectsAnAccountDeletionRequestWithAnIncorrectPassword() throws Exception {
+        // Arrange
+        var request = new AccountDeletionRequest("wrong-password");
+        doThrow(new CredentialsValidationException()).when(userService).requestDeletion(userId, request);
+
+        // Act & Assert
+        mockMvc.perform(
+                delete("/").header(USER_ID_HEADER, userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request))).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void rejectsAnAccountDeletionRequestWithoutAPassword() throws Exception {
+        // Act & Assert
+        mockMvc.perform(
+                delete("/").header(USER_ID_HEADER, userId).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(userService);
     }
 
 }

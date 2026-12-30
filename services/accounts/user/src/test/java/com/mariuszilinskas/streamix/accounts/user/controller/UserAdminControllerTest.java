@@ -31,8 +31,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UserAdminController.class)
-@ImportAutoConfiguration({StreamixApiKeyAutoConfiguration.class, StreamixSecurityAutoConfiguration.class,
-        ServletWebSecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class})
+@ImportAutoConfiguration({
+StreamixApiKeyAutoConfiguration.class,
+StreamixSecurityAutoConfiguration.class,
+ServletWebSecurityAutoConfiguration.class,
+SecurityFilterAutoConfiguration.class})
 public class UserAdminControllerTest {
 
     @Autowired
@@ -60,16 +63,16 @@ public class UserAdminControllerTest {
         headers.set(USER_ID_HEADER, userId.toString());
         headers.set(USER_ROLE_HEADER, UserRole.ADMIN.name());
         userAdminResponse = new UserAdminResponse(
-                userId,
-                "John",
-                "Doe",
-                "john@example.com",
-                "UK",
-                true,
-                "ACTIVE",
-                Set.of(UserRole.USER),
-                Set.of(),
-                null);
+            userId,
+            "John",
+            "Doe",
+            "john@example.com",
+            "UK",
+            true,
+            "ACTIVE",
+            Set.of(UserRole.USER),
+            Set.of(),
+            null);
     }
 
     @Test

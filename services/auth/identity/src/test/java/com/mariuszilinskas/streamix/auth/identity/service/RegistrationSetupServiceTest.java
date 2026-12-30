@@ -75,27 +75,27 @@ class RegistrationSetupServiceTest {
         rawToken = "cd".repeat(32);
         tokenHash = "3985dac9133f8144ae1ab001dd0a29dffdddb1bf14a5f95aa24c8eed2e5bde2c";
         registration = new Registration(
-                registrationId,
-                encryptedFirstName,
-                "encrypted-last-name",
-                encryptedEmail,
-                "email-hash",
-                "US",
-                passwordHash,
-                now.plus(Duration.ofDays(7)),
-                now.minusSeconds(1));
+            registrationId,
+            encryptedFirstName,
+            "encrypted-last-name",
+            encryptedEmail,
+            "email-hash",
+            "US",
+            passwordHash,
+            now.plus(Duration.ofDays(7)),
+            now.minusSeconds(1));
         registration.markAccountCreated(userId, now.minusSeconds(1));
         var routingKeys = new RabbitMqProperties.RoutingKeys("emails");
         rabbitMqProperties = new RabbitMqProperties("streamix", routingKeys);
         registrationSetupService = new RegistrationSetupService(
-                clock,
-                registrationRepository,
-                verificationTokenRepository,
-                passwordService,
-                tokenGenerationService,
-                fieldEncryptionService,
-                rabbitMqOutboxService,
-                rabbitMqProperties);
+            clock,
+            registrationRepository,
+            verificationTokenRepository,
+            passwordService,
+            tokenGenerationService,
+            fieldEncryptionService,
+            rabbitMqOutboxService,
+            rabbitMqProperties);
 
         when(registrationRepository.lockById(operationId)).thenReturn(Optional.of(registration));
     }
@@ -104,10 +104,10 @@ class RegistrationSetupServiceTest {
     void setsUpCredentialsAndQueuesVerification() {
         // Arrange
         var email = new VerificationEmailRequested(
-                userId,
-                encryptedFirstName,
-                encryptedEmail,
-                "encrypted-verification-token");
+            userId,
+            encryptedFirstName,
+            encryptedEmail,
+            "encrypted-verification-token");
         when(tokenGenerationService.generateToken()).thenReturn(rawToken);
         when(fieldEncryptionService.encrypt(rawToken)).thenReturn(email.verificationToken());
 
@@ -183,4 +183,5 @@ class RegistrationSetupServiceTest {
         verify(registrationRepository, never()).save(registration);
         assertEquals(RegistrationState.ACCOUNT_CREATED, registration.getState());
     }
+
 }

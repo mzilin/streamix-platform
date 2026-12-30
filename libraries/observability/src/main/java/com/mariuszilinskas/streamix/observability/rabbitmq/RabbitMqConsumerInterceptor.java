@@ -65,4 +65,5 @@ public final class RabbitMqConsumerInterceptor implements MethodInterceptor {
     private static String headerAsString(@Nullable Object value) {
         return value != null ? value.toString() : null;
     }
+
 }

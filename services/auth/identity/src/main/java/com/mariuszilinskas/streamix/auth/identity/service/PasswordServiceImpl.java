@@ -81,10 +81,10 @@ public class PasswordServiceImpl implements PasswordService {
         String token = resetTokenService.createResetToken(authDetails.userId());
 
         var emailRequest = new PasswordResetEmailRequested(
-                authDetails.userId(),
-                fieldEncryptionService.encrypt(response.firstName()),
-                fieldEncryptionService.encrypt(response.email()),
-                fieldEncryptionService.encrypt(token));
+            authDetails.userId(),
+            fieldEncryptionService.encrypt(response.firstName()),
+            fieldEncryptionService.encrypt(response.email()),
+            fieldEncryptionService.encrypt(token));
 
         rabbitMqOutboxService.save(
                 authDetails.userId(),

@@ -118,4 +118,5 @@ class AuthServiceImplTest {
         // Assert
         verifyNoInteractions(passwordService, tokenGrpcClient, jwtService);
     }
+
 }

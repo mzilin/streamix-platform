@@ -77,4 +77,5 @@ class GrpcClientInterceptorTest {
         assertThat(sentHeaders.get(CORRELATION_ID_KEY)).isNull();
         assertThat(sentHeaders.get(USER_ID_KEY)).isNull();
     }
+
 }

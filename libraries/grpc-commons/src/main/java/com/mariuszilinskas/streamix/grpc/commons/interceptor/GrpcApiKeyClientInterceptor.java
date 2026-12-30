@@ -45,6 +45,8 @@ public final class GrpcApiKeyClientInterceptor implements ClientInterceptor {
 
                 super.start(responseListener, headers);
             }
+
         };
     }
+
 }

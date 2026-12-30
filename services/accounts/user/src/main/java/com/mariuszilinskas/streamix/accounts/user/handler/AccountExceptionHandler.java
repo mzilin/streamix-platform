@@ -16,9 +16,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class AccountExceptionHandler extends CommonExceptionHandler {
 
-    @ExceptionHandler(UserRegistrationException.class)
-    public ResponseEntity<ErrorResponse> handleUserRegistrationException(UserRegistrationException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+    @ExceptionHandler(CredentialsValidationException.class)
+    public ResponseEntity<ErrorResponse> handleCredentialsValidationException(CredentialsValidationException ex) {
+        return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler({VerificationTokenValidationException.class, ResetTokenValidationException.class})
+    public ResponseEntity<ErrorResponse> handleTokenValidationException(RuntimeException ex) {
+        return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(CryptographyException.class)
@@ -34,6 +39,11 @@ public class AccountExceptionHandler extends CommonExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDeniedException() {
         return buildErrorResponse("Access denied.", HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(UserStatusAccessException.class)
+    public ResponseEntity<ErrorResponse> handleUserStatusAccessException(UserStatusAccessException ex) {
+        return buildErrorResponse(ex.getMessage(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(RegistrationConflictException.class)

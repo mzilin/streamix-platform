@@ -5,6 +5,7 @@ import com.mariuszilinskas.streamix.accounts.session.exception.*;
 import com.mariuszilinskas.streamix.accounts.session.model.UserRole;
 import com.mariuszilinskas.streamix.accounts.session.model.UserStatus;
 import com.mariuszilinskas.streamix.accounts.session.util.SessionUtils;
+import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -163,6 +164,22 @@ public class SessionServiceImplTest {
 
         verify(jwtService, never()).extractRefreshTokenId(anyString());
         verify(refreshTokenService, never()).rotateRefreshToken(any(), any(), any());
+        verify(jwtService, never()).setAuthCookies(any(), any(), any());
+    }
+
+    @Test
+    void refusesToRefreshTokensForADeletedUser() {
+        // Arrange
+        when(jwtService.extractRefreshToken(mockRequest)).thenReturn(refreshToken);
+        when(jwtService.extractUserIdFromToken(refreshToken, SessionUtils.REFRESH_TOKEN_NAME)).thenReturn(userId);
+        when(userService.getUserAuthDetailsWithId(userId)).thenThrow(
+                new ResourceNotFoundException(AuthDetails.class, "userId", userId));
+
+        // Act & Assert
+        assertThrows(
+                CredentialsValidationException.class,
+                () -> sessionService.refreshTokens(mockRequest, mockResponse));
+        verifyNoInteractions(refreshTokenService);
         verify(jwtService, never()).setAuthCookies(any(), any(), any());
     }
 

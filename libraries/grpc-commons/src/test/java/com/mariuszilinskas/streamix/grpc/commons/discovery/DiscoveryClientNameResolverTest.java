@@ -193,11 +193,12 @@ class DiscoveryClientNameResolverTest {
 
     private ServiceInstance instance(String host, int port, Map<String, String> metadata) {
         return new org.springframework.cloud.client.DefaultServiceInstance(
-                "id",
-                "my-service",
-                host,
-                port,
-                false,
-                metadata);
+            "id",
+            "my-service",
+            host,
+            port,
+            false,
+            metadata);
     }
+
 }

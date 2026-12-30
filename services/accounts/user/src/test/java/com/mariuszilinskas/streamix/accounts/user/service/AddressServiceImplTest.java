@@ -55,10 +55,10 @@ public class AddressServiceImplTest {
     @BeforeEach
     void setUp() {
         addressService = new AddressServiceImpl(
-                addressRepository,
-                encryptionService,
-                new AddressMapper(encryptionService),
-                clock);
+            addressRepository,
+            encryptionService,
+            new AddressMapper(encryptionService),
+            clock);
 
         address = createAddress(
                 addressId,
@@ -83,22 +83,22 @@ public class AddressServiceImplTest {
                 "enc:N9 6GH");
 
         createRequest = new UpdateAddressRequest(
-                AddressType.BILLING,
-                "1 Street",
-                null,
-                "London",
-                "Camden",
-                "NW1 5HR",
-                "United Kingdom");
+            AddressType.BILLING,
+            "1 Street",
+            null,
+            "London",
+            "Camden",
+            "NW1 5HR",
+            "United Kingdom");
 
         updateRequest = new UpdateAddressRequest(
-                AddressType.SHIPPING,
-                "5 Street",
-                "Apartment 2",
-                "Manchester",
-                "Greater Manchester",
-                "M1 5GH",
-                "United Kingdom");
+            AddressType.SHIPPING,
+            "5 Street",
+            "Apartment 2",
+            "Manchester",
+            "Greater Manchester",
+            "M1 5GH",
+            "United Kingdom");
     }
 
     @Test
@@ -398,16 +398,16 @@ public class AddressServiceImplTest {
             String encryptedPostcode
     ) {
         return new Address(
-                id,
-                userId,
-                addressType,
-                encryptedStreet1,
-                encryptedStreet2,
-                encryptedCity,
-                county,
-                country,
-                encryptedPostcode,
-                createdAt);
+            id,
+            userId,
+            addressType,
+            encryptedStreet1,
+            encryptedStreet2,
+            encryptedCity,
+            county,
+            country,
+            encryptedPostcode,
+            createdAt);
     }
 
     private void stubEncryption() {

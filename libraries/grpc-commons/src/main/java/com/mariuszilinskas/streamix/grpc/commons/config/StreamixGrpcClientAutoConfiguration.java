@@ -34,9 +34,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@AutoConfiguration(after = GrpcDiscoveryAutoConfiguration.class, afterName = {
-        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
-        "org.springframework.boot.grpc.client.autoconfigure.CompositeChannelFactoryAutoConfiguration"})
+@AutoConfiguration(
+    after = GrpcDiscoveryAutoConfiguration.class,
+    afterName = {
+    "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+    "org.springframework.boot.grpc.client.autoconfigure.CompositeChannelFactoryAutoConfiguration"})
 @ConditionalOnClass({GrpcClientProperties.class, GrpcChannelFactory.class})
 @ConditionalOnProperty(name = "spring.grpc.client.enabled", matchIfMissing = true)
 @ConditionalOnBean(GrpcChannelFactory.class)
@@ -123,9 +125,11 @@ public class StreamixGrpcClientAutoConfiguration {
         }
     }
 
-    private record StreamixGrpcTargets(Map<String, String> addresses, GrpcClientProperties clients,
-            Environment environment) implements VirtualTargets {
-
+    private record StreamixGrpcTargets(
+        Map<String, String> addresses,
+        GrpcClientProperties clients,
+        Environment environment
+    ) implements VirtualTargets {
         @Override
         public String getTarget(String name) {
             String address = addresses.get(name);
@@ -145,4 +149,5 @@ public class StreamixGrpcClientAutoConfiguration {
             return target;
         }
     }
+
 }

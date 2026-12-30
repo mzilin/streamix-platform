@@ -24,8 +24,9 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;"
-        + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
+@SpringBootTest(
+    properties = {
+    "spring.datasource.url=jdbc:h2:mem:grpc;MODE=PostgreSQL;" + "INIT=CREATE SCHEMA IF NOT EXISTS streamix_identity"})
 class AuthServiceIntegrationTest {
 
     @Value("${streamix.security.outbound-keys.accounts-user}")
@@ -106,18 +107,19 @@ class AuthServiceIntegrationTest {
     private Server serve(String target, String key, BindableService service, String method) throws Exception {
         var properties = new SecurityProperties(Map.of("auth-identity", key), null);
         var security = new GrpcApiKeyServerInterceptor(
-                new InboundApiKeyServiceImpl(properties),
-                Map.of(method, Set.of("auth-identity")));
+            new InboundApiKeyServiceImpl(properties),
+            Map.of(method, Set.of("auth-identity")));
         var address = new InetSocketAddress("127.0.0.1", 0);
         var server = NettyServerBuilder.forAddress(address).addService(service).intercept(security).build().start();
         var instance = new DefaultServiceInstance(
-                "id",
-                target,
-                "127.0.0.1",
-                8080,
-                false,
-                Map.of("gRPC_port", Integer.toString(server.getPort())));
+            "id",
+            target,
+            "127.0.0.1",
+            8080,
+            false,
+            Map.of("gRPC_port", Integer.toString(server.getPort())));
         when(discovery.getInstances(target)).thenReturn(List.of(instance));
         return server;
     }
+
 }

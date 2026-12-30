@@ -17,16 +17,16 @@ public class UserAdminMapper {
 
     public UserAdminResponse toUserAdminResponse(User user) {
         return new UserAdminResponse(
-                user.getId(),
-                decrypt(user.getEncryptedFirstName()),
-                decrypt(user.getEncryptedLastName()),
-                decrypt(user.getEncryptedEmail()),
-                user.getCountry(),
-                user.isEmailVerified(),
-                user.getStatus().name(),
-                user.getRoles(),
-                user.getAuthorities(),
-                user.getCreatedAt());
+            user.getId(),
+            decrypt(user.getEncryptedFirstName()),
+            decrypt(user.getEncryptedLastName()),
+            decrypt(user.getEncryptedEmail()),
+            user.getCountry(),
+            user.isEmailVerified(),
+            user.getStatus().name(),
+            user.getRoles(),
+            user.getAuthorities(),
+            user.getCreatedAt());
     }
 
     private String decrypt(String value) {

@@ -2,11 +2,8 @@ package com.mariuszilinskas.streamix.accounts.user.grpc;
 
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.contracts.grpc.user.AuthDetailsResponse;
-import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByEmailRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByUserIdRequest;
-import com.mariuszilinskas.streamix.contracts.grpc.user.GetUserRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserAuthority;
-import com.mariuszilinskas.streamix.contracts.grpc.user.UserResponse;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserRole;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus;
@@ -19,7 +16,7 @@ import org.springframework.grpc.server.service.GrpcService;
 
 import java.util.UUID;
 
-import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
+import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.CANNOT_BE_BLANK;
 
 @Slf4j
 @GrpcService
@@ -27,29 +24,6 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
 
     private final UserService userService;
-
-    @Override
-    public void getAuthDetailsByEmail(
-            GetAuthDetailsByEmailRequest request,
-            StreamObserver<AuthDetailsResponse> responseObserver
-    ) {
-        if (request.getEmail().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("email" + CANNOT_BE_BLANK).asRuntimeException());
-            return;
-        }
-
-        try {
-            var dto = userService.getUserAuthDetailsByEmail(request.getEmail());
-            responseObserver.onNext(toProto(dto));
-            responseObserver.onCompleted();
-        } catch (ResourceNotFoundException e) {
-            responseObserver.onError(Status.NOT_FOUND.asRuntimeException());
-        } catch (Exception e) {
-            log.error("Unexpected error getting auth details by email", e);
-            responseObserver.onError(Status.INTERNAL.asRuntimeException());
-        }
-    }
 
     @Override
     public void getAuthDetailsByUserId(
@@ -79,40 +53,6 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             responseObserver.onError(Status.NOT_FOUND.asRuntimeException());
         } catch (Exception e) {
             log.error("Unexpected error getting auth details [userId: '{}']", userId, e);
-            responseObserver.onError(Status.INTERNAL.asRuntimeException());
-        }
-    }
-
-    @Override
-    public void getUser(GetUserRequest request, StreamObserver<UserResponse> responseObserver) {
-        if (request.getUserId().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("user_id" + CANNOT_BE_BLANK).asRuntimeException());
-            return;
-        }
-
-        UUID userId;
-        try {
-            userId = UUID.fromString(request.getUserId());
-        } catch (IllegalArgumentException e) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("Invalid user_id format").asRuntimeException());
-            return;
-        }
-
-        try {
-            var dto = userService.getUser(userId);
-            var response = UserResponse.newBuilder()
-                    .setFirstName(dto.firstName())
-                    .setLastName(dto.lastName())
-                    .setEmail(dto.email())
-                    .build();
-            responseObserver.onNext(response);
-            responseObserver.onCompleted();
-        } catch (ResourceNotFoundException e) {
-            responseObserver.onError(Status.NOT_FOUND.asRuntimeException());
-        } catch (Exception e) {
-            log.error("Unexpected error getting user [userId: '{}']", userId, e);
             responseObserver.onError(Status.INTERNAL.asRuntimeException());
         }
     }
@@ -148,4 +88,5 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             case SUSPENDED -> UserStatus.USER_STATUS_SUSPENDED;
         };
     }
+
 }

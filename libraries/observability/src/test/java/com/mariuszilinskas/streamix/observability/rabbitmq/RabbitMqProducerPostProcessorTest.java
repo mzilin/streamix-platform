@@ -63,4 +63,5 @@ class RabbitMqProducerPostProcessorTest {
         // Act & Assert
         assertThat(postProcessor.postProcessMessage(message)).isSameAs(message);
     }
+
 }

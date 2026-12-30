@@ -10,10 +10,6 @@ import org.commonmark.node.Paragraph
 import org.commonmark.node.Text
 import org.commonmark.parser.IncludeSourceSpans
 import org.commonmark.parser.Parser
-import org.eclipse.jdt.core.JavaCore
-import org.eclipse.jdt.core.ToolFactory
-import org.eclipse.jdt.core.formatter.CodeFormatter
-import org.eclipse.jface.text.Document as JavaSnippetDocument
 
 buildscript {
     repositories {
@@ -24,18 +20,19 @@ buildscript {
         classpath 'org.commonmark:commonmark:0.29.0'
         classpath 'org.commonmark:commonmark-ext-gfm-tables:0.29.0'
         classpath 'org.commonmark:commonmark-ext-yaml-front-matter:0.29.0'
-        classpath 'org.eclipse.jdt:org.eclipse.jdt.core:3.47.0'
     }
 }
+
+apply from: 'gradle/formatting/java-snippet-formatter.gradle'
 
 class DocumentFormatter {
 
     private static final Parser MARKDOWN_PARSER = Parser.builder()
-            .includeSourceSpans(IncludeSourceSpans.BLOCKS)
-            .extensions([TablesExtension.create(), YamlFrontMatterExtension.create()])
-            .build()
+        .includeSourceSpans(IncludeSourceSpans.BLOCKS)
+        .extensions([TablesExtension.create(), YamlFrontMatterExtension.create()])
+        .build()
 
-    static String markdown(String source, CodeFormatter javaFormatter) {
+    static String markdown(String source, Closure formatJavaBlock) {
         if (source.isEmpty()) {
             return source
         }
@@ -82,7 +79,7 @@ class DocumentFormatter {
 
             @Override
             void visit(FencedCodeBlock block) {
-                DocumentFormatter.formatJavaBlock(block, lines, javaFormatter, javaReplacements)
+                formatJavaBlock.call(block, lines, javaReplacements)
             }
         })
 
@@ -112,82 +109,6 @@ class DocumentFormatter {
         return output.join(newline) + newline
     }
 
-    private static void formatJavaBlock(
-            FencedCodeBlock block,
-            List<String> lines,
-            CodeFormatter formatter,
-            Map<Integer, List<String>> replacements) {
-
-        if (block.closingFenceLength == null ||
-                block.info?.split(/\s+/, 2)?.first() != 'java' ||
-                block.literal.isBlank()) {
-            return
-        }
-
-        int first = block.sourceSpans.first().lineIndex + 1
-        int end = block.sourceSpans.last().lineIndex
-        var original = block.literal.readLines()
-
-        if (original.size() != end - first) {
-            return
-        }
-
-        String prefix = null
-
-        for (int index = 0; index < original.size(); index++) {
-            String codeLine = original[index]
-
-            if (codeLine.isBlank()) {
-                continue
-            }
-
-            String markdownLine = lines[first + index]
-
-            if (!markdownLine.endsWith(codeLine)) {
-                return
-            }
-
-            String linePrefix = markdownLine.substring( 0, markdownLine.length() - codeLine.length())
-
-            if (prefix != null && prefix != linePrefix) {
-                return
-            }
-
-            prefix = linePrefix
-        }
-
-        if (prefix == null) {
-            return
-        }
-
-        String snippet = block.literal
-        def edit = formatter.format(
-                CodeFormatter.K_UNKNOWN | CodeFormatter.F_INCLUDE_COMMENTS,
-                snippet, 0, snippet.length(), 0, '\n')
-
-        if (edit == null) {
-            return
-        }
-
-        var document = new JavaSnippetDocument(snippet)
-        edit.apply(document)
-
-        var formatted = document.get().readLines()
-        String fence = block.fenceCharacter.repeat(block.openingFenceLength)
-
-        if (formatted == original || formatted.any { it.stripLeading().startsWith(fence) }) {
-            return
-        }
-
-        replacements[first] = formatted.collect {
-            it.isEmpty() ? prefix.stripTrailing() : prefix + it
-        }
-
-        for (int index = first + 1; index < end; index++) {
-            replacements[index] = []
-        }
-    }
-
     private static boolean containsProse(Node node) {
         if (node instanceof Image) {
             return false
@@ -215,31 +136,22 @@ class DocumentFormatter {
 
 def repositoryDir = rootDir
 
-def markdownPath = { File source ->
-    repositoryDir.toPath().relativize(source.toPath()).toString().replace('\\', '/')
-}
-
-def javaOptions = new Properties()
-
-file('gradle/formatting/eclipse-formatter.properties').withReader('UTF-8') {
-    javaOptions.load(it)
-}
-
-javaOptions.setProperty('org.eclipse.jdt.core.formatter.lineSplit', '100')
-JavaCore.setComplianceOptions(JavaCore.VERSION_21, javaOptions)
+def markdownPath = { File source -> repositoryDir.toPath().relativize(source.toPath()).toString().replace('\\', '/') }
 
 def markdownTargets = fileTree(repositoryDir).matching {
     include 'docs/**/*.md', '**/README.md'
     exclude '**/build/**', '**/.gradle/**', '**/node_modules/**'
 }
 
+def createJavaSnippetFormatter = extensions.extraProperties.get('createJavaSnippetFormatter')
+
 def processMarkdown = { boolean applyChanges ->
-    def javaFormatter = ToolFactory.createCodeFormatter(javaOptions)
+    Closure formatJavaBlock = createJavaSnippetFormatter.call()
     var violations = new ArrayList<String>()
 
     markdownTargets.each { source ->
         String original = source.getText('UTF-8')
-        String formatted = DocumentFormatter.markdown(original, javaFormatter)
+        String formatted = DocumentFormatter.markdown(original, formatJavaBlock)
 
         if (original != formatted) {
             if (applyChanges) {
@@ -272,8 +184,7 @@ tasks.register('markdownCheck') {
 
         if (violations) {
             String files = violations.join('\n')
-            throw new GradleException(
-                    "Markdown formatting is required in:\n${files}\nRun ./gradlew markdownFormat.")
+            throw new GradleException("Markdown formatting is required in:\n${files}\nRun ./gradlew markdownFormat.")
         }
     }
 }

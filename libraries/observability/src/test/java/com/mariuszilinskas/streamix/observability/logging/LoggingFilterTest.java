@@ -95,4 +95,5 @@ class LoggingFilterTest {
         assertThat(MDC.get(LogContext.MDC_ENVIRONMENT)).isNull();
         assertThat(MDC.get("existing-key")).isEqualTo("existing-value");
     }
+
 }

@@ -171,6 +171,9 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
-    private record EmailDetails(String firstName, String email) {}
+    private record EmailDetails(
+        String firstName,
+        String email
+    ) {}
 
 }

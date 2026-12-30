@@ -37,7 +37,6 @@ public final class KmsFieldEncryptionServiceImpl implements FieldEncryptionServi
                     request -> request.keyId(kmsKeyId).plaintext(SdkBytes.fromUtf8String(plaintext)));
 
             return Base64.getEncoder().encodeToString(response.ciphertextBlob().asByteArray());
-
         } catch (KmsException e) {
             throw new CryptographyException("KMS encryption failed", e);
         }
@@ -62,9 +61,9 @@ public final class KmsFieldEncryptionServiceImpl implements FieldEncryptionServi
                     request -> request.keyId(kmsKeyId).ciphertextBlob(SdkBytes.fromByteArray(ciphertextBytes)));
 
             return response.plaintext().asUtf8String();
-
         } catch (KmsException e) {
             throw new CryptographyException("KMS decryption failed", e);
         }
     }
+
 }

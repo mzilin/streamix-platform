@@ -47,7 +47,6 @@ public final class LocalKeyFieldEncryptionServiceImpl implements FieldEncryption
             System.arraycopy(ciphertext, 0, combined, iv.length, ciphertext.length);
 
             return Base64.getEncoder().encodeToString(combined);
-
         } catch (GeneralSecurityException e) {
             throw new CryptographyException("AES-GCM encryption failed", e);
         }
@@ -76,7 +75,6 @@ public final class LocalKeyFieldEncryptionServiceImpl implements FieldEncryption
             cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv));
 
             return new String(cipher.doFinal(ciphertextBytes), StandardCharsets.UTF_8);
-
         } catch (IllegalArgumentException e) {
             throw new CryptographyException("Invalid Base64 ciphertext", e);
         } catch (GeneralSecurityException e) {
@@ -103,4 +101,5 @@ public final class LocalKeyFieldEncryptionServiceImpl implements FieldEncryption
 
         return new SecretKeySpec(keyBytes, KEY_ALGORITHM);
     }
+
 }

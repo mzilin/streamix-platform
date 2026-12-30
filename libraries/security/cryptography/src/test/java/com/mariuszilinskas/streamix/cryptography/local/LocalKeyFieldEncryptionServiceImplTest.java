@@ -74,4 +74,5 @@ class LocalKeyFieldEncryptionServiceImplTest {
         // Act & Assert
         assertThatThrownBy(() -> wrongKeyService.decrypt(ciphertext)).isInstanceOf(CryptographyException.class);
     }
+
 }

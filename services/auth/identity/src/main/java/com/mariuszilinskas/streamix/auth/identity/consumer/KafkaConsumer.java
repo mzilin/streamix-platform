@@ -17,7 +17,10 @@ public class KafkaConsumer {
 
     private final DataDeletionService dataDeletionService;
 
-    @KafkaListener(topics = "${kafka.topics.user-deleted}", groupId = "${kafka.groups.user-deletion}", containerFactory = "kafkaListenerContainerFactory")
+    @KafkaListener(
+        topics = "${kafka.topics.user-deleted}",
+        groupId = "${kafka.groups.user-deletion}",
+        containerFactory = "kafkaListenerContainerFactory")
     public void handleUserDeleted(UserDeleted event) {
         log.info("Received UserDeleted event [userId: '{}']", event.getUserId());
         dataDeletionService.deleteUserAuthData(event.getUserId());

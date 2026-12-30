@@ -6,7 +6,6 @@ import com.mariuszilinskas.streamix.accounts.session.model.UserAuthority;
 import com.mariuszilinskas.streamix.accounts.session.model.UserRole;
 import com.mariuszilinskas.streamix.accounts.session.model.UserStatus;
 import com.mariuszilinskas.streamix.contracts.grpc.user.AuthDetailsResponse;
-import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByEmailRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByUserIdRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserServiceGrpc;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
@@ -44,20 +43,17 @@ class UserGrpcClientIntegrationTest {
     private ManagedChannel channel;
     private UserGrpcClient client;
     private AuthDetails expectedDetails;
-    private String email;
     private volatile Status downstreamStatus;
-    private volatile String receivedEmail;
     private volatile String receivedUserId;
 
     @BeforeEach
     void setUp() throws IOException {
         UUID userId = UUID.randomUUID();
-        email = "alex@example.org";
         expectedDetails = new AuthDetails(
-                userId,
-                List.of(UserRole.USER, UserRole.ADMIN),
-                List.of(UserAuthority.MANAGE_SETTINGS),
-                UserStatus.ACTIVE);
+            userId,
+            List.of(UserRole.USER, UserRole.ADMIN),
+            List.of(UserAuthority.MANAGE_SETTINGS),
+            UserStatus.ACTIVE);
         downstreamStatus = Status.OK;
         var reply = AuthDetailsResponse.newBuilder()
                 .setUserId(userId.toString())
@@ -69,15 +65,6 @@ class UserGrpcClientIntegrationTest {
         var account = new UserServiceGrpc.UserServiceImplBase() {
 
             @Override
-            public void getAuthDetailsByEmail(
-                    GetAuthDetailsByEmailRequest incoming,
-                    StreamObserver<AuthDetailsResponse> observer
-            ) {
-                receivedEmail = incoming.getEmail();
-                respond(observer, reply);
-            }
-
-            @Override
             public void getAuthDetailsByUserId(
                     GetAuthDetailsByUserIdRequest incoming,
                     StreamObserver<AuthDetailsResponse> observer
@@ -85,6 +72,7 @@ class UserGrpcClientIntegrationTest {
                 receivedUserId = incoming.getUserId();
                 respond(observer, reply);
             }
+
         };
         server = NettyServerBuilder.forAddress(new InetSocketAddress("127.0.0.1", 0))
                 .addService(account)
@@ -105,16 +93,6 @@ class UserGrpcClientIntegrationTest {
     }
 
     @Test
-    void looksUpAuthDetailsByEmail() {
-        // Act
-        var response = client.getAuthDetailsByEmail(email);
-
-        // Assert
-        assertEquals(email, receivedEmail);
-        assertEquals(expectedDetails, response);
-    }
-
-    @Test
     void looksUpAuthDetailsByUserId() {
         // Act
         var response = client.getAuthDetailsByUserId(expectedDetails.userId());
@@ -131,9 +109,7 @@ class UserGrpcClientIntegrationTest {
         downstreamStatus = status;
 
         // Act & Assert
-        assertThrowsExactly(expectedException, () -> client.getAuthDetailsByEmail(email));
         assertThrowsExactly(expectedException, () -> client.getAuthDetailsByUserId(expectedDetails.userId()));
-        assertEquals(email, receivedEmail);
         assertEquals(expectedDetails.userId().toString(), receivedUserId);
     }
 

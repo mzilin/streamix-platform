@@ -41,17 +41,17 @@ class KafkaConsumerInterceptorTest {
             headers.add(Headers.USER_ID_HEADER, userId.getBytes(StandardCharsets.UTF_8));
         }
         return new ConsumerRecord<Object, Object>(
-                "topic",
-                0,
-                0L,
-                0L,
-                TimestampType.NO_TIMESTAMP_TYPE,
-                0,
-                0,
-                null,
-                null,
-                headers,
-                Optional.empty());
+            "topic",
+            0,
+            0L,
+            0L,
+            TimestampType.NO_TIMESTAMP_TYPE,
+            0,
+            0,
+            null,
+            null,
+            headers,
+            Optional.empty());
     }
 
     @Test
@@ -127,4 +127,5 @@ class KafkaConsumerInterceptorTest {
         // Assert
         assertThat(result).isSameAs(record);
     }
+
 }

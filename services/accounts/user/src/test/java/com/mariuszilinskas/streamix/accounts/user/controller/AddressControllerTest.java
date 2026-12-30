@@ -51,26 +51,26 @@ public class AddressControllerTest {
         nonExistentId = UUID.randomUUID();
 
         address = new AddressResponse(
-                addressId,
-                userId,
-                AddressType.BILLING,
-                "Street 1",
-                "Street 2",
-                "City",
-                "County",
-                "Country",
-                "AB12 3CD",
-                Instant.EPOCH,
-                Instant.EPOCH);
+            addressId,
+            userId,
+            AddressType.BILLING,
+            "Street 1",
+            "Street 2",
+            "City",
+            "County",
+            "Country",
+            "AB12 3CD",
+            Instant.EPOCH,
+            Instant.EPOCH);
 
         request = new UpdateAddressRequest(
-                AddressType.BILLING,
-                "Street 1",
-                "Street 2",
-                "City",
-                "County",
-                "AB12 3CD",
-                "Country");
+            AddressType.BILLING,
+            "Street 1",
+            "Street 2",
+            "City",
+            "County",
+            "AB12 3CD",
+            "Country");
     }
 
     @Test

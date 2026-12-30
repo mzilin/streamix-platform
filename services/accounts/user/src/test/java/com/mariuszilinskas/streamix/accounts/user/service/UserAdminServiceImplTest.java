@@ -48,28 +48,26 @@ public class UserAdminServiceImplTest {
         Instant updatedAt = Instant.parse("2024-06-01T00:00:00Z");
 
         user = new User(
-                userId,
-                UUID.randomUUID(),
-                "enc:John",
-                "enc:Doe",
-                "enc:john@example.com",
-                "john-hash",
-                "United Kingdom",
-                createdAt);
+            userId,
+            "enc:John",
+            "enc:Doe",
+            "enc:john@example.com",
+            "john-hash",
+            "United Kingdom",
+            createdAt);
         user2 = new User(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                "enc:Jane",
-                "enc:Doe",
-                "enc:jane@example.com",
-                "jane-hash",
-                "United Kingdom",
-                createdAt);
+            UUID.randomUUID(),
+            "enc:Jane",
+            "enc:Doe",
+            "enc:jane@example.com",
+            "jane-hash",
+            "United Kingdom",
+            createdAt);
 
         userAdminService = new UserAdminServiceImp(
-                userRepository,
-                new UserAdminMapper(encryptionService),
-                Clock.fixed(updatedAt, ZoneOffset.UTC));
+            userRepository,
+            new UserAdminMapper(encryptionService),
+            Clock.fixed(updatedAt, ZoneOffset.UTC));
         user.verifyEmail(createdAt);
         user2.verifyEmail(createdAt);
     }

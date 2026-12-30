@@ -28,7 +28,6 @@ public class UserServiceImplTest {
     private UserServiceImpl userDetailsService;
 
     private final UUID userId = UUID.randomUUID();
-    private final String email = "user@email.com";
     private AuthDetails authDetails;
 
     // ------------------------------------
@@ -36,32 +35,6 @@ public class UserServiceImplTest {
     @BeforeEach
     void setUp() {
         authDetails = new AuthDetails(userId, List.of(UserRole.USER), List.of(), UserStatus.ACTIVE);
-    }
-
-    // ------------------------------------
-
-    @Test
-    void testGetUserAuthDetailsWithEmail_Success() {
-        // Arrange
-        when(userGrpcClient.getAuthDetailsByEmail(email)).thenReturn(authDetails);
-
-        // Act
-        userDetailsService.getUserAuthDetailsWithEmail(email);
-
-        // Assert
-        verify(userGrpcClient, times(1)).getAuthDetailsByEmail(email);
-    }
-
-    @Test
-    void testGetUserAuthDetailsWithEmail_GrpcException() {
-        // Arrange
-        doThrow(new UserRetrievalException()).when(userGrpcClient).getAuthDetailsByEmail(email);
-
-        // Act & Assert
-        assertThrows(UserRetrievalException.class, () -> userDetailsService.getUserAuthDetailsWithEmail(email));
-
-        // Assert
-        verify(userGrpcClient, times(1)).getAuthDetailsByEmail(email);
     }
 
     // ------------------------------------

@@ -26,4 +26,5 @@ public class StreamixGrpcObservabilityAutoConfiguration {
     public GrpcClientInterceptor grpcClientInterceptor() {
         return new GrpcClientInterceptor();
     }
+
 }

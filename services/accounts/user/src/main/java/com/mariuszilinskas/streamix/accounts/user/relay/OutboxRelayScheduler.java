@@ -16,4 +16,5 @@ public class OutboxRelayScheduler {
     public void relay() {
         outboxRelayTemplate.relay();
     }
+
 }

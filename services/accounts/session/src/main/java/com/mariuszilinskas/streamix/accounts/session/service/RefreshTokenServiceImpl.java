@@ -83,6 +83,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
                 operations.opsForValue().set(newKey, "1", REFRESH_TOKEN_TTL);
                 return operations.exec();
             }
+
         };
     }
 
