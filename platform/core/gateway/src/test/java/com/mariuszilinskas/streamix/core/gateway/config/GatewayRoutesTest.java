@@ -34,8 +34,8 @@ class GatewayRoutesTest {
 
     @ParameterizedTest
     @CsvSource({
-    "auth, auth-identity",
-    "accounts, auth-identity",
+    "auth, accounts-user",
+    "accounts, accounts-user",
     "sessions, accounts-session",
     "users, accounts-user",
     "profiles, accounts-profile",

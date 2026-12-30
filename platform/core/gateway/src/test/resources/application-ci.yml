@@ -9,7 +9,6 @@ streamix:
   security:
     access-token-secret: dummy-secret-key
     outbound-keys:
-      auth-identity: gateway-auth-key
       accounts-user: dummy-users-key
       accounts-profile: dummy-users-key
       accounts-session: dummy-auth-key
