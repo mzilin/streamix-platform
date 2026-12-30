@@ -3,27 +3,41 @@ package com.mariuszilinskas.streamix.accounts.user.service;
 import com.mariuszilinskas.streamix.accounts.user.dto.RegistrationResult;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.RegistrationRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.response.InternalRegistrationResponse;
+import com.mariuszilinskas.streamix.accounts.user.dto.response.RegistrationResponse;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
 import com.mariuszilinskas.streamix.accounts.user.properties.KafkaProperties;
+import com.mariuszilinskas.streamix.accounts.user.properties.RabbitMqProperties;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.accounts.user.repository.VerificationTokenRepository;
+import com.mariuszilinskas.streamix.accounts.user.util.TokenHasher;
 import com.mariuszilinskas.streamix.contracts.kafka.user.UserRegistered;
+import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
+import com.mariuszilinskas.streamix.messaging.service.RabbitMqOutboxService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
 public class RegistrationServiceImpl implements RegistrationService {
+
+    private static final Duration VERIFICATION_TOKEN_TTL = Duration.ofHours(24);
+    private static final RegistrationResponse RESPONSE = new RegistrationResponse(
+        "Registration initiated. Check your email.");
 
     private final UserService userService;
     private final KafkaOutboxService<OutboxEvent> outboxService;
@@ -33,26 +47,92 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final DeterministicHashService deterministicHashService;
     private final UserRepository userRepository;
     private final KafkaProperties kafkaProperties;
+    private final PasswordEncoder passwordEncoder;
+    private final PasswordService passwordService;
+    private final TokenGenerationService tokenGenerationService;
+    private final VerificationTokenRepository verificationTokenRepository;
+    private final RabbitMqOutboxService<OutboxEvent> rabbitMqOutboxService;
+    private final RabbitMqProperties rabbitMqProperties;
+
+    @Override
+    public RegistrationResponse register(RegistrationRequest request) {
+        String emailHash = deterministicHashService.hash(request.email());
+        if (userRepository.existsByEmailHash(emailHash)) {
+            return RESPONSE;
+        }
+
+        String passwordHash = passwordEncoder.encode(request.password());
+        var internalRequest = new InternalRegistrationRequest(
+            UUID.randomUUID(),
+            request.firstName(),
+            request.lastName(),
+            request.email(),
+            request.country());
+
+        try {
+            registerUser(internalRequest, emailHash, () -> createNewAccount(internalRequest, passwordHash));
+        } catch (RegistrationConflictException ignored) {
+            // A concurrent registration won the race. Keep the public response generic.
+        }
+        return RESPONSE;
+    }
 
     @Override
     public RegistrationResult registerUser(InternalRegistrationRequest request) {
-        String hash = deterministicHashService.hash(request.email());
+        String emailHash = deterministicHashService.hash(request.email());
+        return registerUser(request, emailHash, () -> createNewUser(request));
+    }
+
+    private RegistrationResult registerUser(
+            InternalRegistrationRequest request,
+            String emailHash,
+            Supplier<RegistrationResult> create
+    ) {
         try {
             return transactions.execute(
                     status -> userRepository.findByRegistrationId(request.registrationId())
-                            .map(user -> replay(user, hash))
-                            .orElseGet(() -> createNewUser(request)));
+                            .map(user -> replay(user, emailHash))
+                            .orElseGet(create));
         } catch (DataIntegrityViolationException | RegistrationConflictException conflict) {
             // Read the winner only after the losing transaction has rolled back.
             var winner = userRepository.findByRegistrationId(request.registrationId());
             if (winner.isPresent()) {
-                return replay(winner.get(), hash);
+                return replay(winner.get(), emailHash);
             }
-            if (userRepository.existsByEmailHash(hash)) {
+            if (userRepository.existsByEmailHash(emailHash)) {
                 throw new RegistrationConflictException();
             }
             throw conflict;
         }
+    }
+
+    private RegistrationResult createNewAccount(InternalRegistrationRequest request, String passwordHash) {
+        RegistrationResult result = createNewUser(request);
+        UUID userId = result.response().userId();
+        passwordService.setupPassword(userId, passwordHash);
+
+        String rawToken = tokenGenerationService.generateToken();
+        String encryptedFirstName = fieldEncryptionService.encrypt(request.firstName());
+        String encryptedEmail = fieldEncryptionService.encrypt(request.email());
+        verificationTokenRepository.upsert(
+                userId,
+                TokenHasher.hash(rawToken),
+                encryptedFirstName,
+                encryptedEmail,
+                clock.instant().plus(VERIFICATION_TOKEN_TTL));
+
+        var verificationEmail = new VerificationEmailRequested(
+            userId,
+            encryptedFirstName,
+            encryptedEmail,
+            fieldEncryptionService.encrypt(rawToken));
+        rabbitMqOutboxService.save(
+                userId,
+                VerificationEmailRequested.EVENT_TYPE,
+                rabbitMqProperties.exchange(),
+                rabbitMqProperties.routingKeys().platformEmails(),
+                verificationEmail);
+        return result;
     }
 
     private RegistrationResult replay(User user, String hash) {
