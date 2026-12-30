@@ -110,7 +110,7 @@ class RegistrationServiceImplTest {
         userId = UUID.randomUUID();
         now = Instant.parse("2026-01-01T00:00:00Z");
         request = new RegistrationRequest(" Ada ", " Lovelace ", " ADA@EXAMPLE.COM ", PASSWORD, " GB ");
-        var kafkaProperties = new KafkaProperties(new KafkaProperties.Topics(TOPIC), null);
+        var kafkaProperties = new KafkaProperties(new KafkaProperties.Topics(TOPIC, null, null), null);
         var rabbitMqProperties = new RabbitMqProperties(EXCHANGE, new RabbitMqProperties.RoutingKeys(ROUTING_KEY));
         Clock clock = Clock.fixed(now, ZoneOffset.UTC);
         var verificationEmailService = new VerificationEmailService(

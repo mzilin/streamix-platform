@@ -83,6 +83,7 @@ kafka:
   topics:
     user-registered: streamix.user.registered
     user-deletion-requested: streamix.user.deletion.requested
+    user-deleted: streamix.user.deleted
   groups:
     user-deletion: streamix.accounts-user.user-deletion
 

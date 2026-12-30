@@ -4,6 +4,7 @@ import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,15 @@ public class UserController {
     ) {
         UpdateEmailResponse response = userService.updateUserEmail(userId, request);
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> requestDeletion(
+            @RequestHeader(USER_ID_HEADER) UUID userId,
+            @Valid @RequestBody AccountDeletionRequest request
+    ) {
+        userService.requestDeletion(userId, request);
+        return ResponseEntity.accepted().build();
     }
 
 }

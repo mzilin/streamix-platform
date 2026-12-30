@@ -5,6 +5,7 @@ import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
 
 import java.util.UUID;
@@ -25,6 +26,8 @@ public interface UserService {
     AuthDetailsResponse getUserAuthDetailsByEmail(String email);
 
     AuthDetailsResponse getUserAuthDetailsByUserId(UUID id);
+
+    void requestDeletion(UUID userId, AccountDeletionRequest request);
 
     void deleteUser(UUID userId);
 

@@ -7,15 +7,21 @@ import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
 import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.accounts.user.mapper.UserMapper;
+import com.mariuszilinskas.streamix.accounts.user.model.OutboxEvent;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
+import com.mariuszilinskas.streamix.accounts.user.properties.KafkaProperties;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeleted;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeletionRequested;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
+import com.mariuszilinskas.streamix.messaging.service.KafkaOutboxService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +48,8 @@ public class UserServiceImpl implements UserService {
     private final Clock clock;
     private final VerificationEmailService verificationEmailService;
     private final TransactionTemplate transactions;
+    private final KafkaOutboxService<OutboxEvent> outboxService;
+    private final KafkaProperties kafkaProperties;
 
     @Override
     @Transactional
@@ -150,11 +158,35 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
+    public void requestDeletion(UUID userId, AccountDeletionRequest request) {
+        log.info("Requesting account deletion [userId: '{}']", userId);
+
+        passwordService.verifyPassword(new PasswordVerificationRequest(userId, request.password()));
+
+        var event = new UserDeletionRequested(UUID.randomUUID(), "1.0", clock.instant(), userId);
+        transactions.executeWithoutResult(status -> outboxService.save(
+                userId,
+                UserDeletionRequested.class.getSimpleName(),
+                kafkaProperties.topics().userDeletionRequested(),
+                event));
+    }
+
+    @Override
     public void deleteUser(UUID userId) {
         log.info("Deleting user and associated data [userId: '{}']", userId);
-        // TODO: emit kafka event
-        userRepository.deleteById(userId);
+
+        transactions.executeWithoutResult(status -> {
+            if (!userRepository.existsById(userId)) {
+                return;
+            }
+
+            var event = new UserDeleted(UUID.randomUUID(), "1.0", clock.instant(), userId);
+            outboxService.save(userId, UserDeleted.class.getSimpleName(), kafkaProperties.topics().userDeleted(), event);
+
+            if (userRepository.deleteExistingById(userId) == 0) {
+                status.setRollbackOnly();
+            }
+        });
     }
 
     private User findUserById(UUID userId) {

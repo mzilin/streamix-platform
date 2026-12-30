@@ -1,6 +1,7 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
 import com.mariuszilinskas.streamix.accounts.user.dto.*;
+import com.mariuszilinskas.streamix.accounts.user.dto.request.AccountDeletionRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
 import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
@@ -8,7 +9,10 @@ import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflict
 import com.mariuszilinskas.streamix.accounts.user.mapper.UserMapper;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
 import com.mariuszilinskas.streamix.accounts.user.model.UserStatus;
+import com.mariuszilinskas.streamix.accounts.user.properties.KafkaProperties;
 import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeleted;
+import com.mariuszilinskas.streamix.contracts.kafka.user.UserDeletionRequested;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
@@ -37,6 +41,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class UserServiceImplTest {
 
+    private static final String DELETION_REQUESTED_TOPIC = "streamix.user.deletion.requested";
+    private static final String USER_DELETED_TOPIC = "streamix.user.deleted";
+
     @Mock
     private UserRepository userRepository;
 
@@ -53,6 +60,9 @@ public class UserServiceImplTest {
     private TransactionStatus transactionStatus;
 
     @Mock
+    private AccountOutboxService outboxService;
+
+    @Mock
     private FieldEncryptionService encryptionService;
 
     @Mock
@@ -64,6 +74,7 @@ public class UserServiceImplTest {
     private String email;
     private String emailHash;
     private Instant createdAt;
+    private Instant updatedAt;
     private InternalRegistrationRequest createUserRequest;
     private User user;
 
@@ -73,7 +84,10 @@ public class UserServiceImplTest {
         email = "john@example.com";
         emailHash = "john-hash";
         createdAt = Instant.parse("2024-01-01T00:00:00Z");
-        Instant updatedAt = Instant.parse("2024-06-01T00:00:00Z");
+        updatedAt = Instant.parse("2024-06-01T00:00:00Z");
+        var kafkaProperties = new KafkaProperties(
+            new KafkaProperties.Topics("streamix.user.registered", DELETION_REQUESTED_TOPIC, USER_DELETED_TOPIC),
+            null);
 
         createUserRequest = new InternalRegistrationRequest(UUID.randomUUID(), "John", "Doe", email, "United Kingdom");
 
@@ -95,7 +109,9 @@ public class UserServiceImplTest {
             new UserMapper(encryptionService),
             Clock.fixed(updatedAt, ZoneOffset.UTC),
             verificationEmailService,
-            new TransactionTemplate(transactionManager));
+            new TransactionTemplate(transactionManager),
+            outboxService,
+            kafkaProperties);
     }
 
     @Test
@@ -469,10 +485,87 @@ public class UserServiceImplTest {
     }
 
     @Test
-    void testDeleteUser_Success() {
+    void queuesDeletionAfterCheckingThePassword() {
+        // Arrange
+        var request = new AccountDeletionRequest("Password1!");
+        var event = ArgumentCaptor.forClass(UserDeletionRequested.class);
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+
+        // Act
+        userService.requestDeletion(userId, request);
+
+        // Assert
+        var order = inOrder(passwordService, transactionManager, outboxService);
+        order.verify(passwordService).verifyPassword(new PasswordVerificationRequest(userId, request.password()));
+        order.verify(transactionManager).getTransaction(any());
+        order.verify(outboxService).save(eq(userId), eq("UserDeletionRequested"), eq(DELETION_REQUESTED_TOPIC),
+                event.capture());
+        order.verify(transactionManager).commit(transactionStatus);
+        assertEquals(userId, event.getValue().getUserId());
+        assertEquals(updatedAt, event.getValue().getOccurredAt());
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void doesNotQueueDeletionWhenThePasswordCheckFails() {
+        // Arrange
+        var request = new AccountDeletionRequest("wrong-password");
+        var verification = new PasswordVerificationRequest(userId, request.password());
+        doThrow(new CredentialsValidationException()).when(passwordService).verifyPassword(verification);
+
+        // Act & Assert
+        assertThrows(CredentialsValidationException.class, () -> userService.requestDeletion(userId, request));
+        verifyNoInteractions(outboxService, transactionManager, userRepository);
+    }
+
+    @Test
+    void deletesTheUserAndQueuesOneCompletionEventOnRedelivery() {
+        // Arrange
+        var event = ArgumentCaptor.forClass(UserDeleted.class);
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(userRepository.existsById(userId)).thenReturn(true, false);
+        when(userRepository.deleteExistingById(userId)).thenReturn(1);
+
+        // Act
+        userService.deleteUser(userId);
+        userService.deleteUser(userId);
+
+        // Assert
+        verify(userRepository).deleteExistingById(userId);
+        verify(outboxService).save(eq(userId), eq("UserDeleted"), eq(USER_DELETED_TOPIC), event.capture());
+        assertEquals(userId, event.getValue().getUserId());
+        assertEquals(updatedAt, event.getValue().getOccurredAt());
+        verify(transactionStatus, never()).setRollbackOnly();
+    }
+
+    @Test
+    void discardsTheCompletionEventIfAnotherDeliveryAlreadyDeletedTheUser() {
+        // Arrange
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.deleteExistingById(userId)).thenReturn(0);
+
         // Act & Assert
         userService.deleteUser(userId);
-        verify(userRepository, times(1)).deleteById(userId);
+        var order = inOrder(outboxService, userRepository, transactionStatus);
+        order.verify(outboxService).save(eq(userId), eq("UserDeleted"), eq(USER_DELETED_TOPIC), any(UserDeleted.class));
+        order.verify(userRepository).deleteExistingById(userId);
+        order.verify(transactionStatus).setRollbackOnly();
+    }
+
+    @Test
+    void rollsBackTheCompletionEventWhenDeletionFails() {
+        // Arrange
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.deleteExistingById(userId)).thenThrow(new DataIntegrityViolationException("Delete failed"));
+
+        // Act & Assert
+        assertThrows(DataIntegrityViolationException.class, () -> userService.deleteUser(userId));
+        var order = inOrder(outboxService, transactionManager);
+        order.verify(outboxService).save(eq(userId), eq("UserDeleted"), eq(USER_DELETED_TOPIC), any(UserDeleted.class));
+        order.verify(transactionManager).rollback(transactionStatus);
+        verify(transactionManager, never()).commit(transactionStatus);
     }
 
     private void stubEncryption() {

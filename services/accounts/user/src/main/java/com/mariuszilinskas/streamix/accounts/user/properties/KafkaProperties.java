@@ -7,7 +7,11 @@ public record KafkaProperties(
     Topics topics,
     Groups groups
 ) {
-    public record Topics(String userRegistered) {}
+    public record Topics(
+        String userRegistered,
+        String userDeletionRequested,
+        String userDeleted
+    ) {}
 
     public record Groups(String userDeletion) {}
 }
