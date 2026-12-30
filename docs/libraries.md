@@ -38,12 +38,10 @@ No auto-configuration. The library exposes generated Java classes only; channel 
 
 #### Services
 
-| Service               | RPC Methods                                                     | Server                    | Allowed callers                                   |
-|-----------------------|-----------------------------------------------------------------|---------------------------|---------------------------------------------------|
-| `UserService`         | `GetAuthDetailsByEmail`, `GetAuthDetailsByUserId`, `GetUser`    | `streamix-accounts-user`  | `streamix-auth-identity`, `streamix-accounts-session` |
-| `RegistrationService` | `RegisterUser`                                                  | `streamix-accounts-user`  | `streamix-auth-identity`                          |
-| `PasswordService`     | `VerifyPassword`                                                | `streamix-auth-identity`  | `streamix-accounts-user`                          |
-| `TokenService`        | `IssueTokens`                                                   | `streamix-accounts-session` | `streamix-auth-identity`                          |
+| Service        | RPC method               | Server                      | Allowed caller              |
+|----------------|--------------------------|-----------------------------|-----------------------------|
+| `UserService`  | `GetAuthDetailsByUserId` | `streamix-accounts-user`    | `streamix-accounts-session` |
+| `TokenService` | `IssueTokens`            | `streamix-accounts-session` | `streamix-accounts-user`    |
 
 Shared enum types (`UserRole`, `UserAuthority`, `UserStatus`) are defined in `com.mariuszilinskas.streamix.contracts.grpc.user` and imported by any service-level message that references them.
 
@@ -78,9 +76,8 @@ No auto-configuration. The library exposes generated Java classes only; wiring i
 | Class                   | Published by            | Fields                                                                                     |
 |-------------------------|-------------------------|--------------------------------------------------------------------------------------------|
 | `UserRegistered`        | `streamix-accounts-user` | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email`, `firstName`, `lastName`, `country` |
-| `UserEmailVerified`      | `streamix-auth-identity` | `eventId`, `eventVersion`, `occurredAt`, `userId`, `email`                                    |
-| `UserDeletionRequested` | `streamix-auth-identity` | `eventId`, `eventVersion`, `occurredAt`, `userId`                                             |
-| `UserDeleted`           | Pending implementation in `streamix-accounts-user` | `eventId`, `eventVersion`, `occurredAt`, `userId`                 |
+| `UserDeletionRequested` | `streamix-accounts-user` | `eventId`, `eventVersion`, `occurredAt`, `userId`                                             |
+| `UserDeleted`           | `streamix-accounts-user` | `eventId`, `eventVersion`, `occurredAt`, `userId`                                             |
 
 All events share the same envelope fields (`eventId` UUID, `eventVersion` string, `occurredAt` timestamp-millis) and are defined as Avro schemas (`.avsc`) under `src/main/avro/`. Java classes are generated at build time by the [Avro Gradle plugin](https://github.com/davidmc24/gradle-avro-plugin).
 
@@ -118,9 +115,9 @@ No auto-configuration. The library exposes Java records only; exchange, queue, a
 
 | Class                        | Published by              | Fields                                                              |
 |------------------------------|---------------------------|---------------------------------------------------------------------|
-| `WelcomeEmailRequested`      | `streamix-auth-identity`  | `userId`, `firstName`, `email`                                      |
-| `VerificationEmailRequested` | `streamix-auth-identity`  | `userId`, `firstName`, `email`, `verificationToken`                 |
-| `PasswordResetEmailRequested`| `streamix-auth-identity`  | `userId`, `firstName`, `email`, `resetToken`                        |
+| `WelcomeEmailRequested`      | `streamix-accounts-user`  | `userId`, `firstName`, `email`                                      |
+| `VerificationEmailRequested` | `streamix-accounts-user`  | `userId`, `firstName`, `email`, `verificationToken`                 |
+| `PasswordResetEmailRequested`| `streamix-accounts-user`  | `userId`, `firstName`, `email`, `resetToken`                        |
 
 All messages are plain Java records serialized via Jackson JSON. No schema definition files — the record structure is the contract.
 
@@ -294,19 +291,19 @@ Declare the service's own policy and stub beans in its configuration.
 @Bean
 GrpcAccessPolicy grpcAccessPolicy() {
     return GrpcAccessPolicy.builder()
-            .allow(PasswordServiceGrpc.getVerifyPasswordMethod(), StreamixService.ACCOUNTS_USER)
+            .allow(UserServiceGrpc.getGetAuthDetailsByUserIdMethod(), StreamixService.ACCOUNTS_SESSION)
             .build();
 }
 
 @Bean
-UserServiceGrpc.UserServiceBlockingStub userServiceStub(StreamixGrpcChannelFactory channels) {
-    return UserServiceGrpc.newBlockingStub(channels.get(StreamixService.ACCOUNTS_USER));
+TokenServiceGrpc.TokenServiceBlockingStub tokenServiceStub(StreamixGrpcChannelFactory channels) {
+    return TokenServiceGrpc.newBlockingStub(channels.get(StreamixService.ACCOUNTS_SESSION));
 }
 ```
 
 Use plain `@GrpcService`. The global interceptor validates the caller's inbound key and checks the claimed caller against the method allowlist before populating logging context. Unlisted methods are denied. Any catalog entry, including the gateway, can be explicitly allowed. The default server configuration requires a policy bean and at least one configured inbound key at startup. An allowlisted caller with a missing inbound key entry is rejected when it calls.
 
-The factory derives `discovery:///accounts-user` from `StreamixService.ACCOUNTS_USER` and reuses one Spring-managed channel per destination. No client YAML is required. The client attaches correlation metadata, the local ID and destination key, and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000. An explicit call deadline takes precedence.
+The factory derives `discovery:///accounts-session` from `StreamixService.ACCOUNTS_SESSION` and reuses one Spring-managed channel per destination. No client YAML is required. The client attaches correlation metadata, the local ID and destination key, and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000. An explicit call deadline takes precedence.
 
 Explicit `Channel` beans can coexist with the shared channel factory. Provide a `StreamixGrpcChannelFactory` bean to replace the default. An existing `GrpcApiKeyServerInterceptor` leaves server interceptor wiring with the application. Remove that wiring and per-service observability annotations together when adopting `GrpcAccessPolicy`.
 
