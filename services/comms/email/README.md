@@ -13,7 +13,7 @@ Email consumes transactional email requests, renders HTML templates, and submits
 
 ### RabbitMQ
 
-Email listens on `streamix.platform-emails` by default. Identity publishes to exchange `streamix` with routing key `platform-emails.routing-key`. Provision the queue and binding in RabbitMQ.
+Email listens on `streamix.platform-emails` by default. Services publish to exchange `streamix` with routing key `platform-emails.routing-key`. Provision the queue and binding in RabbitMQ.
 
 Each JSON contract includes `userId`, `firstName`, and `email`. The name, address, and any token arrive encrypted.
 
@@ -23,7 +23,7 @@ Each JSON contract includes `userId`, `firstName`, and `email`. The name, addres
 | [`WelcomeEmailRequested`](../../../libraries/contracts/rabbitmq/src/main/java/com/mariuszilinskas/streamix/contracts/rabbitmq/email/WelcomeEmailRequested.java) | — | [`welcome.html`](src/main/resources/templates/welcome.html) |
 | [`PasswordResetEmailRequested`](../../../libraries/contracts/rabbitmq/src/main/java/com/mariuszilinskas/streamix/contracts/rabbitmq/email/PasswordResetEmailRequested.java) | `resetToken` | [`resetPassword.html`](src/main/resources/templates/resetPassword.html) |
 
-Templates share [`base.html`](src/main/resources/templates/base.html). Verification and reset links target the frontend. Identity sets their lifetimes to 24 hours and 15 minutes, respectively.
+Templates share [`base.html`](src/main/resources/templates/base.html). Verification and reset links target the frontend. User sets their lifetimes to 24 hours and 15 minutes, respectively.
 
 ### HTTP
 
@@ -40,7 +40,7 @@ The HTTP listener exposes Actuator endpoints for health, application information
 
 - HTTP port `8160`.
 - Supply `AWS_ACCESS_KEY` and `AWS_SECRET_KEY`. Set `FROM_EMAIL` to a sender verified in the `aws.ses.region` you use.
-- Set `email.frontend-base-url` for email links and use a field encryption provider compatible with Identity's ciphertext. The [dev profile](src/main/resources/application-dev.yml) uses local field encryption and skips SES submission.
+- Set `email.frontend-base-url` for email links and use a field encryption provider. The [dev profile](src/main/resources/application-dev.yml) uses local field encryption and skips SES submission.
 
 See [`application.yml`](src/main/resources/application.yml) for the full configuration, including the RabbitMQ queue override.
 

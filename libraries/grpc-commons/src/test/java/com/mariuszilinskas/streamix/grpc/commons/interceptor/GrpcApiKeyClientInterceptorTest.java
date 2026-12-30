@@ -12,8 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESSION;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_USER;
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class GrpcApiKeyClientInterceptorTest {
 
-    private static final String CALLER_SERVICE = "auth-identity";
+    private static final String CALLER_SERVICE = "accounts-session";
     private static final String API_KEY = "secret-key";
 
     private static final Metadata.Key<String> SERVICE_NAME_KEY = Metadata.Key.of(
@@ -48,7 +48,7 @@ class GrpcApiKeyClientInterceptorTest {
     void addsServiceNameAndApiKeyToOutgoingMetadata() {
         // Arrange
         when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenReturn(API_KEY);
-        when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
+        when(outboundApiKeyService.caller()).thenReturn(ACCOUNTS_SESSION);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
         var interceptor = new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService);
@@ -71,7 +71,7 @@ class GrpcApiKeyClientInterceptorTest {
     void replacesExistingMetadataKeys() {
         // Arrange
         when(outboundApiKeyService.getApiKey(ACCOUNTS_USER)).thenReturn(API_KEY);
-        when(outboundApiKeyService.caller()).thenReturn(AUTH_IDENTITY);
+        when(outboundApiKeyService.caller()).thenReturn(ACCOUNTS_SESSION);
         when(channel.newCall(any(), any())).thenReturn(clientCall);
 
         var interceptor = new GrpcApiKeyClientInterceptor(ACCOUNTS_USER, outboundApiKeyService);

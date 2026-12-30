@@ -13,7 +13,7 @@ class StreamixServiceTest {
             assertSame(service, StreamixService.fromId(service.id()));
             assertNotNull(service.cluster());
         }
-        assertThrows(IllegalArgumentException.class, () -> StreamixService.fromId("AUTH_IDENTITY"));
+        assertThrows(IllegalArgumentException.class, () -> StreamixService.fromId("ACCOUNTS_USER"));
         assertThrows(IllegalArgumentException.class, () -> StreamixService.fromId("unknown"));
         assertThrows(IllegalArgumentException.class, () -> StreamixService.fromId(null));
     }

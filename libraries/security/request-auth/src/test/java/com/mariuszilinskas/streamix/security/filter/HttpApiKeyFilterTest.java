@@ -12,8 +12,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 import java.util.Map;
 
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESSION;
 import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_USER;
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
 import static com.mariuszilinskas.streamix.web.constant.Headers.API_KEY_HEADER;
 import static com.mariuszilinskas.streamix.web.constant.Headers.SERVICE_NAME_HEADER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,10 +50,10 @@ class HttpApiKeyFilterTest {
     @Test
     void acceptsDirectHttpCallWithMatchingOutboundAndInboundKeys() throws Exception {
         // Arrange
-        var outbound = new SecurityProperties(null, Map.of("auth-identity", "account-key"));
+        var outbound = new SecurityProperties(null, Map.of("accounts-session", "account-key"));
         var client = new OutboundApiKeyServiceImpl(ACCOUNTS_USER, outbound);
         var headers = new HttpHeaders();
-        client.apply(AUTH_IDENTITY, headers);
+        client.apply(ACCOUNTS_SESSION, headers);
 
         var request = new MockHttpServletRequest();
         String first = headers.getFirst(SERVICE_NAME_HEADER);

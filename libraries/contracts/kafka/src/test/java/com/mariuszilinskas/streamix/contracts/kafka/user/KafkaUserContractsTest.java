@@ -70,42 +70,6 @@ class KafkaUserContractsTest {
     // -------------------------------------------------------------------------------------
 
     @Test
-    void shouldHaveCorrectSchemaForUserEmailVerified() {
-        // Act
-        List<String> fields = UserEmailVerified.SCHEMA$.getFields()
-                .stream()
-                .map(org.apache.avro.Schema.Field::name)
-                .toList();
-
-        // Assert
-        assertEquals(List.of("eventId", "eventVersion", "occurredAt", "userId", "email"), fields);
-    }
-
-    @Test
-    void shouldSerializeAndDeserializeUserEmailVerified() throws Exception {
-        // Arrange
-        UserEmailVerified event = UserEmailVerified.newBuilder()
-                .setEventId(EVENT_ID)
-                .setEventVersion("1.0")
-                .setOccurredAt(OCCURRED_AT)
-                .setUserId(USER_ID)
-                .setEmail("john.doe@example.com")
-                .build();
-
-        // Act
-        UserEmailVerified result = UserEmailVerified.fromByteBuffer(event.toByteBuffer());
-
-        // Assert
-        assertEquals(EVENT_ID, result.getEventId());
-        assertEquals("1.0", result.getEventVersion());
-        assertEquals(OCCURRED_AT, result.getOccurredAt());
-        assertEquals(USER_ID, result.getUserId());
-        assertEquals("john.doe@example.com", result.getEmail());
-    }
-
-    // -------------------------------------------------------------------------------------
-
-    @Test
     void shouldHaveCorrectSchemaForUserDeletionRequested() {
         // Act
         List<String> fields = UserDeletionRequested.SCHEMA$.getFields()

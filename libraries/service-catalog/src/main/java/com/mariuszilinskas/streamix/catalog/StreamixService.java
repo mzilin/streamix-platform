@@ -15,7 +15,6 @@ public enum StreamixService {
     ACCOUNTS_USER("accounts-user", ACCOUNTS),
     ACCOUNTS_PROFILE("accounts-profile", ACCOUNTS),
     ACCOUNTS_SESSION("accounts-session", ACCOUNTS),
-    AUTH_IDENTITY("auth-identity", AUTH),
     BILLING_PAYMENTS("billing-payments", BILLING),
     BILLING_SUBSCRIPTIONS("billing-subscriptions", BILLING),
     COMMS_EMAIL("comms-email", COMMS),

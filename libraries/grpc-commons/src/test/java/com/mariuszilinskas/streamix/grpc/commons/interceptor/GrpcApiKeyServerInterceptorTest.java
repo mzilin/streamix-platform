@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class GrpcApiKeyServerInterceptorTest {
 
-    private static final String SERVICE_NAME = "auth-identity";
+    private static final String SERVICE_NAME = "accounts-session";
     private static final String API_KEY = "secret-key";
 
     private static final Metadata.Key<String> SERVICE_NAME_KEY = Metadata.Key.of(
