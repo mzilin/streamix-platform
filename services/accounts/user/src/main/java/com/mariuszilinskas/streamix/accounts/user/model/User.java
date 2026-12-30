@@ -125,10 +125,10 @@ public class User {
     }
 
     public void updatePersonalDetails(
-            String encryptedFirstName,
-            String encryptedLastName,
-            String country,
-            Instant now
+        String encryptedFirstName,
+        String encryptedLastName,
+        String country,
+        Instant now
     ) {
         this.encryptedFirstName = encryptedFirstName;
         this.encryptedLastName = encryptedLastName;

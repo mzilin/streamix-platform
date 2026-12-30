@@ -27,8 +27,8 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
 
     @Override
     public void getAuthDetailsByUserId(
-            GetAuthDetailsByUserIdRequest request,
-            StreamObserver<AuthDetailsResponse> responseObserver
+        GetAuthDetailsByUserIdRequest request,
+        StreamObserver<AuthDetailsResponse> responseObserver
     ) {
         if (request.getUserId().isBlank()) {
             responseObserver.onError(

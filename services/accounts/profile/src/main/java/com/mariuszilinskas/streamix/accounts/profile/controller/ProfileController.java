@@ -26,8 +26,8 @@ public class ProfileController {
 
     @PostMapping
     public ResponseEntity<Profile> createUserProfile(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @Valid @RequestBody UserProfileRequest request
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @Valid @RequestBody UserProfileRequest request
     ) {
         Profile response = profileService.createUserProfile(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -41,8 +41,8 @@ public class ProfileController {
 
     @GetMapping("/{profileId}")
     public ResponseEntity<Profile> getUserProfile(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @PathVariable UUID profileId
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @PathVariable UUID profileId
     ) {
         Profile response = profileService.getUserProfile(userId, profileId);
         return ResponseEntity.ok(response);
@@ -50,9 +50,9 @@ public class ProfileController {
 
     @PutMapping("/{profileId}")
     public ResponseEntity<Profile> updateUserProfile(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @PathVariable UUID profileId,
-            @Valid @RequestBody UserProfileRequest request
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @PathVariable UUID profileId,
+        @Valid @RequestBody UserProfileRequest request
     ) {
         Profile response = profileService.updateUserProfile(userId, profileId, request);
         return ResponseEntity.ok(response);
@@ -60,8 +60,8 @@ public class ProfileController {
 
     @DeleteMapping("/{profileId}")
     public ResponseEntity<Void> deleteUserProfile(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @PathVariable UUID profileId
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @PathVariable UUID profileId
     ) {
         profileService.deleteUserProfile(userId, profileId);
         return ResponseEntity.noContent().build();

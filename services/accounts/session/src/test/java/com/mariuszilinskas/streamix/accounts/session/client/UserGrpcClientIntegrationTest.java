@@ -66,8 +66,8 @@ class UserGrpcClientIntegrationTest {
 
             @Override
             public void getAuthDetailsByUserId(
-                    GetAuthDetailsByUserIdRequest incoming,
-                    StreamObserver<AuthDetailsResponse> observer
+                GetAuthDetailsByUserIdRequest incoming,
+                StreamObserver<AuthDetailsResponse> observer
             ) {
                 receivedUserId = incoming.getUserId();
                 respond(observer, reply);

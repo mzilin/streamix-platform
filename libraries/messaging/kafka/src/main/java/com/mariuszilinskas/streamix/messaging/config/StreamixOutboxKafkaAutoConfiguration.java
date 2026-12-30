@@ -40,8 +40,8 @@ public class StreamixOutboxKafkaAutoConfiguration {
     @ConditionalOnBean(name = "outboxKafkaTemplate")
     @ConditionalOnMissingBean(KafkaOutboxPublisher.class)
     public KafkaOutboxPublisher kafkaOutboxPublisher(
-            @Qualifier("outboxKafkaTemplate") KafkaTemplate<String, byte[]> kafkaTemplate,
-            OutboxRelayKafkaProperties properties
+        @Qualifier("outboxKafkaTemplate") KafkaTemplate<String, byte[]> kafkaTemplate,
+        OutboxRelayKafkaProperties properties
     ) {
         return new KafkaOutboxPublisher(kafkaTemplate, properties.publishTimeoutMs());
     }

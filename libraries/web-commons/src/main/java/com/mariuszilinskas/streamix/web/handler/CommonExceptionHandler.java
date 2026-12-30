@@ -30,7 +30,7 @@ public abstract class CommonExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<FieldErrorResponse> handleMethodArgumentNotValidException(
-            MethodArgumentNotValidException ex
+        MethodArgumentNotValidException ex
     ) {
         Map<String, String> errors = new LinkedHashMap<>();
 

@@ -15,9 +15,9 @@ public final class GrpcClientInterceptor implements ClientInterceptor {
 
     @Override
     public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(
-            MethodDescriptor<ReqT, RespT> method,
-            CallOptions callOptions,
-            Channel next
+        MethodDescriptor<ReqT, RespT> method,
+        CallOptions callOptions,
+        Channel next
     ) {
         String correlationId = MDC.get(LogContext.MDC_CORRELATION_ID);
         String userId = MDC.get(LogContext.MDC_USER_ID);

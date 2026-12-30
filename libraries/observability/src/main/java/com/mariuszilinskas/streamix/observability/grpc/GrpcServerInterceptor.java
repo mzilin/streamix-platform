@@ -24,9 +24,9 @@ public final class GrpcServerInterceptor implements ServerInterceptor {
 
     @Override
     public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
-            ServerCall<ReqT, RespT> call,
-            Metadata inboundHeaders,
-            ServerCallHandler<ReqT, RespT> next
+        ServerCall<ReqT, RespT> call,
+        Metadata inboundHeaders,
+        ServerCallHandler<ReqT, RespT> next
     ) {
         String correlationId = LogContextManager.resolveCorrelationId(inboundHeaders.get(CORRELATION_ID_KEY));
         String userId = inboundHeaders.get(USER_ID_KEY);

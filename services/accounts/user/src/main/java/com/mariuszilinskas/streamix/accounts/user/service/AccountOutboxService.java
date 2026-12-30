@@ -26,13 +26,13 @@ public class AccountOutboxService extends KafkaOutboxService<OutboxEvent> {
 
     @Override
     protected OutboxEvent createKafkaEvent(
-            UUID aggregateId,
-            String eventType,
-            String topic,
-            byte[] payloadBytes,
-            JsonNode payloadJson,
-            Integer schemaId,
-            Instant createdAt
+        UUID aggregateId,
+        String eventType,
+        String topic,
+        byte[] payloadBytes,
+        JsonNode payloadJson,
+        Integer schemaId,
+        Instant createdAt
     ) {
         return new OutboxEvent(aggregateId, eventType, topic, payloadBytes, payloadJson, schemaId, createdAt);
     }

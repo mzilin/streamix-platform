@@ -27,9 +27,9 @@ public final class LoggingFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(
-            @NonNull HttpServletRequest request,
-            @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain
+        @NonNull HttpServletRequest request,
+        @NonNull HttpServletResponse response,
+        @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
         String correlationId = LogContextManager.resolveCorrelationId(request.getHeader(Headers.CORRELATION_ID_HEADER));

@@ -40,13 +40,13 @@ public abstract class KafkaOutboxService<T extends AbstractOutboxEvent> extends 
     }
 
     protected abstract T createKafkaEvent(
-            UUID aggregateId,
-            String eventType,
-            String topic,
-            byte[] payloadBytes,
-            JsonNode payloadJson,
-            Integer schemaId,
-            Instant createdAt
+        UUID aggregateId,
+        String eventType,
+        String topic,
+        byte[] payloadBytes,
+        JsonNode payloadJson,
+        Integer schemaId,
+        Instant createdAt
     );
 
     @Transactional(propagation = Propagation.MANDATORY)

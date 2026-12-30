@@ -60,13 +60,13 @@ class KafkaOutboxServiceTest {
 
         @Override
         protected TestOutboxEvent createKafkaEvent(
-                UUID aggregateId,
-                String eventType,
-                String topic,
-                byte[] payloadBytes,
-                JsonNode payloadJson,
-                Integer schemaId,
-                Instant createdAt
+            UUID aggregateId,
+            String eventType,
+            String topic,
+            byte[] payloadBytes,
+            JsonNode payloadJson,
+            Integer schemaId,
+            Instant createdAt
         ) {
             return new TestOutboxEvent(aggregateId, eventType, topic, payloadBytes, payloadJson, schemaId, createdAt);
         }

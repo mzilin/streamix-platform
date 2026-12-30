@@ -20,12 +20,12 @@ public class UserRabbitMqOutboxService extends RabbitMqOutboxService<OutboxEvent
 
     @Override
     protected OutboxEvent createRabbitMqEvent(
-            UUID aggregateId,
-            String eventType,
-            String exchangeName,
-            String routingKey,
-            JsonNode payload,
-            Instant createdAt
+        UUID aggregateId,
+        String eventType,
+        String exchangeName,
+        String routingKey,
+        JsonNode payload,
+        Instant createdAt
     ) {
         return new OutboxEvent(aggregateId, eventType, exchangeName, routingKey, payload, createdAt);
     }

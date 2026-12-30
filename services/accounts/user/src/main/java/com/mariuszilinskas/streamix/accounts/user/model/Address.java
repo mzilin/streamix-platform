@@ -83,14 +83,14 @@ public class Address {
     }
 
     public void update(
-            AddressType addressType,
-            String encryptedStreet1,
-            String encryptedStreet2,
-            String encryptedCity,
-            String county,
-            String country,
-            String encryptedPostcode,
-            Instant now
+        AddressType addressType,
+        String encryptedStreet1,
+        String encryptedStreet2,
+        String encryptedCity,
+        String county,
+        String country,
+        String encryptedPostcode,
+        Instant now
     ) {
         this.addressType = addressType;
         this.encryptedStreet1 = encryptedStreet1;

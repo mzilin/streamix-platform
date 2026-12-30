@@ -32,7 +32,7 @@ public class StreamixKafkaObservabilityAutoConfiguration {
     @ConditionalOnBean(DefaultKafkaProducerFactory.class)
     @ConditionalOnMissingBean(name = "kafkaProducerInterceptorRegistrar")
     public SmartInitializingSingleton kafkaProducerInterceptorRegistrar(
-            DefaultKafkaProducerFactory<?, ?> producerFactory
+        DefaultKafkaProducerFactory<?, ?> producerFactory
     ) {
         return () -> {
             Map<String, Object> configs = new HashMap<>(producerFactory.getConfigurationProperties());

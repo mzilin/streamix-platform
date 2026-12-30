@@ -24,9 +24,9 @@ public final class GrpcApiKeyServerInterceptor implements ServerInterceptor {
 
     @Override
     public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
-            ServerCall<ReqT, RespT> call,
-            Metadata headers,
-            ServerCallHandler<ReqT, RespT> next
+        ServerCall<ReqT, RespT> call,
+        Metadata headers,
+        ServerCallHandler<ReqT, RespT> next
     ) {
         String callerServiceName = singleValue(headers, SERVICE_NAME_KEY);
         String apiKey = singleValue(headers, API_KEY_KEY);

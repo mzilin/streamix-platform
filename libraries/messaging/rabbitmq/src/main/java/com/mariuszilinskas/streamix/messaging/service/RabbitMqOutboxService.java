@@ -21,12 +21,12 @@ public abstract class RabbitMqOutboxService<T extends AbstractOutboxEvent> exten
     }
 
     protected abstract T createRabbitMqEvent(
-            UUID aggregateId,
-            String eventType,
-            String exchangeName,
-            String routingKey,
-            JsonNode payload,
-            Instant createdAt
+        UUID aggregateId,
+        String eventType,
+        String exchangeName,
+        String routingKey,
+        JsonNode payload,
+        Instant createdAt
     );
 
     @Transactional(propagation = Propagation.MANDATORY)

@@ -30,9 +30,9 @@ public interface OutboxEventRepositoryBase<T extends AbstractOutboxEvent> extend
             ORDER BY e.createdAt ASC
             """)
     List<T> findEligibleForClaim(
-            @Param("now") Instant now,
-            @Param("leaseExpiry") Instant leaseExpiry,
-            Pageable pageable
+        @Param("now") Instant now,
+        @Param("leaseExpiry") Instant leaseExpiry,
+        Pageable pageable
     );
 
     @Modifying(clearAutomatically = true)
@@ -49,11 +49,11 @@ public interface OutboxEventRepositoryBase<T extends AbstractOutboxEvent> extend
               AND (e.nextAttemptAt IS NULL OR e.nextAttemptAt <= :claimedAt)
             """)
     int claimEvent(
-            @Param("id") UUID id,
-            @Param("claimedBy") String claimedBy,
-            @Param("claimedAt") Instant claimedAt,
-            @Param("leaseExpiry") Instant leaseExpiry,
-            @Param("claimToken") UUID claimToken
+        @Param("id") UUID id,
+        @Param("claimedBy") String claimedBy,
+        @Param("claimedAt") Instant claimedAt,
+        @Param("leaseExpiry") Instant leaseExpiry,
+        @Param("claimToken") UUID claimToken
     );
 
     @Modifying(clearAutomatically = true)
@@ -67,9 +67,9 @@ public interface OutboxEventRepositoryBase<T extends AbstractOutboxEvent> extend
               AND e.claimToken = :claimToken
             """)
     int markPublished(
-            @Param("id") UUID id,
-            @Param("publishedAt") Instant publishedAt,
-            @Param("claimToken") UUID claimToken
+        @Param("id") UUID id,
+        @Param("publishedAt") Instant publishedAt,
+        @Param("claimToken") UUID claimToken
     );
 
     @Modifying(clearAutomatically = true)
@@ -85,11 +85,11 @@ public interface OutboxEventRepositoryBase<T extends AbstractOutboxEvent> extend
               AND e.claimToken = :claimToken
             """)
     int scheduleRetry(
-            @Param("id") UUID id,
-            @Param("attempts") int attempts,
-            @Param("nextAttemptAt") Instant nextAttemptAt,
-            @Param("lastError") String lastError,
-            @Param("claimToken") UUID claimToken
+        @Param("id") UUID id,
+        @Param("attempts") int attempts,
+        @Param("nextAttemptAt") Instant nextAttemptAt,
+        @Param("lastError") String lastError,
+        @Param("claimToken") UUID claimToken
     );
 
     @Modifying(clearAutomatically = true)
@@ -105,11 +105,11 @@ public interface OutboxEventRepositoryBase<T extends AbstractOutboxEvent> extend
               AND e.claimToken = :claimToken
             """)
     int markFailed(
-            @Param("id") UUID id,
-            @Param("failedAt") Instant failedAt,
-            @Param("lastError") String lastError,
-            @Param("attempts") int attempts,
-            @Param("claimToken") UUID claimToken
+        @Param("id") UUID id,
+        @Param("failedAt") Instant failedAt,
+        @Param("lastError") String lastError,
+        @Param("attempts") int attempts,
+        @Param("claimToken") UUID claimToken
     );
 
     @Modifying(clearAutomatically = true)

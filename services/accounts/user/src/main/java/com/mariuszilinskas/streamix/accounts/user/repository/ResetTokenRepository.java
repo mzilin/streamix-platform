@@ -27,10 +27,10 @@ public interface ResetTokenRepository extends JpaRepository<ResetToken, UUID> {
             DO UPDATE SET token_hash = EXCLUDED.token_hash, expiry_date = EXCLUDED.expiry_date
             """, nativeQuery = true)
     void upsert(
-            @Param("id") UUID id,
-            @Param("userId") UUID userId,
-            @Param("tokenHash") String tokenHash,
-            @Param("expiryDate") Instant expiryDate
+        @Param("id") UUID id,
+        @Param("userId") UUID userId,
+        @Param("tokenHash") String tokenHash,
+        @Param("expiryDate") Instant expiryDate
     );
 
 }

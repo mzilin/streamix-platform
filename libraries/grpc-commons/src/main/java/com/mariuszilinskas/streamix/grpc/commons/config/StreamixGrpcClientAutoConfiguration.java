@@ -71,12 +71,12 @@ public class StreamixGrpcClientAutoConfiguration {
 
     @Bean
     StreamixGrpcChannelFactory streamixGrpcChannelFactory(
-            StreamixGrpcTargets targets,
-            GrpcProperties grpc,
-            OutboundApiKeyService keys,
-            GrpcClientInterceptor observability,
-            Optional<DiscoveryClientNameResolverProvider> discovery,
-            GrpcChannelFactory factory
+        StreamixGrpcTargets targets,
+        GrpcProperties grpc,
+        OutboundApiKeyService keys,
+        GrpcClientInterceptor observability,
+        Optional<DiscoveryClientNameResolverProvider> discovery,
+        GrpcChannelFactory factory
     ) {
         var deadline = new DefaultDeadlineSetupClientInterceptor(Duration.ofMillis(grpc.deadlineMs()));
         boolean discoveryAvailable = discovery.isPresent();
