@@ -15,37 +15,6 @@ class GrpcAuthContractsTest {
     // -------------------------------------------------------------------------------------
 
     @Test
-    void shouldHaveCorrectFieldsForVerifyPasswordRequest() {
-        // Act
-        List<String> fields = VerifyPasswordRequest.getDescriptor()
-                .getFields()
-                .stream()
-                .map(FieldDescriptor::getName)
-                .toList();
-
-        // Assert
-        assertEquals(List.of("user_id", "password"), fields);
-    }
-
-    @Test
-    void shouldSerializeAndDeserializeVerifyPasswordRequest() throws Exception {
-        // Arrange
-        VerifyPasswordRequest request = VerifyPasswordRequest.newBuilder()
-                .setUserId("user-uuid-123")
-                .setPassword("hashed-password")
-                .build();
-
-        // Act
-        VerifyPasswordRequest result = VerifyPasswordRequest.parseFrom(request.toByteArray());
-
-        // Assert
-        assertEquals(request.getUserId(), result.getUserId());
-        assertEquals(request.getPassword(), result.getPassword());
-    }
-
-    // -------------------------------------------------------------------------------------
-
-    @Test
     void shouldHaveCorrectFieldsForIssueTokensRequest() {
         // Act
         List<String> fields = IssueTokensRequest.getDescriptor()
