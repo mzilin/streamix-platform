@@ -130,25 +130,33 @@ class RegistrationServiceImplTest {
 
         // Assert
         assertEquals(MESSAGE, response.message());
-        var order = inOrder(passwordEncoder, transactionManager, userService, kafkaOutboxService, passwordService,
-                verificationTokenRepository, rabbitMqOutboxService);
+        var order = inOrder(
+                passwordEncoder,
+                transactionManager,
+                userService,
+                kafkaOutboxService,
+                passwordService,
+                verificationTokenRepository,
+                rabbitMqOutboxService);
         order.verify(passwordEncoder).encode(PASSWORD);
         order.verify(transactionManager).getTransaction(any());
         order.verify(userService).createUser(internalRequest.capture());
         order.verify(kafkaOutboxService).save(eq(userId), eq("UserRegistered"), eq(TOPIC), any(UserRegistered.class));
         order.verify(passwordService).setupPassword(userId, PASSWORD_HASH);
-        order.verify(verificationTokenRepository).upsert(
-                userId,
-                TokenHasher.hash(RAW_TOKEN),
-                ENCRYPTED_FIRST_NAME,
-                ENCRYPTED_EMAIL,
-                now.plus(Duration.ofHours(24)));
-        order.verify(rabbitMqOutboxService).save(
-                userId,
-                VerificationEmailRequested.EVENT_TYPE,
-                EXCHANGE,
-                ROUTING_KEY,
-                new VerificationEmailRequested(userId, ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL, ENCRYPTED_TOKEN));
+        order.verify(verificationTokenRepository)
+                .upsert(
+                        userId,
+                        TokenHasher.hash(RAW_TOKEN),
+                        ENCRYPTED_FIRST_NAME,
+                        ENCRYPTED_EMAIL,
+                        now.plus(Duration.ofHours(24)));
+        order.verify(rabbitMqOutboxService)
+                .save(
+                        userId,
+                        VerificationEmailRequested.EVENT_TYPE,
+                        EXCHANGE,
+                        ROUTING_KEY,
+                        new VerificationEmailRequested(userId, ENCRYPTED_FIRST_NAME, ENCRYPTED_EMAIL, ENCRYPTED_TOKEN));
         order.verify(transactionManager).commit(transactionStatus);
         var submitted = internalRequest.getValue();
         assertNotNull(submitted.registrationId());
@@ -168,8 +176,14 @@ class RegistrationServiceImplTest {
 
         // Assert
         assertEquals(MESSAGE, response.message());
-        verifyNoInteractions(passwordEncoder, transactionManager, userService, passwordService,
-                verificationTokenRepository, kafkaOutboxService, rabbitMqOutboxService);
+        verifyNoInteractions(
+                passwordEncoder,
+                transactionManager,
+                userService,
+                passwordService,
+                verificationTokenRepository,
+                kafkaOutboxService,
+                rabbitMqOutboxService);
     }
 
     @Test
@@ -197,8 +211,15 @@ class RegistrationServiceImplTest {
         // Arrange
         UUID registrationId = UUID.randomUUID();
         var internalRequest = new InternalRegistrationRequest(registrationId, FIRST_NAME, LAST_NAME, EMAIL, COUNTRY);
-        var user = new User(userId, registrationId, ENCRYPTED_FIRST_NAME, "encrypted-last-name",
-                ENCRYPTED_EMAIL, EMAIL_HASH, COUNTRY, now);
+        var user = new User(
+            userId,
+            registrationId,
+            ENCRYPTED_FIRST_NAME,
+            "encrypted-last-name",
+            ENCRYPTED_EMAIL,
+            EMAIL_HASH,
+            COUNTRY,
+            now);
         when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
         when(userRepository.findByRegistrationId(registrationId)).thenReturn(Optional.of(user));
 
@@ -208,7 +229,11 @@ class RegistrationServiceImplTest {
         // Assert
         assertEquals(userId, result.response().userId());
         assertFalse(result.created());
-        verifyNoInteractions(userService, passwordService, verificationTokenRepository, kafkaOutboxService,
+        verifyNoInteractions(
+                userService,
+                passwordService,
+                verificationTokenRepository,
+                kafkaOutboxService,
                 rabbitMqOutboxService);
     }
 
