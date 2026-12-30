@@ -26,8 +26,8 @@ public final class KafkaConsumerInterceptor implements RecordInterceptor<Object,
     @Override
     @NonNull
     public ConsumerRecord<Object, Object> intercept(
-            @NonNull ConsumerRecord<Object, Object> record,
-            @NonNull Consumer<Object, Object> consumer
+        @NonNull ConsumerRecord<Object, Object> record,
+        @NonNull Consumer<Object, Object> consumer
     ) {
         previousContextHolder.set(MDC.getCopyOfContextMap());
 
@@ -50,9 +50,9 @@ public final class KafkaConsumerInterceptor implements RecordInterceptor<Object,
 
     @Override
     public void failure(
-            @NonNull ConsumerRecord<Object, Object> record,
-            @NonNull Exception exception,
-            @NonNull Consumer<Object, Object> consumer
+        @NonNull ConsumerRecord<Object, Object> record,
+        @NonNull Exception exception,
+        @NonNull Consumer<Object, Object> consumer
     ) {
         restoreContext();
     }

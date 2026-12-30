@@ -41,8 +41,8 @@ public class PasswordController {
 
     @PutMapping
     public ResponseEntity<Void> updatePassword(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @Valid @RequestBody PasswordUpdateRequest request
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @Valid @RequestBody PasswordUpdateRequest request
     ) {
         passwordService.updatePassword(userId, request);
         return ResponseEntity.noContent().build();

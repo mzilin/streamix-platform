@@ -36,9 +36,9 @@ public class StreamixSecurityAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(SecurityFilterChain.class)
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            HttpApiKeyFilter httpApiKeyFilter,
-            RoleAuthenticationFilter roleAuthenticationFilter
+        HttpSecurity http,
+        HttpApiKeyFilter httpApiKeyFilter,
+        RoleAuthenticationFilter roleAuthenticationFilter
     ) throws Exception {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -39,7 +39,7 @@ public class StreamixKafkaListenerAutoConfiguration {
     @ConditionalOnMissingBean(name = "dltKafkaTemplate")
     @SuppressWarnings({"unchecked", "rawtypes"})
     public KafkaTemplate<Object, byte[]> dltKafkaTemplate(
-            @Qualifier("kafkaTemplate") KafkaTemplate<Object, Object> kafkaTemplate
+        @Qualifier("kafkaTemplate") KafkaTemplate<Object, Object> kafkaTemplate
     ) {
         ProducerFactory<Object, byte[]> dltProducerFactory = (ProducerFactory<Object, byte[]>) ((ProducerFactory) kafkaTemplate
                 .getProducerFactory()).copyWithConfigurationOverride(
@@ -51,8 +51,8 @@ public class StreamixKafkaListenerAutoConfiguration {
     @ConditionalOnBean(name = {"kafkaTemplate", "dltKafkaTemplate"})
     @ConditionalOnMissingBean(DefaultErrorHandler.class)
     public DefaultErrorHandler kafkaErrorHandler(
-            @Qualifier("kafkaTemplate") KafkaTemplate<Object, Object> kafkaTemplate,
-            @Qualifier("dltKafkaTemplate") KafkaTemplate<Object, byte[]> dltKafkaTemplate
+        @Qualifier("kafkaTemplate") KafkaTemplate<Object, Object> kafkaTemplate,
+        @Qualifier("dltKafkaTemplate") KafkaTemplate<Object, byte[]> dltKafkaTemplate
     ) {
         Map<Class<?>, KafkaOperations<?, ?>> templates = new LinkedHashMap<>();
         templates.put(byte[].class, dltKafkaTemplate);
@@ -77,10 +77,10 @@ public class StreamixKafkaListenerAutoConfiguration {
     @ConditionalOnBean({DefaultErrorHandler.class, ConsumerFactory.class})
     @ConditionalOnMissingBean(ConcurrentKafkaListenerContainerFactory.class)
     public ConcurrentKafkaListenerContainerFactory<Object, Object> kafkaListenerContainerFactory(
-            ConsumerFactory<Object, Object> consumerFactory,
-            ObjectProvider<ConcurrentKafkaListenerContainerFactoryConfigurer> configurerProvider,
-            DefaultErrorHandler kafkaErrorHandler,
-            ObjectProvider<RecordInterceptor<Object, Object>> recordInterceptor
+        ConsumerFactory<Object, Object> consumerFactory,
+        ObjectProvider<ConcurrentKafkaListenerContainerFactoryConfigurer> configurerProvider,
+        DefaultErrorHandler kafkaErrorHandler,
+        ObjectProvider<RecordInterceptor<Object, Object>> recordInterceptor
     ) {
         ConcurrentKafkaListenerContainerFactory<Object, Object> factory = new ConcurrentKafkaListenerContainerFactory<>();
         ConcurrentKafkaListenerContainerFactoryConfigurer configurer = configurerProvider.getIfAvailable();

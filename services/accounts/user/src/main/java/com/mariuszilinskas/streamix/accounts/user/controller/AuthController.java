@@ -21,8 +21,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<Void> authenticateUser(
-            @Valid @RequestBody LoginRequest request,
-            HttpServletResponse response
+        @Valid @RequestBody LoginRequest request,
+        HttpServletResponse response
     ) {
         authService.authenticateUser(request, response);
         return ResponseEntity.ok().build();

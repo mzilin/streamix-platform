@@ -28,8 +28,8 @@ public class AvatarAdminController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Avatar> createAvatar(
-            @RequestPart("avatarName") String avatarName,
-            @RequestPart("file") MultipartFile file
+        @RequestPart("avatarName") String avatarName,
+        @RequestPart("file") MultipartFile file
     ) throws IOException {
         CreateAvatarRequest request = new CreateAvatarRequest(avatarName, file);
         Avatar response = avatarService.createAvatar(request);
@@ -38,9 +38,9 @@ public class AvatarAdminController {
 
     @PutMapping(value = "/{avatarId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Avatar> updateAvatar(
-            @PathVariable UUID avatarId,
-            @RequestPart("avatarName") String avatarName,
-            @RequestPart(value = "file", required = false) MultipartFile file
+        @PathVariable UUID avatarId,
+        @RequestPart("avatarName") String avatarName,
+        @RequestPart(value = "file", required = false) MultipartFile file
     ) throws IOException {
         UpdateAvatarRequest request = new UpdateAvatarRequest(avatarName, file);
         Avatar response = avatarService.updateAvatar(avatarId, request);

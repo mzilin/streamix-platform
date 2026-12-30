@@ -54,12 +54,12 @@ class RabbitMqOutboxServiceTest {
 
         @Override
         protected TestOutboxEvent createRabbitMqEvent(
-                UUID aggregateId,
-                String eventType,
-                String exchangeName,
-                String routingKey,
-                JsonNode payload,
-                Instant createdAt
+            UUID aggregateId,
+            String eventType,
+            String exchangeName,
+            String routingKey,
+            JsonNode payload,
+            Instant createdAt
         ) {
             return new TestOutboxEvent(aggregateId, eventType, exchangeName, routingKey, payload, createdAt);
         }

@@ -22,8 +22,8 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
             WHERE t.tokenHash = :tokenHash AND t.expiresAt > :now
             """)
     Optional<VerificationEmailSnapshot> findUnexpiredEmail(
-            @Param("tokenHash") String tokenHash,
-            @Param("now") Instant now
+        @Param("tokenHash") String tokenHash,
+        @Param("now") Instant now
     );
 
     /**
@@ -54,11 +54,11 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
                 created_at = NOW()
             """, nativeQuery = true)
     void upsert(
-            @Param("userId") UUID userId,
-            @Param("tokenHash") String tokenHash,
-            @Param("encryptedFirstName") String encryptedFirstName,
-            @Param("encryptedEmail") String encryptedEmail,
-            @Param("expiresAt") Instant expiresAt
+        @Param("userId") UUID userId,
+        @Param("tokenHash") String tokenHash,
+        @Param("encryptedFirstName") String encryptedFirstName,
+        @Param("encryptedEmail") String encryptedEmail,
+        @Param("expiresAt") Instant expiresAt
     );
 
     interface VerificationEmailSnapshot {

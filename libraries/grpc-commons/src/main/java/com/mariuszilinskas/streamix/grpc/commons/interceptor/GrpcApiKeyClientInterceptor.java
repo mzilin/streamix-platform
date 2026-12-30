@@ -26,9 +26,9 @@ public final class GrpcApiKeyClientInterceptor implements ClientInterceptor {
 
     @Override
     public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(
-            MethodDescriptor<ReqT, RespT> method,
-            CallOptions callOptions,
-            Channel next
+        MethodDescriptor<ReqT, RespT> method,
+        CallOptions callOptions,
+        Channel next
     ) {
         var call = next.newCall(method, callOptions);
         return new ForwardingClientCall.SimpleForwardingClientCall<>(call) {

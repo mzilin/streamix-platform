@@ -82,7 +82,7 @@ public class TokenGrpcService extends TokenServiceGrpc.TokenServiceImplBase {
     }
 
     private static UserAuthority toJavaAuthority(
-            com.mariuszilinskas.streamix.contracts.grpc.user.UserAuthority authority
+        com.mariuszilinskas.streamix.contracts.grpc.user.UserAuthority authority
     ) {
         return switch (authority) {
             case USER_AUTHORITY_MANAGE_SETTINGS -> UserAuthority.MANAGE_SETTINGS;

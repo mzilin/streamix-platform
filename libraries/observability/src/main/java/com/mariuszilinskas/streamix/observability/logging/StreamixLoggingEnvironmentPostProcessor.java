@@ -16,8 +16,8 @@ public class StreamixLoggingEnvironmentPostProcessor implements EnvironmentPostP
     @Override
 
     public void postProcessEnvironment(
-            @NonNull ConfigurableEnvironment environment,
-            @NonNull SpringApplication application
+        @NonNull ConfigurableEnvironment environment,
+        @NonNull SpringApplication application
     ) {
         if (!environment.getPropertySources().contains(PROPERTY_SOURCE_NAME)) {
             environment.getPropertySources()

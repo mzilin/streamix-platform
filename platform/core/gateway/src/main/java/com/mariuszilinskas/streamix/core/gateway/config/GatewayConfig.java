@@ -63,9 +63,9 @@ public class GatewayConfig {
     }
 
     private GatewayFilterSpec applyServiceFilters(
-            GatewayFilterSpec filters,
-            String pathPattern,
-            StreamixService target
+        GatewayFilterSpec filters,
+        String pathPattern,
+        StreamixService target
     ) {
         return filters.rewritePath(pathPattern, "/${segment}")
                 .filter(serviceCredentials(target))

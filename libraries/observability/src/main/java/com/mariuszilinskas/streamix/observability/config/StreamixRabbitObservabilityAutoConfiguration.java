@@ -31,8 +31,8 @@ public class StreamixRabbitObservabilityAutoConfiguration {
 
     @Bean
     public SmartInitializingSingleton rabbitProducerPostProcessorRegistrar(
-            ObjectProvider<RabbitTemplate> rabbitTemplates,
-            RabbitMqProducerPostProcessor postProcessor
+        ObjectProvider<RabbitTemplate> rabbitTemplates,
+        RabbitMqProducerPostProcessor postProcessor
     ) {
         return () -> rabbitTemplates.forEach(template -> template.addBeforePublishPostProcessors(postProcessor));
     }

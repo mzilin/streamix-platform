@@ -29,9 +29,9 @@ public class SessionController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logoutUser(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            HttpServletRequest request,
-            HttpServletResponse response
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        HttpServletRequest request,
+        HttpServletResponse response
     ) {
         sessionService.logoutUser(request, response, userId);
         return ResponseEntity.noContent().build();

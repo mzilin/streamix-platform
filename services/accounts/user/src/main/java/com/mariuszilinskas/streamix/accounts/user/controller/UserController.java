@@ -33,8 +33,8 @@ public class UserController {
 
     @PutMapping
     public ResponseEntity<UserResponse> updateUser(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @Valid @RequestBody UpdateUserRequest request
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @Valid @RequestBody UpdateUserRequest request
     ) {
         UserResponse response = userService.updateUser(userId, request);
         return ResponseEntity.ok(response);
@@ -42,8 +42,8 @@ public class UserController {
 
     @PutMapping("/email")
     public ResponseEntity<UpdateEmailResponse> updateUserEmail(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @Valid @RequestBody UpdateEmailRequest request
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @Valid @RequestBody UpdateEmailRequest request
     ) {
         UpdateEmailResponse response = userService.updateUserEmail(userId, request);
         return ResponseEntity.ok(response);
@@ -51,8 +51,8 @@ public class UserController {
 
     @DeleteMapping
     public ResponseEntity<Void> requestDeletion(
-            @RequestHeader(USER_ID_HEADER) UUID userId,
-            @Valid @RequestBody AccountDeletionRequest request
+        @RequestHeader(USER_ID_HEADER) UUID userId,
+        @Valid @RequestBody AccountDeletionRequest request
     ) {
         userService.requestDeletion(userId, request);
         return ResponseEntity.accepted().build();

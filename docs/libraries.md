@@ -291,7 +291,9 @@ Declare the service's own policy and stub beans in its configuration.
 @Bean
 GrpcAccessPolicy grpcAccessPolicy() {
     return GrpcAccessPolicy.builder()
-            .allow(UserServiceGrpc.getGetAuthDetailsByUserIdMethod(), StreamixService.ACCOUNTS_SESSION)
+            .allow(
+                    UserServiceGrpc.getGetAuthDetailsByUserIdMethod(),
+                    StreamixService.ACCOUNTS_SESSION)
             .build();
 }
 
@@ -535,13 +537,13 @@ public class MyOutboxService extends KafkaOutboxService<OutboxEvent> {
 
     @Override
     protected OutboxEvent createKafkaEvent(
-            UUID aggregateId,
-            String eventType,
-            String topic,
-            byte[] payloadBytes,
-            JsonNode payloadJson,
-            Integer schemaId,
-            Instant createdAt
+        UUID aggregateId,
+        String eventType,
+        String topic,
+        byte[] payloadBytes,
+        JsonNode payloadJson,
+        Integer schemaId,
+        Instant createdAt
     ) {
         return new OutboxEvent(
             aggregateId,
@@ -619,12 +621,12 @@ public class MyOutboxService extends RabbitMqOutboxService<OutboxEvent> {
 
     @Override
     protected OutboxEvent createRabbitMqEvent(
-            UUID aggregateId,
-            String eventType,
-            String exchangeName,
-            String routingKey,
-            JsonNode payload,
-            Instant createdAt
+        UUID aggregateId,
+        String eventType,
+        String exchangeName,
+        String routingKey,
+        JsonNode payload,
+        Instant createdAt
     ) {
         return new OutboxEvent(
             aggregateId,

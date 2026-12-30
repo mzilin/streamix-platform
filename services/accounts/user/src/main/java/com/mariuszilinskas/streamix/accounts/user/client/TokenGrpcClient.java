@@ -48,7 +48,7 @@ public class TokenGrpcClient {
     }
 
     private static UserAuthority toProtoAuthority(
-            com.mariuszilinskas.streamix.accounts.user.model.UserAuthority authority
+        com.mariuszilinskas.streamix.accounts.user.model.UserAuthority authority
     ) {
         return switch (authority) {
             case MANAGE_SETTINGS -> UserAuthority.USER_AUTHORITY_MANAGE_SETTINGS;

@@ -35,8 +35,8 @@ public class StreamixOutboxRabbitAutoConfiguration {
     @ConditionalOnBean(name = "outboxRabbitTemplate")
     @ConditionalOnMissingBean(RabbitMqOutboxPublisher.class)
     public RabbitMqOutboxPublisher rabbitMqOutboxPublisher(
-            @Qualifier("outboxRabbitTemplate") RabbitTemplate outboxRabbitTemplate,
-            OutboxRelayRabbitMqProperties properties
+        @Qualifier("outboxRabbitTemplate") RabbitTemplate outboxRabbitTemplate,
+        OutboxRelayRabbitMqProperties properties
     ) {
         return new RabbitMqOutboxPublisher(outboxRabbitTemplate, properties.confirmTimeoutMs());
     }

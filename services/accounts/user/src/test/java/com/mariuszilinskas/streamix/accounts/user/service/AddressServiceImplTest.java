@@ -387,15 +387,15 @@ public class AddressServiceImplTest {
     }
 
     private Address createAddress(
-            UUID id,
-            UUID userId,
-            AddressType addressType,
-            String encryptedStreet1,
-            String encryptedStreet2,
-            String encryptedCity,
-            String county,
-            String country,
-            String encryptedPostcode
+        UUID id,
+        UUID userId,
+        AddressType addressType,
+        String encryptedStreet1,
+        String encryptedStreet2,
+        String encryptedCity,
+        String county,
+        String country,
+        String encryptedPostcode
     ) {
         return new Address(
             id,
