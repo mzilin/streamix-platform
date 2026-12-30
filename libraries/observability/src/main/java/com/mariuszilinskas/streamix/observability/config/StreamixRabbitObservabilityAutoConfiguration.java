@@ -3,9 +3,9 @@ package com.mariuszilinskas.streamix.observability.config;
 import com.mariuszilinskas.streamix.observability.rabbitmq.RabbitMqConsumerInterceptor;
 import com.mariuszilinskas.streamix.observability.rabbitmq.RabbitMqProducerPostProcessor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -30,12 +30,11 @@ public class StreamixRabbitObservabilityAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean(RabbitTemplate.class)
     public SmartInitializingSingleton rabbitProducerPostProcessorRegistrar(
-            RabbitTemplate rabbitTemplate,
+            ObjectProvider<RabbitTemplate> rabbitTemplates,
             RabbitMqProducerPostProcessor postProcessor
     ) {
-        return () -> rabbitTemplate.addBeforePublishPostProcessors(postProcessor);
+        return () -> rabbitTemplates.forEach(template -> template.addBeforePublishPostProcessors(postProcessor));
     }
 
 }
