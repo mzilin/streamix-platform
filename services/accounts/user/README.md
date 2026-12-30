@@ -14,9 +14,7 @@ User owns account records, passwords, email verification and password reset toke
 
 ### REST
 
-Registration, email verification and deletion are available through `/api/v1/accounts`. Login and password operations
-are available through `/api/v1/auth`. Gateway mounts the paths below under `/api/v1/users`. Self-service operations use
-the trusted user ID supplied by Gateway.
+Registration, email verification and deletion are available through `/api/v1/accounts`. Login and password operations are available through `/api/v1/auth`. Gateway mounts the paths below under `/api/v1/users`. Self-service operations use the trusted user ID supplied by Gateway.
 
 | Method | Path | Operation |
 | --- | --- | --- |
