@@ -18,7 +18,6 @@ register_schema() {
 echo "Registering Avro schemas..."
 
 register_schema "streamix.user.registered-value"         "$SCHEMAS_DIR/UserRegistered.avsc"
-register_schema "streamix.user.email.verified-value"     "$SCHEMAS_DIR/UserEmailVerified.avsc"
 register_schema "streamix.user.deletion.requested-value" "$SCHEMAS_DIR/UserDeletionRequested.avsc"
 register_schema "streamix.user.deleted-value"            "$SCHEMAS_DIR/UserDeleted.avsc"
 

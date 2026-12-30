@@ -24,9 +24,6 @@ echo "Creating Kafka topics..."
 create_topic "streamix.user.registered" 1 86400000
 create_topic "streamix.user.registered.dlt" 1 86400000
 
-create_topic "streamix.user.email.verified" 1 86400000
-create_topic "streamix.user.email.verified.dlt" 1 86400000
-
 create_topic "streamix.user.deletion.requested" 1 86400000
 create_topic "streamix.user.deletion.requested.dlt" 1 86400000
 
