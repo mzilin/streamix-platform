@@ -17,7 +17,6 @@ import com.mariuszilinskas.streamix.accounts.user.repository.UserRepository;
 import com.mariuszilinskas.streamix.accounts.user.repository.VerificationTokenRepository;
 import com.mariuszilinskas.streamix.accounts.user.util.TokenHasher;
 import com.mariuszilinskas.streamix.contracts.kafka.user.UserRegistered;
-import com.mariuszilinskas.streamix.contracts.rabbitmq.email.VerificationEmailRequested;
 import com.mariuszilinskas.streamix.contracts.rabbitmq.email.WelcomeEmailRequested;
 import com.mariuszilinskas.streamix.cryptography.service.DeterministicHashService;
 import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
@@ -30,7 +29,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -40,7 +38,6 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class RegistrationServiceImpl implements RegistrationService {
 
-    private static final Duration VERIFICATION_TOKEN_TTL = Duration.ofHours(24);
     private static final Pattern VERIFICATION_TOKEN_PATTERN = Pattern.compile("[0-9a-f]{64}");
     private static final RegistrationResponse RESPONSE = new RegistrationResponse(
         "Registration initiated. Check your email.");
@@ -55,7 +52,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final KafkaProperties kafkaProperties;
     private final PasswordEncoder passwordEncoder;
     private final PasswordService passwordService;
-    private final TokenGenerationService tokenGenerationService;
+    private final VerificationEmailService verificationEmailService;
     private final VerificationTokenRepository verificationTokenRepository;
     private final RabbitMqOutboxService<OutboxEvent> rabbitMqOutboxService;
     private final RabbitMqProperties rabbitMqProperties;
@@ -96,25 +93,28 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
 
         String tokenHash = TokenHasher.hash(rawToken);
-        String encryptedEmail = verificationTokenRepository.findUnexpiredEncryptedEmail(tokenHash, clock.instant())
+        var snapshot = verificationTokenRepository.findUnexpiredEmail(tokenHash, clock.instant())
                 .orElseThrow(VerificationTokenValidationException::new);
+        UUID userId = snapshot.getUserId();
+        String encryptedEmail = snapshot.getEncryptedEmail();
 
         // Decrypt before locking the token because the cryptography provider may call KMS.
         String emailHash = deterministicHashService.hash(fieldEncryptionService.decrypt(encryptedEmail));
-        transactions.executeWithoutResult(status -> confirmEmail(tokenHash, encryptedEmail, emailHash));
+        transactions.executeWithoutResult(status -> confirmEmail(userId, tokenHash, encryptedEmail, emailHash));
     }
 
-    private void confirmEmail(String tokenHash, String encryptedEmail, String emailHash) {
+    private void confirmEmail(UUID userId, String tokenHash, String encryptedEmail, String emailHash) {
+        // Email changes flush the user before rotating the token. Use the same lock order here.
+        User user = userRepository.findByIdForUpdate(userId).orElseThrow(VerificationTokenValidationException::new);
         VerificationToken token = verificationTokenRepository.findByTokenHash(tokenHash)
                 .orElseThrow(VerificationTokenValidationException::new);
 
         Instant now = clock.instant();
-        if (token.isExpired(now) || !encryptedEmail.equals(token.getEncryptedEmail())) {
+        if (token.isExpired(now) || !userId.equals(token.getUserId())
+                || !encryptedEmail.equals(token.getEncryptedEmail())) {
             throw new VerificationTokenValidationException();
         }
 
-        UUID userId = token.getUserId();
-        User user = userRepository.findById(userId).orElseThrow(VerificationTokenValidationException::new);
         if (user.isEmailVerified() || !emailHash.equals(user.getEmailHash())) {
             throw new VerificationTokenValidationException();
         }
@@ -159,27 +159,9 @@ public class RegistrationServiceImpl implements RegistrationService {
         UUID userId = result.response().userId();
         passwordService.setupPassword(userId, passwordHash);
 
-        String rawToken = tokenGenerationService.generateToken();
         String encryptedFirstName = fieldEncryptionService.encrypt(request.firstName());
         String encryptedEmail = fieldEncryptionService.encrypt(request.email());
-        verificationTokenRepository.upsert(
-                userId,
-                TokenHasher.hash(rawToken),
-                encryptedFirstName,
-                encryptedEmail,
-                clock.instant().plus(VERIFICATION_TOKEN_TTL));
-
-        var verificationEmail = new VerificationEmailRequested(
-            userId,
-            encryptedFirstName,
-            encryptedEmail,
-            fieldEncryptionService.encrypt(rawToken));
-        rabbitMqOutboxService.save(
-                userId,
-                VerificationEmailRequested.EVENT_TYPE,
-                rabbitMqProperties.exchange(),
-                rabbitMqProperties.routingKeys().platformEmails(),
-                verificationEmail);
+        verificationEmailService.enqueue(userId, encryptedFirstName, encryptedEmail);
         return result;
     }
 

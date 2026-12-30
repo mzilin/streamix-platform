@@ -1,6 +1,5 @@
 package com.mariuszilinskas.streamix.accounts.user.config;
 
-import com.mariuszilinskas.streamix.contracts.grpc.auth.PasswordServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.auth.TokenServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.user.RegistrationServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserServiceGrpc;
@@ -23,11 +22,6 @@ public class GrpcConfig {
                 .allow(UserServiceGrpc.getGetUserMethod(), AUTH_IDENTITY, ACCOUNTS_SESSION)
                 .allow(RegistrationServiceGrpc.getRegisterUserMethod(), AUTH_IDENTITY)
                 .build();
-    }
-
-    @Bean
-    PasswordServiceGrpc.PasswordServiceBlockingStub passwordServiceStub(StreamixGrpcChannelFactory channels) {
-        return PasswordServiceGrpc.newBlockingStub(channels.get(AUTH_IDENTITY));
     }
 
     @Bean

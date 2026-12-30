@@ -1,13 +1,15 @@
 
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.accounts.user.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.accounts.user.dto.AuthDetailsResponse;
+import com.mariuszilinskas.streamix.accounts.user.dto.PasswordVerificationRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateEmailResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.UpdateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.dto.UserResponse;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
+import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.accounts.user.mapper.UserMapper;
 import com.mariuszilinskas.streamix.accounts.user.model.User;
@@ -17,8 +19,10 @@ import com.mariuszilinskas.streamix.cryptography.service.FieldEncryptionService;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -31,11 +35,13 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final PasswordGrpcClient passwordGrpcClient;
+    private final PasswordService passwordService;
     private final FieldEncryptionService encryptionService;
     private final DeterministicHashService deterministicHashService;
     private final UserMapper userMapper;
     private final Clock clock;
+    private final VerificationEmailService verificationEmailService;
+    private final TransactionTemplate transactions;
 
     @Override
     @Transactional
@@ -91,22 +97,40 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public UpdateEmailResponse updateUserEmail(UUID userId, UpdateEmailRequest request) {
         log.info("Updating user email [userId: '{}']", userId);
 
-        passwordGrpcClient.verifyPassword(userId, request.password());
-        User user = findUserById(userId);
+        try {
+            passwordService.verifyPassword(new PasswordVerificationRequest(userId, request.password()));
+        } catch (CredentialsValidationException ex) {
+            throw new PasswordValidationException();
+        }
 
         String emailHash = hashEmail(request.email());
+        try {
+            return transactions.execute(status -> changeEmail(userId, request.email(), emailHash));
+        } catch (DataIntegrityViolationException ex) {
+            // Check for a competing claim after the update transaction has rolled back.
+            if (userRepository.existsByEmailHash(emailHash)) {
+                throw new RegistrationConflictException();
+            }
+            throw ex;
+        }
+    }
 
-        if (!user.getEmailHash().equals(emailHash) && userRepository.existsByEmailHash(emailHash)) {
+    private UpdateEmailResponse changeEmail(UUID userId, String email, String emailHash) {
+        User user = findUserById(userId);
+        if (user.getEmailHash().equals(emailHash)) {
+            return userMapper.toUpdateEmailResponse(user);
+        }
+        if (userRepository.existsByEmailHash(emailHash)) {
             throw new RegistrationConflictException();
         }
 
-        user.changeEmail(encrypt(request.email()), emailHash, clock.instant());
-
-        return userMapper.toUpdateEmailResponse(user);
+        user.changeEmail(encrypt(email), emailHash, clock.instant());
+        var response = userMapper.toUpdateEmailResponse(user);
+        verificationEmailService.enqueue(userId, user.getEncryptedFirstName(), user.getEncryptedEmail());
+        return response;
     }
 
     @Override

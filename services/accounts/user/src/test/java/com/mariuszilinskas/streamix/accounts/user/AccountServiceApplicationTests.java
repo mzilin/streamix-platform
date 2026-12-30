@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.accounts.user;
 
-import com.mariuszilinskas.streamix.accounts.user.client.PasswordGrpcClient;
+import com.mariuszilinskas.streamix.accounts.user.client.TokenGrpcClient;
 import com.mariuszilinskas.streamix.accounts.user.config.GrpcConfig;
 import com.mariuszilinskas.streamix.accounts.user.config.OutboxRelayConfig;
 import com.mariuszilinskas.streamix.accounts.user.consumer.KafkaConsumer;
@@ -22,7 +22,7 @@ import com.mariuszilinskas.streamix.accounts.user.service.TokenGenerationService
 import com.mariuszilinskas.streamix.accounts.user.service.UserRabbitMqOutboxService;
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.accounts.user.service.admin.UserAdminService;
-import com.mariuszilinskas.streamix.contracts.grpc.auth.PasswordServiceGrpc;
+import com.mariuszilinskas.streamix.contracts.grpc.auth.TokenServiceGrpc;
 import com.mariuszilinskas.streamix.grpc.commons.client.StreamixGrpcChannelFactory;
 import com.mariuszilinskas.streamix.messaging.rabbitmq.RabbitMqOutboxPublisher;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import static com.mariuszilinskas.streamix.catalog.StreamixService.AUTH_IDENTITY;
+import static com.mariuszilinskas.streamix.catalog.StreamixService.ACCOUNTS_SESSION;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -78,7 +78,7 @@ class AccountServiceApplicationTests {
                 () -> context.getBean(UserController.class),
                 () -> context.getBean(RegistrationGrpcService.class),
                 () -> context.getBean(UserGrpcService.class),
-                () -> context.getBean(PasswordGrpcClient.class),
+                () -> context.getBean(TokenGrpcClient.class),
                 () -> context.getBean(AccountOutboxService.class),
                 () -> context.getBean(UserRabbitMqOutboxService.class),
                 () -> context.getBean(RabbitMqOutboxPublisher.class),
@@ -86,13 +86,13 @@ class AccountServiceApplicationTests {
     }
 
     @Test
-    void wiresIdentityStubWithTheSharedChannel() {
+    void wiresSessionStubWithTheSharedChannel() {
         // Arrange
         var channels = context.getBean(StreamixGrpcChannelFactory.class);
-        var passwords = context.getBean(PasswordServiceGrpc.PasswordServiceBlockingStub.class);
+        var tokens = context.getBean(TokenServiceGrpc.TokenServiceBlockingStub.class);
 
         // Act & Assert
-        assertSame(channels.get(AUTH_IDENTITY), passwords.getChannel());
+        assertSame(channels.get(ACCOUNTS_SESSION), tokens.getChannel());
     }
 
     @Test

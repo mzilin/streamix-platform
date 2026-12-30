@@ -1,8 +1,8 @@
 package com.mariuszilinskas.streamix.accounts.user.service;
 
-import com.mariuszilinskas.streamix.accounts.user.client.PasswordGrpcClient;
 import com.mariuszilinskas.streamix.accounts.user.dto.*;
 import com.mariuszilinskas.streamix.accounts.user.dto.request.InternalRegistrationRequest;
+import com.mariuszilinskas.streamix.accounts.user.exception.CredentialsValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.PasswordValidationException;
 import com.mariuszilinskas.streamix.accounts.user.exception.RegistrationConflictException;
 import com.mariuszilinskas.streamix.accounts.user.mapper.UserMapper;
@@ -18,6 +18,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -36,7 +41,16 @@ public class UserServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
-    private PasswordGrpcClient passwordGrpcClient;
+    private PasswordService passwordService;
+
+    @Mock
+    private VerificationEmailService verificationEmailService;
+
+    @Mock
+    private PlatformTransactionManager transactionManager;
+
+    @Mock
+    private TransactionStatus transactionStatus;
 
     @Mock
     private FieldEncryptionService encryptionService;
@@ -75,11 +89,13 @@ public class UserServiceImplTest {
 
         userService = new UserServiceImpl(
             userRepository,
-            passwordGrpcClient,
+            passwordService,
             encryptionService,
             deterministicHashService,
             new UserMapper(encryptionService),
-            Clock.fixed(updatedAt, ZoneOffset.UTC));
+            Clock.fixed(updatedAt, ZoneOffset.UTC),
+            verificationEmailService,
+            new TransactionTemplate(transactionManager));
     }
 
     @Test
@@ -200,6 +216,7 @@ public class UserServiceImplTest {
     @Test
     void testUpdateUserEmail_Success() {
         // Arrange
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
         String password = "Password1!";
         String newEmail = "new_email@example.com";
         String newEmailHash = "new-email-hash";
@@ -223,11 +240,16 @@ public class UserServiceImplTest {
         assertFalse(response.isEmailVerified());
 
         verify(userRepository, times(1)).findById(userId);
-        verify(passwordGrpcClient, times(1)).verifyPassword(userId, password);
+        var order = inOrder(passwordService, transactionManager, verificationEmailService);
+        order.verify(passwordService).verifyPassword(new PasswordVerificationRequest(userId, password));
+        order.verify(transactionManager).getTransaction(any());
+        order.verify(verificationEmailService).enqueue(userId, "enc:John", "enc:" + newEmail);
+        order.verify(transactionManager).commit(transactionStatus);
         verify(userRepository, times(1)).existsByEmailHash(newEmailHash);
 
         assertEquals("enc:" + newEmail, user.getEncryptedEmail());
         assertEquals(newEmailHash, user.getEmailHash());
+        assertEquals(UserStatus.PENDING, user.getStatus());
     }
 
     @Test
@@ -238,14 +260,15 @@ public class UserServiceImplTest {
 
         var emailRequest = new UpdateEmailRequest(newEmail, password);
 
-        doThrow(new PasswordValidationException()).when(passwordGrpcClient).verifyPassword(userId, password);
+        var verification = new PasswordVerificationRequest(userId, password);
+        doThrow(new CredentialsValidationException()).when(passwordService).verifyPassword(verification);
 
         // Act & Assert
         assertThrows(PasswordValidationException.class, () -> userService.updateUserEmail(userId, emailRequest));
 
         // Assert
-        verify(passwordGrpcClient, times(1)).verifyPassword(userId, password);
-        verifyNoInteractions(userRepository);
+        verify(passwordService).verifyPassword(verification);
+        verifyNoInteractions(userRepository, transactionManager, verificationEmailService);
         assertEquals("enc:" + email, user.getEncryptedEmail());
     }
 
@@ -256,13 +279,15 @@ public class UserServiceImplTest {
         String newEmail = "new_email@example.com";
         var emailRequest = new UpdateEmailRequest(newEmail, "Password1!");
 
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(deterministicHashService.hash(newEmail)).thenReturn("new-email-hash");
         when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> userService.updateUserEmail(nonExistentId, emailRequest));
 
         // Assert
-        verify(passwordGrpcClient).verifyPassword(nonExistentId, emailRequest.password());
+        verify(passwordService).verifyPassword(new PasswordVerificationRequest(nonExistentId, emailRequest.password()));
         verify(userRepository, times(1)).findById(nonExistentId);
         verify(userRepository, never()).existsByEmailHash(anyString());
         verify(userRepository, never()).save(any(User.class));
@@ -277,6 +302,7 @@ public class UserServiceImplTest {
 
         var emailRequest = new UpdateEmailRequest(newEmail, password);
 
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(deterministicHashService.hash(newEmail)).thenReturn(newEmailHash);
         when(userRepository.existsByEmailHash(newEmailHash)).thenReturn(true);
@@ -286,10 +312,91 @@ public class UserServiceImplTest {
 
         // Assert
         verify(userRepository, times(1)).findById(userId);
-        verify(passwordGrpcClient, times(1)).verifyPassword(userId, password);
+        verify(passwordService).verifyPassword(new PasswordVerificationRequest(userId, password));
         verify(userRepository, times(1)).existsByEmailHash(newEmailHash);
+        verifyNoInteractions(verificationEmailService);
         assertEquals(emailHash, user.getEmailHash());
         assertEquals("enc:" + email, user.getEncryptedEmail());
+    }
+
+    @Test
+    void keepsVerificationWhenTheAddressIsUnchanged() {
+        // Arrange
+        user.verifyEmail(createdAt);
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(deterministicHashService.hash(email)).thenReturn(emailHash);
+        stubDecryption();
+
+        // Act
+        var response = userService.updateUserEmail(userId, new UpdateEmailRequest(email, "Password1!"));
+
+        // Assert
+        assertTrue(response.isEmailVerified());
+        assertEquals(UserStatus.ACTIVE, user.getStatus());
+        verifyNoInteractions(verificationEmailService);
+        verify(userRepository, never()).existsByEmailHash(anyString());
+    }
+
+    @Test
+    void mapsAConcurrentClaimToTheDuplicateEmailResponseAfterRollback() {
+        // Arrange
+        String newEmail = "new@example.com";
+        String newEmailHash = "new-email-hash";
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(deterministicHashService.hash(newEmail)).thenReturn(newEmailHash);
+        when(userRepository.existsByEmailHash(newEmailHash)).thenReturn(false, true);
+        stubEncryption();
+        stubDecryption();
+        doThrow(new DataIntegrityViolationException("Duplicate email")).when(verificationEmailService)
+                .enqueue(userId, "enc:John", "enc:" + newEmail);
+
+        // Act & Assert
+        var request = new UpdateEmailRequest(newEmail, "Password1!");
+        assertThrows(RegistrationConflictException.class, () -> userService.updateUserEmail(userId, request));
+        var order = inOrder(verificationEmailService, transactionManager, userRepository);
+        order.verify(verificationEmailService).enqueue(userId, "enc:John", "enc:" + newEmail);
+        order.verify(transactionManager).rollback(transactionStatus);
+        order.verify(userRepository).existsByEmailHash(newEmailHash);
+    }
+
+    @Test
+    void propagatesAConcurrentUpdateWithoutRetryingThePasswordCheck() {
+        // Arrange
+        String newEmail = "new@example.com";
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(deterministicHashService.hash(newEmail)).thenReturn("new-email-hash");
+        stubEncryption();
+        stubDecryption();
+        doThrow(new OptimisticLockingFailureException("User changed")).when(verificationEmailService)
+                .enqueue(userId, "enc:John", "enc:" + newEmail);
+
+        // Act & Assert
+        var request = new UpdateEmailRequest(newEmail, "Password1!");
+        assertThrows(OptimisticLockingFailureException.class, () -> userService.updateUserEmail(userId, request));
+        verify(transactionManager).rollback(transactionStatus);
+        verify(passwordService).verifyPassword(new PasswordVerificationRequest(userId, request.password()));
+    }
+
+    @Test
+    void rollsBackTheEmailChangeWhenVerificationEnqueueFails() {
+        // Arrange
+        String newEmail = "new@example.com";
+        when(transactionManager.getTransaction(any())).thenReturn(transactionStatus);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(deterministicHashService.hash(newEmail)).thenReturn("new-email-hash");
+        stubEncryption();
+        stubDecryption();
+        doThrow(new IllegalStateException("Outbox write failed")).when(verificationEmailService)
+                .enqueue(userId, "enc:John", "enc:" + newEmail);
+
+        // Act & Assert
+        var request = new UpdateEmailRequest(newEmail, "Password1!");
+        assertThrows(IllegalStateException.class, () -> userService.updateUserEmail(userId, request));
+        verify(transactionManager).rollback(transactionStatus);
+        verify(transactionManager, never()).commit(transactionStatus);
     }
 
     @Test
