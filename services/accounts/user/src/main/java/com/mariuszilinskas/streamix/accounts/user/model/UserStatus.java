@@ -5,5 +5,10 @@ public enum UserStatus {
     ACTIVE,
     INACTIVE,
     LOCKED,
-    SUSPENDED
+    SUSPENDED;
+
+    public static boolean blocksCredentialAccess(UserStatus status) {
+        return status == INACTIVE || status == LOCKED || status == SUSPENDED;
+    }
+
 }
