@@ -15,7 +15,6 @@ public class GrpcConfig {
     @Bean
     GrpcAccessPolicy grpcAccessPolicy() {
         return GrpcAccessPolicy.builder()
-                .allow(UserServiceGrpc.getGetAuthDetailsByEmailMethod(), ACCOUNTS_SESSION)
                 .allow(UserServiceGrpc.getGetAuthDetailsByUserIdMethod(), ACCOUNTS_SESSION)
                 .build();
     }

@@ -2,7 +2,6 @@ package com.mariuszilinskas.streamix.accounts.user.grpc;
 
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
 import com.mariuszilinskas.streamix.contracts.grpc.user.AuthDetailsResponse;
-import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByEmailRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByUserIdRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserAuthority;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserRole;
@@ -17,7 +16,7 @@ import org.springframework.grpc.server.service.GrpcService;
 
 import java.util.UUID;
 
-import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
+import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.CANNOT_BE_BLANK;
 
 @Slf4j
 @GrpcService
@@ -25,29 +24,6 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
 
     private final UserService userService;
-
-    @Override
-    public void getAuthDetailsByEmail(
-            GetAuthDetailsByEmailRequest request,
-            StreamObserver<AuthDetailsResponse> responseObserver
-    ) {
-        if (request.getEmail().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("email" + CANNOT_BE_BLANK).asRuntimeException());
-            return;
-        }
-
-        try {
-            var dto = userService.getUserAuthDetailsByEmail(request.getEmail());
-            responseObserver.onNext(toProto(dto));
-            responseObserver.onCompleted();
-        } catch (ResourceNotFoundException e) {
-            responseObserver.onError(Status.NOT_FOUND.asRuntimeException());
-        } catch (Exception e) {
-            log.error("Unexpected error getting auth details by email", e);
-            responseObserver.onError(Status.INTERNAL.asRuntimeException());
-        }
-    }
 
     @Override
     public void getAuthDetailsByUserId(

@@ -9,8 +9,6 @@ import java.util.UUID;
  */
 public interface UserService {
 
-    AuthDetails getUserAuthDetailsWithEmail(String email);
-
     AuthDetails getUserAuthDetailsWithId(UUID userId);
 
 }

@@ -2,7 +2,6 @@ package com.mariuszilinskas.streamix.accounts.user.grpc;
 
 import com.mariuszilinskas.streamix.accounts.user.dto.request.CreateUserRequest;
 import com.mariuszilinskas.streamix.accounts.user.service.UserService;
-import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByEmailRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.GetAuthDetailsByUserIdRequest;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserServiceGrpc;
 import com.mariuszilinskas.streamix.contracts.grpc.user.UserStatus;
@@ -63,15 +62,12 @@ class UserGrpcServiceIntegrationTest {
         String email = UUID.randomUUID() + "@example.org";
         String userId = userService.createUser(new CreateUserRequest("Alex", "Smith", email, "GB")).toString();
         var authById = GetAuthDetailsByUserIdRequest.newBuilder().setUserId(userId).build();
-        var authByEmail = GetAuthDetailsByEmailRequest.newBuilder().setEmail(email).build();
 
         // Act
         var byId = users.withDeadlineAfter(5, SECONDS).getAuthDetailsByUserId(authById);
-        var byEmail = users.withDeadlineAfter(5, SECONDS).getAuthDetailsByEmail(authByEmail);
 
         // Assert
         assertEquals(UserStatus.USER_STATUS_PENDING, byId.getStatus());
-        assertEquals(byId, byEmail);
         assertEquals(userId, byId.getUserId());
     }
 
