@@ -6,7 +6,7 @@ Profile owns user profiles and the shared avatar catalog.
 
 ## Responsibilities
 
-- Manage each user's profiles, including profile names, avatar selections, and the kids profile flag.
+- Manage each user's profiles, including profile names, avatar selections and the kids profile flag.
 - Manage avatar metadata and images in Amazon S3.
 - Delete a user's profiles when a user deletion event arrives.
 

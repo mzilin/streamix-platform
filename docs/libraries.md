@@ -109,7 +109,7 @@ Shared library that defines typed Java records for Streamix RabbitMQ email reque
 implementation 'com.mariuszilinskas.streamix:streamix-contracts-rabbitmq:1.0.1'
 ```
 
-No auto-configuration. The library exposes Java records only; exchange, queue, and binding configuration is the service's responsibility.
+No auto-configuration. The library exposes Java records only; exchange, queue and binding configuration is the service's responsibility.
 
 #### Messages
 
@@ -204,7 +204,7 @@ public class UserService {
 
 #### Overriding a bean
 
-Register your own `FieldEncryptionService`, `DeterministicHashService`, or `KmsClient` bean to replace the corresponding default.
+Register your own `FieldEncryptionService`, `DeterministicHashService` or `KmsClient` bean to replace the corresponding default.
 
 ---
 
@@ -305,7 +305,7 @@ TokenServiceGrpc.TokenServiceBlockingStub tokenServiceStub(StreamixGrpcChannelFa
 
 Use plain `@GrpcService`. The global interceptor validates the caller's inbound key and checks the claimed caller against the method allowlist before populating logging context. Unlisted methods are denied. Any catalog entry, including the gateway, can be explicitly allowed. The default server configuration requires a policy bean and at least one configured inbound key at startup. An allowlisted caller with a missing inbound key entry is rejected when it calls.
 
-The factory derives `discovery:///accounts-session` from `StreamixService.ACCOUNTS_SESSION` and reuses one Spring-managed channel per destination. No client YAML is required. The client attaches correlation metadata, the local ID and destination key, and a fresh deadline on each call. `streamix.grpc.deadline-ms` defaults to 5000. An explicit call deadline takes precedence.
+The factory derives `discovery:///accounts-session` from `StreamixService.ACCOUNTS_SESSION` and reuses one Spring-managed channel per destination. No client YAML is required. On each call, the client attaches correlation metadata, the local ID, the destination key and a fresh deadline. `streamix.grpc.deadline-ms` defaults to 5000. An explicit call deadline takes precedence.
 
 Explicit `Channel` beans can coexist with the shared channel factory. Provide a `StreamixGrpcChannelFactory` bean to replace the default. An existing `GrpcApiKeyServerInterceptor` leaves server interceptor wiring with the application. Remove that wiring and per-service observability annotations together when adopting `GrpcAccessPolicy`.
 
@@ -328,7 +328,7 @@ Instances without a valid gRPC port are skipped. If none qualify, calls fail wit
 
 ### streamix-messaging-core
 
-Transport-agnostic foundation for the **Transactional Outbox Pattern**. Provides the shared event model, repository contract, relay engine, retry policy, and metrics. Services do not depend on this module directly — they depend on one or both of the transport modules below, which expose all core types transitively.
+Transport-agnostic foundation for the **Transactional Outbox Pattern**. Provides the shared event model, repository contract, relay engine, retry policy and metrics. Services do not depend on this module directly — they depend on one or both of the transport modules below, which expose all core types transitively.
 
 #### What activates automatically
 
@@ -713,7 +713,7 @@ public class MyBusinessService {
 
 ### streamix-observability
 
-Shared library that propagates `correlation_id` and `user_id` through MDC (Mapped Diagnostic Context) across all transport layers — HTTP, gRPC, RabbitMQ, Kafka, and async threads.
+Shared library that propagates `correlation_id` and `user_id` through MDC (Mapped Diagnostic Context) across all transport layers — HTTP, gRPC, RabbitMQ, Kafka and async threads.
 
 **Artifact:**
 ```groovy
@@ -745,7 +745,7 @@ Set `spring.application.name` to the service's catalog ID and activate the appro
 
 #### Overriding a bean
 
-Provide a bean of the same type to replace a default filter, interceptor, post-processor, or task decorator. Supplying a custom `LoggingFilter` also disables the library's filter registration and its configured order.
+Provide a bean of the same type to replace a default filter, interceptor, post-processor or task decorator. Supplying a custom `LoggingFilter` also disables the library's filter registration and its configured order.
 
 ---
 
@@ -786,7 +786,7 @@ Receivers compare keys in constant time. Callers sharing a secret can claim each
 
 ### streamix-web-commons
 
-Shared library that provides standardised HTTP error response DTOs, validation message constants, and utilities for consistent error handling across all Streamix microservices.
+Shared library that provides standardised HTTP error response DTOs, validation message constants and utilities for consistent error handling across all Streamix microservices.
 
 **Artifact:**
 ```groovy
