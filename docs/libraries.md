@@ -20,6 +20,7 @@
 * [Testing](#testing)
 
 ## Introduction
+
 The `libraries/` directory is a Gradle multi-project build for shared Streamix code and contracts. In the consuming application's `settings.gradle`, use `includeBuild` with the relative path to `libraries/` so Gradle resolves the modules from the same checkout. Add the required dependencies to the application's `build.gradle`.
 
 ## Packages
