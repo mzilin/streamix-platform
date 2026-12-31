@@ -28,7 +28,7 @@ cp .env.example .env
 
 Configure the required development settings as described in the relevant service README. Do not commit `.env` or store production secrets in it.
 
-Set `DD_API_KEY` in `.env` to allow the Datadog Agent to forward local logs, metrics, and traces to Datadog.
+Set `DD_API_KEY` in `.env` to allow the Datadog Agent to forward local logs, metrics and traces to Datadog.
 
 ## Local infrastructure
 

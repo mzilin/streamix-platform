@@ -1,6 +1,6 @@
 # Local Infrastructure
 
-See the [local development guide](../docs/guides/local-development.md) for setup, networking, and optional stacks.
+See the [local development guide](../docs/guides/local-development.md) for setup, networking and optional stacks.
 
 ## Folder structure
 

@@ -2,11 +2,11 @@
 
 <picture><img alt="Status" src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat"></picture>
 
-Email consumes transactional email requests, renders HTML templates, and submits messages to Amazon SES.
+Email consumes transactional email requests, renders HTML templates and submits messages to Amazon SES.
 
 ## Responsibilities
 
-- Render account verification, welcome, and password reset emails.
+- Render account verification, welcome and password reset emails.
 - Record SES submission outcomes in PostgreSQL.
 
 ## Interfaces
@@ -15,7 +15,7 @@ Email consumes transactional email requests, renders HTML templates, and submits
 
 Email listens on `streamix.platform-emails` by default. Services publish to exchange `streamix` with routing key `platform-emails.routing-key`. Provision the queue and binding in RabbitMQ.
 
-Each JSON contract includes `userId`, `firstName`, and `email`. The name, address, and any token arrive encrypted.
+Each JSON contract includes `userId`, `firstName` and `email`. The name, address and any token arrive encrypted.
 
 | Contract | Additional field | Template |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Templates share [`base.html`](src/main/resources/templates/base.html). Verificat
 
 ### HTTP
 
-The HTTP listener exposes Actuator endpoints for health, application information, and metrics.
+The HTTP listener exposes Actuator endpoints for health, application information and metrics.
 
 ## Runtime dependencies
 

@@ -2,11 +2,11 @@
 
 <picture><img alt="Status" src="https://img.shields.io/badge/Status-In_Progress-yellow?style=flat"></picture>
 
-User owns account records, passwords, email verification and password reset tokens, addresses, roles, and account status.
+User owns account records, passwords, email verification and password reset tokens, addresses, roles and account status.
 
 ## Responsibilities
 
-- Register accounts, verify email addresses, authenticate users, and manage passwords.
+- Register accounts, verify email addresses, authenticate users and manage passwords.
 - Manage account details and addresses, and apply administrative role and status changes.
 - Process account deletion requests asynchronously.
 
@@ -19,9 +19,9 @@ Registration, email verification and deletion are available through `/api/v1/acc
 | Method | Path | Operation |
 | --- | --- | --- |
 | GET, PUT | `/` | Read or update personal details |
-| PUT | `/email` | Verify the password locally, change the email address, and send a verification link |
-| GET, POST, DELETE | `/addresses` | List, add, or delete all addresses |
-| GET, PUT, DELETE | `/addresses/{addressId}` | Read, update, or delete one address |
+| PUT | `/email` | Verify the password locally, change the email address and send a verification link |
+| GET, POST, DELETE | `/addresses` | List, add or delete all addresses |
+| GET, PUT, DELETE | `/addresses/{addressId}` | Read, update or delete one address |
 | GET | `/admin/users` | List users |
 | POST, DELETE | `/admin/users/{userId}/role/{userRole}` | Add or remove a role |
 | PATCH | `/admin/users/{userId}/activate`, `/admin/users/{userId}/suspend` | Change account status |
@@ -47,7 +47,7 @@ The admin controller requires the `ADMIN` role. A replacement email takes effect
 
 - PostgreSQL for account data and the outbox.
 - Kafka and Schema Registry for account events.
-- RabbitMQ for verification, welcome, and password reset email requests.
+- RabbitMQ for verification, welcome and password reset email requests.
 - Eureka for registering the `accounts-user` service instance and discovering Session's gRPC endpoint.
 - Session for token issuance.
 
