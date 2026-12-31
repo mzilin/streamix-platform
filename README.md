@@ -21,18 +21,56 @@ Streamix follows a distributed, domain-oriented microservices architecture guide
 
 ## Technology stack
 
-| Category | Technologies |
-| --- | --- |
-| Language | Java 21 |
-| Frameworks | Spring Boot, Spring Cloud |
-| Client-facing APIs | REST |
-| Inter-service communication | gRPC |
-| Asynchronous messaging | Apache Kafka, RabbitMQ |
-| Build automation | Gradle |
-| Testing | JUnit, Mockito, Testcontainers |
-| Coverage | JaCoCo, Codecov |
-| CI/CD | GitHub Actions |
-| Containerization | Docker |
+<table>
+  <thead>
+    <tr>
+      <th scope="col" width="200px" align="left">Category</th>
+      <th scope="col" width="200px" align="left">Technologies</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Language</td>
+      <td>Java 21</td>
+    </tr>
+    <tr>
+      <td>Frameworks</td>
+      <td>Spring Boot, Spring Cloud</td>
+    </tr>
+    <tr>
+      <td>Client-facing APIs</td>
+      <td>REST</td>
+    </tr>
+    <tr>
+      <td>Inter-service communication</td>
+      <td>gRPC</td>
+    </tr>
+    <tr>
+      <td>Asynchronous messaging</td>
+      <td>Apache Kafka, RabbitMQ</td>
+    </tr>
+    <tr>
+      <td>Build automation</td>
+      <td>Gradle</td>
+    </tr>
+    <tr>
+      <td>Testing</td>
+      <td>JUnit, Mockito, Testcontainers</td>
+    </tr>
+    <tr>
+      <td>Coverage</td>
+      <td>JaCoCo, Codecov</td>
+    </tr>
+    <tr>
+      <td>CI/CD</td>
+      <td>GitHub Actions</td>
+    </tr>
+    <tr>
+      <td>Containerization</td>
+      <td>Docker</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Repository structure
 
