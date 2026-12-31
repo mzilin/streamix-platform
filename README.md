@@ -24,11 +24,11 @@ Streamix follows a distributed, domain-oriented microservices architecture guide
 <table>
   <thead>
     <tr>
-      <th scope="col" width="200px" align="left">Category</th>
-      <th scope="col" width="200px" align="left">Technologies</th>
+      <th scope="col" width="300px" align="left">Category</th>
+      <th scope="col" width="300px" align="left">Technologies</th>
     </tr>
   </thead>
-  <tbody>
+  <tbody valign="top">
     <tr>
       <td>Language</td>
       <td>Java 21</td>
@@ -81,7 +81,7 @@ Streamix follows a distributed, domain-oriented microservices architecture guide
       <th scope="col" width="680px" align="left">Purpose</th>
     </tr>
   </thead>
-  <tbody>
+  <tbody valign="top">
     <tr>
       <td><a href="platform/">platform/</a></td>
       <td>Independently deployable applications providing shared technical capabilities.</td>
@@ -127,7 +127,7 @@ Streamix groups services into pillars by shared technical capability or business
       <th scope="col" width="560px" align="left">Responsibility</th>
     </tr>
   </thead>
-  <tbody>
+  <tbody valign="top">
     <tr>
       <td>Core</td>
       <td align="left"><a href="platform/core/discovery/">Discovery</a></td>
@@ -151,7 +151,7 @@ Streamix groups services into pillars by shared technical capability or business
       <th scope="col" width="560px" align="left">Responsibility</th>
     </tr>
   </thead>
-  <tbody>
+  <tbody valign="top">
     <tr>
       <td>Accounts</td>
       <td align="left"><a href="services/accounts/profile/">Profile</a></td>
