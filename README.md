@@ -36,10 +36,10 @@ Streamix follows a distributed, domain-oriented microservices architecture guide
 
 ## Repository structure
 
-<table width="100%">
+<table width="800px">
   <thead>
     <tr>
-      <th scope="col" align="left">Directory</th>
+      <th scope="col" width="120px" align="left">Directory</th>
       <th scope="col" align="left">Purpose</th>
     </tr>
   </thead>
@@ -81,7 +81,7 @@ Streamix groups services into pillars by shared technical capability or business
 
 ### Platform services
 
-<table width="100%">
+<table width="800px">
   <thead>
     <tr>
       <th scope="col" width="120px" align="left">Pillar</th>
@@ -105,7 +105,7 @@ Streamix groups services into pillars by shared technical capability or business
 
 ### Business services
 
-<table width="100%">
+<table width="800px">
   <thead>
     <tr>
       <th scope="col" width="120px" align="left">Pillar</th>
