@@ -123,7 +123,7 @@ Streamix groups services into pillars by shared technical capability or business
   <thead>
     <tr>
       <th scope="col" width="120px" align="left">Pillar</th>
-      <th scope="col" width="120px" align="center">Service</th>
+      <th scope="col" width="120px" align="left">Service</th>
       <th scope="col" width="560px" align="left">Responsibility</th>
     </tr>
   </thead>
@@ -147,7 +147,7 @@ Streamix groups services into pillars by shared technical capability or business
   <thead>
     <tr>
       <th scope="col" width="120px" align="left">Pillar</th>
-      <th scope="col" width="120px" align="center">Service</th>
+      <th scope="col" width="120px" align="left">Service</th>
       <th scope="col" width="560px" align="left">Responsibility</th>
     </tr>
   </thead>
