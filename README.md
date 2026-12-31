@@ -40,7 +40,7 @@ Streamix follows a distributed, domain-oriented microservices architecture guide
   <thead>
     <tr>
       <th scope="col" width="120px" align="left">Directory</th>
-      <th scope="col" width="640px" align="left">Purpose</th>
+      <th scope="col" width="680px" align="left">Purpose</th>
     </tr>
   </thead>
   <tbody>
@@ -86,7 +86,7 @@ Streamix groups services into pillars by shared technical capability or business
     <tr>
       <th scope="col" width="120px" align="left">Pillar</th>
       <th scope="col" width="120px" align="left">Service</th>
-      <th scope="col" width="500px" align="left">Responsibility</th>
+      <th scope="col" width="560px" align="left">Responsibility</th>
     </tr>
   </thead>
   <tbody>
@@ -110,7 +110,7 @@ Streamix groups services into pillars by shared technical capability or business
     <tr>
       <th scope="col" width="120px" align="left">Pillar</th>
       <th scope="col" width="120px" align="left">Service</th>
-      <th scope="col" width="500px" align="left">Responsibility</th>
+      <th scope="col" width="560px" align="left">Responsibility</th>
     </tr>
   </thead>
   <tbody>
